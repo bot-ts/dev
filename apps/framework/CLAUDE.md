@@ -229,6 +229,7 @@ export default new Listener({
 ## Buttons (`src/buttons/`)
 
 ```typescript
+import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export type MyButtonParams = { userId: string }
@@ -239,7 +240,7 @@ export default new Button<MyButtonParams>({
   builder: (builder) => builder.setLabel("Click me"),
   async run(interaction, { userId }) {
     await interaction.deferUpdate()
-    await interaction.followUp({ content: `Clicked by ${userId}`, ephemeral: true })
+    await interaction.followUp({ content: `Clicked by ${userId}`, flags: MessageFlags.Ephemeral })
   },
 })
 ```

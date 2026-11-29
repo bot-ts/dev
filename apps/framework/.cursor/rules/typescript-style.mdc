@@ -93,6 +93,7 @@ async run(message) {
 ## discord.js patterns
 
 ```typescript
+import { MessageFlags } from "discord.js"
 // ✅ Check for null before using optional guild properties
 const channel = member.guild.systemChannel
 if (!channel) return
@@ -107,7 +108,7 @@ const embed = new discord.EmbedBuilder()
   .setColor(0x5865f2)
 
 // ✅ Ephemeral replies for private responses
-await interaction.reply({ content: "Only you can see this", ephemeral: true })
+await interaction.reply({ content: "Only you can see this", flags: MessageFlags.Ephemeral })
 ```
 
 ## Run Biome after any edits

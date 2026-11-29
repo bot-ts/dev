@@ -44,7 +44,7 @@
     "@inquirer/prompts": "^7.1.0",
     "boxen": "=5.1.2",
     "commander": "^12.1.0",
-    "discord-api-types": "^0.38.40",
+    "discord-api-types": "^0.38.60",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "figlet": "1.8.0",

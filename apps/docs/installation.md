@@ -11,7 +11,7 @@ First, you need to make sure that you have an environment compatible with bot.ts
 
 One of these runtimes:
 
-- Node.js `^=22.x.x`
+- Node.js `^=22.x.x` (discord.js 14.28.1 itself requires Node.js >=18)
 - Deno `^=2.1.1`
 - Bun `^=1.1.36` (recommended)
 

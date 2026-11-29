@@ -141,7 +141,7 @@ interface MoreClientEvents {
   /** Raw gateway packets with proper typing */
   raw: [packet: GatewayDispatchPayload]
 
-  /** Called after ALL "ready" listeners have completed */
+  /** Called after ALL "clientReady" listeners have completed */
   afterReady: [Client<true>]
 }
 ```

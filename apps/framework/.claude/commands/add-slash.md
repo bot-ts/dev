@@ -14,6 +14,7 @@ Then create the file at `src/slash/<name>.ts` following this pattern (Biome styl
 ### Basic slash command
 
 ```typescript
+import { MessageFlags } from "discord.js"
 import { SlashCommand } from "#core/slash"
 
 export default new SlashCommand({
@@ -22,7 +23,7 @@ export default new SlashCommand({
   async run(interaction) {
     await interaction.reply({
       content: "<name> command is not yet implemented.",
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
   },
 })
@@ -101,7 +102,7 @@ export default new SlashCommand({
 - Slash commands are auto-registered on bot start
 - Set `BOT_GUILD` in `.env` for instant dev registration (global = up to 1 hour)
 - Always `return` or `await` the `interaction.reply()` / `interaction.deferReply()` call
-- Use `ephemeral: true` for responses that shouldn't be visible to others
+- Use `flags: MessageFlags.Ephemeral` (import `MessageFlags` from `discord.js`) for responses that shouldn't be visible to others
 - For long operations, use `await interaction.deferReply()` then `interaction.editReply()`
 
 After creating the file, remind the user to run `bun run format`.

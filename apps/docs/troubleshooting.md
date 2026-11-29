@@ -51,3 +51,59 @@ npx @ghom/bot.ts-cli new
 # or
 bunx @ghom/bot.ts-cli new
 ```
+
+## Upgrading discord.js (14.28)
+
+Bot.ts targets discord.js `14.28.1` (Node.js `>=18` for discord.js itself, `>=22` for the framework). If your own code uses the APIs below, update it.
+
+### `ephemeral` is deprecated
+
+Use the `Ephemeral` message flag in `reply`, `followUp` and `deferReply`. The `fetchReply` option is deprecated too, use `withResponse` (the `interaction.fetchReply()` method is fine).
+
+```typescript
+import { MessageFlags } from "discord.js"
+
+await interaction.reply({
+  content: "Only you can see this",
+  flags: MessageFlags.Ephemeral,
+})
+```
+
+### `ready` event is now `clientReady`
+
+```typescript
+import { Listener } from "#core/listener"
+
+export default new Listener({
+  event: "clientReady",
+  description: "Log that the bot is ready",
+  once: true,
+  async run(client) {
+    console.log(`Logged in as ${client.user.tag}`)
+  },
+})
+```
+
+### Role `color` is deprecated
+
+Use `colors` instead. Gradient colors can be cleared with `null`.
+
+```typescript
+await role.edit({
+  colors: { primaryColor: 0x5865f2, secondaryColor: null },
+})
+```
+
+### `authorizingIntegrationOwners` is a class
+
+`interaction.authorizingIntegrationOwners` is now an `AuthorizingIntegrationOwners` instance (`guildId`, `userId`, `guild`, `user`, `toJSON()`) instead of the raw API map.
+
+```typescript
+const userId = interaction.authorizingIntegrationOwners.userId
+```
+
+### New features
+
+- **Modal components**: radio group, checkbox group and checkbox, read with `ModalSubmitFields#getRadioGroup`, `getCheckboxGroup` and `getCheckbox`.
+- **Voice messages**: send them with the `MessageFlags.IsVoiceMessage` flag and an attachment `duration` and `waveform`.
+- **`BaseChannel#permissions`**: the permissions of the bot (`appPermissions`) and of the interaction user are now available on channels received from an interaction.
