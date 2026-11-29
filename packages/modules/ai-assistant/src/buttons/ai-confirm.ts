@@ -16,7 +16,7 @@ export default new Button<AiConfirmParams>({
     if (!action) {
       await interaction.reply({
         content: "This action has expired.",
-        ephemeral: true,
+        flags: discord.MessageFlags.Ephemeral,
       })
       return
     }

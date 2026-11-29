@@ -16,7 +16,7 @@ export default new Button<AiCancelParams>({
     if (!action) {
       await interaction.reply({
         content: "This action has already been handled.",
-        ephemeral: true,
+        flags: discord.MessageFlags.Ephemeral,
       })
       return
     }

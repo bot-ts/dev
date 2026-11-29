@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process"
+import type * as discord from "discord.js"
 import type OpenAI from "openai"
 
 import client from "#core/client"
@@ -863,7 +864,9 @@ async function manageRole(
       case "create": {
         const role = await guild.roles.create({
           name: name || "new-role",
-          color: (color as any) || undefined,
+          colors: color
+            ? { primaryColor: color as discord.ColorResolvable }
+            : undefined,
         })
         return JSON.stringify({
           success: true,
@@ -1081,14 +1084,17 @@ async function editRole(
     const role = await guild.roles.fetch(roleId)
     if (!role) return JSON.stringify({ error: "Role not found" })
 
-    const updateObj: any = {}
+    const updateObj: discord.RoleEditOptions = {}
     if (options.name !== undefined) updateObj.name = options.name
-    if (options.color !== undefined) updateObj.color = options.color
+    if (options.color !== undefined)
+      updateObj.colors = {
+        primaryColor: options.color as discord.ColorResolvable,
+      }
     if (options.hoist !== undefined) updateObj.hoist = options.hoist
     if (options.mentionable !== undefined)
       updateObj.mentionable = options.mentionable
     if (options.permissions !== undefined)
-      updateObj.permissions = options.permissions
+      updateObj.permissions = options.permissions as discord.PermissionResolvable
 
     await role.edit(updateObj)
     return JSON.stringify({

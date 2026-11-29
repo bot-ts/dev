@@ -19,6 +19,7 @@ For a "buy" button, you can obtain the following file at `src/buttons/buy.ts`, r
 Once the button is created, you can define any parameters the button will receive. Here’s an example of a "buy" button that takes an `article` and a `quantity` as parameters:
 
 ```typescript
+import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export type BuyButtonParams = {
@@ -34,7 +35,7 @@ export default new Button<BuyButtonParams>({
     await interaction.deferUpdate()
     await interaction.followUp({
       content: `You clicked the buy button for ${quantity}x ${article}!`,
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
   },
 })

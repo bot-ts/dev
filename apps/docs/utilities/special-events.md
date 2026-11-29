@@ -38,7 +38,7 @@ The `MoreClientEvents` interface extends the default Discord client events by ad
 ```ts
 export interface MoreClientEvents {
   raw: [packet: apiTypes.GatewayDispatchPayload]
-  afterReady: [discord.Client<true>] // Wait for all "ready" asyncronous listeners before triggering
+  afterReady: [discord.Client<true>] // Wait for all "clientReady" asyncronous listeners before triggering
 }
 ```
 

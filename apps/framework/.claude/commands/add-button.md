@@ -13,6 +13,7 @@ Then create the file at `src/buttons/<key>.ts` (Biome style: tabs, no semicolons
 ### Button without parameters
 
 ```typescript
+import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export default new Button({
@@ -23,7 +24,7 @@ export default new Button({
     await interaction.deferUpdate()
     await interaction.followUp({
       content: "You clicked the button!",
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
   },
 })
@@ -32,6 +33,7 @@ export default new Button({
 ### Button with typed parameters
 
 ```typescript
+import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export type ConfirmDeleteButtonParams = {
@@ -49,7 +51,7 @@ export default new Button<ConfirmDeleteButtonParams>({
     // perform deletion using targetId and guildId
     await interaction.followUp({
       content: `Deleted resource ${targetId} from guild ${guildId}.`,
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
   },
 })

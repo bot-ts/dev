@@ -74,6 +74,7 @@ Errors thrown inside listeners are automatically caught and logged by the framew
 ## Button Handlers (`src/buttons/`)
 
 ```typescript
+import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export type BuyButtonParams = {
@@ -91,7 +92,7 @@ export default new Button<BuyButtonParams>({
     // perform purchase logic
     await interaction.followUp({
       content: `Bought ${quantity}x article ${articleId}!`,
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
   },
 })
