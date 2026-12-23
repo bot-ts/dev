@@ -1,34 +1,58 @@
-# Admin Dashboard of Bot.ts [WIP]
+# @ghom/bot.ts-dashboard
 
-This repository contains the source code of the admin dashboard included in the [Bot.ts](https://ghom.gitbook.io/bot.ts) framework.
+Optional local web dashboard of [bot.ts](https://github.com/bot-ts/dev) bots: overview and metrics, usage stats, live logs, feature flags, caches, guilds, bot profile, modules, database browser and AI assisted modifications through bot.ts cloud.
 
-> ⚠️ **Warning:** This project is only for local use and is not intended to be deployed on a server. It is not secure and can expose your bot to attacks.
+The published package only contains the static build (`out/`) and has no runtime dependency.
 
-## To Do
+## How a bot serves it
 
-### With private API in the bot to access private data (http or ws):
+Install the package in your bot and enable the dashboard in `src/config.ts`:
 
-- discord.js cache monitoring
-- bot's cpu/memory monitoring
-- bot's cache monitoring (simple cache and ORM cache)
-- bot's usage metrics (commands, listeners, etc.)
+```ts
+dashboard: {
+  enabled: true,
+  port: 3170,
+}
+```
 
-### With fetching of bot's files:
+The bot serves `out/` and the REST API (`/api`) on the same origin, then prints a URL such as `http://127.0.0.1:3170/?token=...` in its logs. The token is exchanged for an HttpOnly session cookie and removed from the URL. Set `DASHBOARD_SECRET` to keep the same token across restarts.
 
-- browse the last bot's logs from a log file
-- browse the last bot's SQL queries from a log file
-- browse the last bot's API requests from a log file
+The dashboard is meant for local use by the bot owner. Do not expose it publicly.
 
-### With managing of bot's files:
+## Development with the mock API
 
-- add or remove dashboard's modules
-- add or remove bot's components (commands, listeners, etc.)
+Run each command in its own terminal, from this directory:
 
-### With connexion to the bot's database (impossible with sqlite3):
+```sh
+MOCK_APP_URL=http://localhost:3000 bun run dev:mock
+NEXT_PUBLIC_API_BASE=http://localhost:3171 bun run dev
+```
 
-- browse and monitor the database
+Open `http://localhost:3000/?token=mock-token`. Use `localhost` for both so the session cookie stays same-site.
 
-### With connexion to the discord.js API as bot:
+| Variable | Default | Effect |
+|---|---|---|
+| `MOCK_PORT` | `3171` | port of the mock API |
+| `MOCK_TOKEN` | `mock-token` | login token |
+| `MOCK_APP_URL` | same origin | where the faked SaaS link redirects back to |
+| `MOCK_SAAS` | enabled | `0` makes `/api/saas/status` answer 404 |
 
-- list of all guilds and its bot's permissions, with possibility to leave guilds.
-- show and edit the bot's status/activity/profile picture/username
+A prompt containing `pay` goes through the payment required (402) path.
+
+To try the static build behind the same origin as the API:
+
+```sh
+bun run build
+bun run dev:mock
+bun run preview # http://127.0.0.1:3170/?token=mock-token
+```
+
+## Build and checks
+
+```sh
+bun run build   # static export into out/
+bun run check   # biome + tsc
+bun run format
+```
+
+Leave `NEXT_PUBLIC_API_BASE` unset for the published build. The wire types of the API are in [`lib/types.ts`](lib/types.ts).
