@@ -1,102 +1,101 @@
-import { execSync } from "node:child_process"
+import { exec } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import url from "node:url"
+import { promisify } from "node:util"
 
-/*global console, process*/
-
-const filename = url.fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
-
+const run = promisify(exec)
+const dirname = import.meta.dirname
+const root = path.resolve(dirname, "../..")
 const lockfileDir = path.join(dirname, "lockfiles")
 
-const compatibility = JSON.parse(
-	fs.readFileSync(path.join(dirname, "compatibility.json"), {
-		encoding: "utf-8",
-	}),
-)
+const readJSON = (file) => JSON.parse(fs.readFileSync(file, "utf8"))
 
-const dotenv = fs.readFileSync(path.join(dirname, ".env"), { encoding: "utf8" })
-const result = /PACKAGE_MANAGER="?(\w+)"?/.exec(dotenv)
-const PACKAGE_MANAGER = result ? result[1] : "npm"
+const { components } = readJSON(path.join(dirname, "compatibility.json"))
 
-// Create the lockfile directory if it doesn't exist
-if (!fs.existsSync(lockfileDir)) {
-	fs.mkdirSync(lockfileDir)
-}
+const versions = new Map()
 
-// Function to generate a lockfile for a given package manager without affecting node_modules
-function generateLockfile(packageManager, lockfileName) {
-	process.stdout.write(`Generating ${lockfileName}...`)
-
-	try {
-		const startedAt = Date.now()
-
-		// Create a temporary directory for installation
-		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "lockfile-gen-"))
-
-		// Copy package.json to the temp directory
-		fs.copyFileSync(
-			path.join(dirname, "package.json"),
-			path.join(tempDir, "package.json"),
-		)
-
-		// If lockfile exists, copy it and skip installation
-		if (fs.existsSync(path.join(dirname, lockfileName))) {
-			fs.copyFileSync(
-				path.join(dirname, lockfileName),
-				path.join(lockfileDir, lockfileName),
-			)
-
-			process.stdout.write(`\r✅ Already generated ${lockfileName}\n`)
-			return
-		}
-
-		// Execute install command in the temporary directory
-		const installCommand = compatibility.components.install[packageManager]
-
-		execSync(installCommand, {
-			stdio: ["ignore", "ignore", "pipe"],
-			cwd: tempDir,
-		})
-
-		// Copy the generated lockfile to our lockfiles directory
-		if (fs.existsSync(path.join(tempDir, lockfileName))) {
-			fs.copyFileSync(
-				path.join(tempDir, lockfileName),
-				path.join(lockfileDir, lockfileName),
-			)
-		} else {
-			throw new Error(`Lockfile ${lockfileName} was not generated`)
-		}
-
-		// Clean up the temporary directory
-		try {
-			fs.rmSync(tempDir, { recursive: true, force: true })
-		} catch (cleanupError) {
-			console.warn(
-				`Warning: Failed to clean up temporary directory ${tempDir}: ${cleanupError.message}`,
-			)
-		}
-
-		const finishedAt = Date.now()
-
-		process.stdout.write(
-			`\r✅ Successfully generated ${lockfileName} in ${Math.floor(
-				(finishedAt - startedAt) / 1000,
-			)} seconds\n`,
-		)
-	} catch (error) {
-		process.stdout.write(`\r❌ Error generating ${lockfileName}: ${error}\n`)
-		process.exit(1)
+for (const group of ["packages", "packages/modules", "apps"]) {
+	for (const name of fs.readdirSync(path.join(root, group))) {
+		const file = path.join(root, group, name, "package.json")
+		if (!fs.existsSync(file)) continue
+		const manifest = readJSON(file)
+		versions.set(manifest.name, manifest.version)
 	}
 }
 
-// Generate lockfiles for each package manager
-for (const packageManager in compatibility.components.lockfile) {
-	const lockfileName = compatibility.components.lockfile[packageManager]
-	generateLockfile(packageManager, lockfileName)
+// Same manifest as the published template: package managers outside the
+// monorepo cannot resolve the "workspace:" protocol.
+const manifest = readJSON(path.join(dirname, "package.json"))
+
+for (const section of [
+	"dependencies",
+	"devDependencies",
+	"optionalDependencies",
+	"peerDependencies",
+]) {
+	for (const [name, range] of Object.entries(manifest[section] ?? {})) {
+		if (!range.startsWith("workspace:")) continue
+		if (!versions.has(name)) throw new Error(`Unknown workspace ${name}`)
+		manifest[section][name] = versions.get(name)
+	}
 }
 
-console.log("✅ Successfully generated lockfiles")
+const only = process.argv.slice(2)
+
+const generate = async (packageManager, lockfile) => {
+	const startedAt = Date.now()
+	const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "lockfile-gen-"))
+
+	try {
+		fs.writeFileSync(
+			path.join(tempDir, "package.json"),
+			`${JSON.stringify(manifest, null, 2)}\n`,
+		)
+		if (packageManager === "pnpm")
+			fs.copyFileSync(
+				path.join(dirname, "pnpm-workspace.yaml"),
+				path.join(tempDir, "pnpm-workspace.yaml"),
+			)
+		// Deno ignores versions published less than 24 hours ago, which would
+		// exclude the bot.ts packages right after a release.
+		if (packageManager === "deno")
+			fs.writeFileSync(
+				path.join(tempDir, "deno.json"),
+				JSON.stringify({
+					minimumDependencyAge: {
+						age: "P1D",
+						exclude: [...versions.keys()].map((name) => `npm:${name}`),
+					},
+				}),
+			)
+
+		await run(components.install[packageManager], {
+			cwd: tempDir,
+			maxBuffer: 64 * 1024 * 1024,
+		})
+
+		fs.copyFileSync(
+			path.join(tempDir, lockfile),
+			path.join(lockfileDir, lockfile),
+		)
+
+		const seconds = Math.round((Date.now() - startedAt) / 1000)
+		console.log(`✅ ${lockfile} generated in ${seconds} seconds`)
+	} catch (error) {
+		process.exitCode = 1
+		console.error(`❌ ${lockfile}: ${error.stderr || error.message}`)
+	} finally {
+		fs.rmSync(tempDir, { recursive: true, force: true })
+	}
+}
+
+fs.mkdirSync(lockfileDir, { recursive: true })
+
+await Promise.all(
+	Object.entries(components.lockfile)
+		.filter(
+			([packageManager]) => !only.length || only.includes(packageManager),
+		)
+		.map(([packageManager, lockfile]) => generate(packageManager, lockfile)),
+)

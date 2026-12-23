@@ -23,6 +23,7 @@
     "ci": "turbo ci",
     "cli": "cd packages/cli && bun run build && bun link",
     "release": "bun scripts/release.ts",
-    "release:list": "bun scripts/release.ts --list"
+    "release:list": "bun scripts/release.ts --list",
+    "lockfiles": "node apps/framework/.factory.lockfiles.js"
   }
 }
