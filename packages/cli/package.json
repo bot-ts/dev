@@ -43,7 +43,8 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bot-ts/cli.git"
+    "url": "git+https://github.com/bot-ts/dev.git",
+    "directory": "packages/cli"
   },
   "bugs": {
     "url": "https://github.com/bot-ts/cli/issues"
@@ -73,5 +74,8 @@
   },
   "engines": {
     "node": ">=22.x.x"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

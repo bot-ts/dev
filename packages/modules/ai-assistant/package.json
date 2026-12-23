@@ -19,5 +19,10 @@
   },
   "devDependencies": {
     "@ghom/bot.ts-core": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bot-ts/dev.git",
+    "directory": "packages/modules/ai-assistant"
   }
 }

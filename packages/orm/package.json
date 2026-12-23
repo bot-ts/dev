@@ -1,6 +1,6 @@
 {
   "name": "@ghom/orm",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -49,7 +49,11 @@
     "node": ">=22.0.0"
   },
   "repository": {
-    "url": "https://github.com/GhomKrosmonaute/orm.git",
-    "type": "git"
+    "type": "git",
+    "url": "git+https://github.com/bot-ts/dev.git",
+    "directory": "packages/orm"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

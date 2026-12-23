@@ -6,15 +6,15 @@ export default database
 <% if (client === "sqlite3") { %>
 import fs from "node:fs"
 import path from "node:path"
-<% } else if (client === "pg") { %>
+<% } %>
+import { database } from "@ghom/bot.ts-core"
+<% if (client === "pg") { %>
 import pg from "pg"
 <% } %>
-
 import config from "#config"
 import env from "#core/env"
 import * as logger from "#core/logger"
 import * as util from "#core/util"
-import { database } from "@ghom/bot.ts-core"
 
 <% if (client === "pg") { %>
 setTypeParsers()

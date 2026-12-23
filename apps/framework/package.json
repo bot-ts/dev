@@ -12,7 +12,15 @@
     "lockfiles",
     "rollup.config.mjs",
     "tsconfig.json",
-    ".template.env"
+    ".template.env",
+    "biome.json",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".claude",
+    ".cursor",
+    ".dockerignore",
+    "modules.json",
+    "pnpm-workspace.yaml"
   ],
   "type": "module",
   "style": "options",
@@ -61,7 +69,8 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bot-ts/framework.git"
+    "url": "git+https://github.com/bot-ts/dev.git",
+    "directory": "apps/framework"
   },
   "bugs": {
     "url": "https://github.com/bot-ts/framework/issues"
@@ -121,5 +130,8 @@
       "@biomejs/biome",
       "sqlite3"
     ]
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
