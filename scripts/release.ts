@@ -23,6 +23,7 @@ const args = new Set(process.argv.slice(2))
 const dryRun = args.has("--dry-run")
 const provenance = args.has("--provenance")
 const listOnly = args.has("--list")
+const packOnly = args.has("--pack")
 
 const workspaceDirs = ["packages", "packages/modules", "apps"].flatMap((base) =>
   fs
@@ -91,6 +92,39 @@ const run = (command: string, commandArgs: string[], cwd = root) => {
   execFileSync(command, commandArgs, { cwd, stdio: "inherit" })
 }
 
+const toPublishedTypes = (value: unknown, key?: string): unknown => {
+  if (typeof value === "string")
+    return key === "types"
+      ? value.replace(/^\.\/src\/(.+)\.ts$/, "./dist/$1.d.ts")
+      : value
+  if (Array.isArray(value)) return value.map((item) => toPublishedTypes(item))
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        toPublishedTypes(item, name),
+      ]),
+    )
+  return value
+}
+
+// Workspaces expose their sources as types so that no build is needed in
+// development. Published packages must expose declarations instead, otherwise
+// the sources are type-checked with the compiler options of the consumer.
+const usePublishedTypes = (packageDir: string) => {
+  const file = path.join(packageDir, "package.json")
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"))
+  if (manifest.types)
+    manifest.types = toPublishedTypes(manifest.types, "types")
+  if (manifest.exports) manifest.exports = toPublishedTypes(manifest.exports)
+  if (
+    manifest.types?.startsWith("./dist/") &&
+    !fs.existsSync(path.join(packageDir, manifest.types))
+  )
+    throw new Error(`${manifest.name}: ${manifest.types} is missing`)
+  fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`)
+}
+
 const pending = ordered.filter(
   ({ manifest }) => !isPublished(manifest.name, manifest.version),
 )
@@ -129,9 +163,29 @@ try {
       .find((file) => file.endsWith(".tgz") && !before.has(file))
     if (!tarball) throw new Error(`No tarball produced for ${ws.manifest.name}`)
 
+    const packageRoot = path.join(packDir, tarball.replace(/\.tgz$/, ""))
+    fs.mkdirSync(packageRoot)
+    run("tar", ["-xzf", path.join(packDir, tarball), "-C", packageRoot])
+    const packageDir = path.join(packageRoot, "package")
+    usePublishedTypes(packageDir)
+
+    if (packOnly) {
+      const output = path.join(root, "pack")
+      fs.mkdirSync(output, { recursive: true })
+      run("npm", [
+        "pack",
+        packageDir,
+        "--ignore-scripts",
+        "--pack-destination",
+        output,
+      ])
+      continue
+    }
+
     const publishArgs = [
       "publish",
-      path.join(packDir, tarball),
+      packageDir,
+      "--ignore-scripts",
       "--access",
       "public",
       "--tag",

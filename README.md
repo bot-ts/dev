@@ -66,6 +66,12 @@ bun run release:list
 bun run release --dry-run
 ```
 
+In the monorepo, packages expose `src` as types, so nothing has to be built during development. The release script points the types to `dist` in the published packages only. To test the packages outside the monorepo, write them to `pack/`:
+
+```bash
+bun run release --pack
+```
+
 ```bash
 bun run release
 ```
