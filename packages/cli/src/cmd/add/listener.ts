@@ -1,83 +1,75 @@
-import fs from "node:fs"
-import path from "node:path"
 import { styleText } from "node:util"
 import { confirm, input, select } from "@inquirer/prompts"
-import { Command } from "commander"
-import ejs from "ejs"
+import { inputName } from "#src/util"
+import { EVENTS } from "../../elements.js"
 import {
-  cwd,
-  format,
-  inputName,
-  isBotTsProject,
-  readJSON,
-  root,
-} from "#src/util"
+  addCommandFor,
+  answer,
+  type CommonOptions,
+  generate,
+  handle,
+} from "./shared.js"
 
-export const handler = async () => {
-  if (!isBotTsProject()) return process.exit(1)
-
-  const events = readJSON<Record<string, string | string[]>>(
-    root("events.json"),
-  )
-
-  const event = await select({
-    message: "Enter the event name",
-    choices: Object.keys(events).map((event) => ({
-      name: event,
-      value: event,
-    })),
-  })
-
-  const category = await inputName(
-    `Enter a category name ${styleText("grey", "(tracker, mod, etc)")}`,
-  )
-
-  const once = await confirm({
-    message: `Is this a one-time listener? ${styleText(
-      "grey",
-      "(like on ready)",
-    )}`,
-    default: false,
-  })
-
-  const description = await input({
-    message: "Enter the listener description",
-    required: false,
-  })
-
-  const args = events[event]
-  const filename = [category, event].filter(Boolean).join(".")
-  const template = fs.readFileSync(cwd("templates", "listener.ejs"), "utf8")
-  const listenerPath = ["src", "listeners", `${filename}.ts`]
-
-  fs.writeFileSync(
-    cwd(...listenerPath),
-    format(
-      ejs.compile(template)({
-        event,
-        once,
-        description,
-        args: Array.isArray(args) ? args : [args],
-      }),
-    ),
-    "utf8",
-  )
-
-  console.log()
-  console.log(
-    `✅ Listener ${styleText(
-      "blueBright",
-      event,
-    )} has been created at ${styleText(
-      "cyanBright",
-      path.join(...listenerPath),
-    )}`,
-  )
+interface Options extends CommonOptions {
+  event?: string
+  category?: string
+  once?: boolean
 }
 
-export const command = new Command("listener")
+export const handler = handle(
+  async (nameArg?: string, options: Options = {}) => {
+    const [first, second] = nameArg?.split(".") ?? []
+    const namedEvent =
+      second ?? (first && Object.hasOwn(EVENTS, first) ? first : undefined)
+
+    const event = await answer(options, options.event ?? namedEvent, "", () =>
+      select({
+        message: "Enter the event name",
+        choices: Object.keys(EVENTS).map((event) => ({
+          name: event,
+          value: event,
+        })),
+      }),
+    )
+
+    const category = await answer(
+      options,
+      options.category ?? (first === event ? "" : first),
+      "",
+      () =>
+        inputName(
+          `Enter a category name ${styleText("gray", "(tracker, mod, etc)")}`,
+        ),
+    )
+
+    const once = await answer(options, options.once, false, () =>
+      confirm({
+        message: `Is this a one-time listener? ${styleText(
+          "gray",
+          "(like on ready)",
+        )}`,
+        default: false,
+      }),
+    )
+
+    const description = await answer(options, options.description, "", () =>
+      input({ message: "Enter the listener description", required: false }),
+    )
+
+    await generate(options, {
+      type: "listener",
+      name: [category, event].filter(Boolean).join("."),
+      description,
+      params: { event, category, once },
+    })
+  },
+)
+
+export const command = addCommandFor("listener")
   .description(
     "Add a listener\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-listener",
   )
-  .usage("[--options]")
+  .option("--event <event>", "Listened client event")
+  .option("--category <category>", "Listener category")
+  .option("--once", "Listen the event only once")
   .action(handler)

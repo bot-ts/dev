@@ -57,7 +57,7 @@ export const handler = async () => {
   const selectedModule = await select({
     message: "Select a module to update",
     choices: npmModules.map((m) => ({
-      name: `${m.name} (${styleText("grey", `${m.packageName} v${m.version}`)})`,
+      name: `${m.name} (${styleText("gray", `${m.packageName} v${m.version}`)})`,
       value: m,
     })),
   })

@@ -55,7 +55,7 @@ async function confirmDatabaseRemoval(baseClient: string): Promise<boolean> {
       ),
     )
     for (const table of tables) {
-      console.warn(util.styleText("grey", `   - ${table}.ts`))
+      console.warn(util.styleText("gray", `   - ${table}.ts`))
     }
     console.warn(
       util.styleText(

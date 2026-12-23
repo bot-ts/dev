@@ -11,6 +11,8 @@
     "strict": true,
     "esModuleInterop": true,
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "types": ["node"],
     "forceConsistentCasingInFileNames": true,
     "paths": {
       "#src/*": ["./src/*"]

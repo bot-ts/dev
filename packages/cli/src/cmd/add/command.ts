@@ -1,66 +1,61 @@
-import fs from "node:fs"
-import path from "node:path"
-import { styleText } from "node:util"
 import { confirm, input, select } from "@inquirer/prompts"
-import { Command } from "commander"
-import ejs from "ejs"
-import { cwd, format, inputName, isBotTsProject } from "#src/util"
+import { inputName } from "#src/util"
+import {
+  addCommandFor,
+  answer,
+  type CommonOptions,
+  generate,
+  handle,
+  requireName,
+} from "./shared.js"
 
-export const handler = async () => {
-  if (!isBotTsProject()) return process.exit(1)
-
-  const name = await inputName("Enter the command name")
-
-  const description = await input({
-    message: "Enter the command description",
-  })
-
-  const channelType = await select({
-    message: "Select the channel type",
-    choices: [
-      { name: "All Channels", value: "all" },
-      { name: "Direct Messages", value: "dm" },
-      { name: "Guild Channels", value: "guild" },
-    ],
-    default: "all",
-  })
-
-  const botOwnerOnly = await confirm({
-    message: "Is this command for bot owner only?",
-    default: false,
-  })
-
-  const template = fs.readFileSync(cwd("templates", "command.ejs"), "utf8")
-  const commandPath = ["src", "commands", `${name}.ts`]
-
-  fs.writeFileSync(
-    cwd(...commandPath),
-    format(
-      ejs.compile(template)({
-        name,
-        description,
-        channelType,
-        botOwnerOnly,
-      }),
-    ),
-    "utf8",
-  )
-
-  console.log()
-  console.log(
-    `✅ Command ${styleText(
-      "blueBright",
-      name,
-    )} has been created at ${styleText(
-      "cyanBright",
-      path.join(...commandPath),
-    )}`,
-  )
+interface Options extends CommonOptions {
+  channelType?: string
+  ownerOnly?: boolean
 }
 
-export const command = new Command("command")
+export const handler = handle(
+  async (nameArg?: string, options: Options = {}) => {
+    const name =
+      requireName(options, nameArg) ??
+      (await inputName("Enter the command name"))
+
+    const description = await answer(options, options.description, "", () =>
+      input({ message: "Enter the command description" }),
+    )
+
+    const channelType = await answer(options, options.channelType, "all", () =>
+      select({
+        message: "Select the channel type",
+        choices: [
+          { name: "All Channels", value: "all" },
+          { name: "Direct Messages", value: "dm" },
+          { name: "Guild Channels", value: "guild" },
+        ],
+        default: "all",
+      }),
+    )
+
+    const botOwnerOnly = await answer(options, options.ownerOnly, false, () =>
+      confirm({
+        message: "Is this command for bot owner only?",
+        default: false,
+      }),
+    )
+
+    await generate(options, {
+      type: "command",
+      name,
+      description,
+      params: { channelType, botOwnerOnly },
+    })
+  },
+)
+
+export const command = addCommandFor("command")
   .description(
     "Add a command\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-command",
   )
-  .usage("[--options]")
+  .option("--channel-type <type>", "all, dm or guild")
+  .option("--owner-only", "Command for the bot owner only")
   .action(handler)

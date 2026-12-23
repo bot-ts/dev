@@ -4,4 +4,8 @@
 .idea/
 .vscode/
 update-readme.js
-/test/
+/test//tests/
+/tsconfig.types.json
+/.rollup.cache/
+.turbo/
+.tsbuildinfo

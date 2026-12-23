@@ -13,7 +13,7 @@ export const handler = async () => {
   const modules = getInstalledModuleNames()
 
   if (modules.length === 0) {
-    console.log(styleText("grey", "No modules installed"))
+    console.log(styleText("gray", "No modules installed"))
     return
   }
 
@@ -28,7 +28,7 @@ export const handler = async () => {
   })
 
   if (!shouldRemove) {
-    console.log(styleText("grey", "Aborted"))
+    console.log(styleText("gray", "Aborted"))
     return
   }
 

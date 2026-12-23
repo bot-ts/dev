@@ -18,7 +18,7 @@ export const handler = async () => {
 
   const source = await input({
     message: `Enter the module source ${styleText(
-      "grey",
+      "gray",
       "(npm package, github url, or local path)",
     )}`,
     required: true,

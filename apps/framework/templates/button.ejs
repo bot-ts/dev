@@ -16,6 +16,7 @@ export default new Button<%- Object.keys(params).length > 0 ? `<${Name}ButtonPar
   builder: (builder) => builder.setLabel("<%- label %>"),
   async run(interaction<% if (Object.keys(params).length > 0) { %>, { 
     <%- Object.keys(params).map(k => k.replace("?", "")).join(", ") %> }<% } %>) {
+    // @botts-fill
     await interaction.deferUpdate()
     await interaction.followUp({
       content: "You clicked the <%= name %> button!",

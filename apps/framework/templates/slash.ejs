@@ -10,10 +10,10 @@ export default new SlashCommand({
   botOwnerOnly: true,<% } %><% if(guildOnly) { %>
   guildOnly: true,<% } %><% if(withSubs) { %>
   build: (builder) => {
-    // builder.addSubcommand, builder.addStringOption, etc.
+    // @botts-fill
   },<% } %>
   run(interaction) {
-    // todo: code of command or sub-commands here
+    // @botts-fill
     return interaction.reply({
       content: "<%= name %> command is not yet implemented.",
       flags: MessageFlags.Ephemeral,
