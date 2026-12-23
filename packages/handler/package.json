@@ -1,6 +1,6 @@
 {
   "name": "@ghom/handler",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "license": "MIT",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -33,5 +33,13 @@
   "dependencies": {
     "chokidar": "^3.5.3",
     "md5": "^2.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bot-ts/dev.git",
+    "directory": "packages/handler"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

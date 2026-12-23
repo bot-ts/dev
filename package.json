@@ -21,6 +21,8 @@
     "format": "turbo format",
     "test": "turbo test",
     "ci": "turbo ci",
-    "cli": "cd packages/cli && bun run build && bun link"
+    "cli": "cd packages/cli && bun run build && bun link",
+    "release": "bun scripts/release.ts",
+    "release:list": "bun scripts/release.ts --list"
   }
 }

@@ -234,7 +234,7 @@
     },
     "packages/handler": {
       "name": "@ghom/handler",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "dependencies": {
         "chokidar": "^3.5.3",
         "md5": "^2.3.0",
@@ -248,7 +248,7 @@
     },
     "packages/logger": {
       "name": "@ghom/logger",
-      "version": "2.0.2",
+      "version": "3.0.0",
       "dependencies": {
         "chalk": "=4.1.2",
         "dayjs": "^1.11.13",
@@ -271,7 +271,7 @@
     },
     "packages/orm": {
       "name": "@ghom/orm",
-      "version": "2.1.2",
+      "version": "2.2.0",
       "dependencies": {
         "@ghom/handler": "workspace:*",
         "@ghom/query": "workspace:*",
@@ -293,7 +293,7 @@
     },
     "packages/query": {
       "name": "@ghom/query",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@biomejs/biome": "2.4.15",
         "@types/node": "^22.0.0",

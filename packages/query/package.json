@@ -1,13 +1,14 @@
 {
   "name": "@ghom/query",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "type": "module",
   "description": "TypeScript query manager (caching, throttling, retry, debounce, dedup, circuit breaker, timeout, batching)",
   "homepage": "https://github.com/GhomKrosmonaute/query",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GhomKrosmonaute/query.git"
+    "url": "git+https://github.com/bot-ts/dev.git",
+    "directory": "packages/query"
   },
   "keywords": [
     "query",
@@ -60,5 +61,8 @@
   "engines": {
     "bun": ">=1.0.0",
     "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

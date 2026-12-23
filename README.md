@@ -54,6 +54,22 @@
 | [`packages/cli`](packages/cli) | CLI and programmatic API (`@ghom/bot.ts-cli`) |
 | [`packages`](packages) | `orm`, `query`, `logger`, `handler`, `event-emitter` and official modules |
 
+### Releasing
+
+Bump the `version` of the packages to release, then push to `master`. The [Release workflow](.github/workflows/release.yml) builds and publishes, in dependency order, every public package whose version is not on npm yet (`workspace:*` ranges are replaced by real versions). It authenticates with npm trusted publishing, or with the `NPM_TOKEN` repository secret when set.
+
+```bash
+bun run release:list
+```
+
+```bash
+bun run release --dry-run
+```
+
+```bash
+bun run release
+```
+
 ## What's next?
 
 - Data caching improvements
