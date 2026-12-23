@@ -66,8 +66,13 @@ export async function chatWithTools(
     }
 
     for (const toolCall of choice.message.tool_calls) {
-      const args = JSON.parse(toolCall.function.arguments)
-      const result = await executeTool(toolCall.function.name, args)
+      const result =
+        toolCall.type === "function"
+          ? await executeTool(
+              toolCall.function.name,
+              JSON.parse(toolCall.function.arguments),
+            )
+          : JSON.stringify({ error: "Unsupported tool call type" })
       conversation.push({
         role: "tool",
         tool_call_id: toolCall.id,

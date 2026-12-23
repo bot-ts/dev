@@ -1,11 +1,11 @@
 import { execSync } from "node:child_process"
-import type * as discord from "discord.js"
+import * as discord from "discord.js"
 import type OpenAI from "openai"
 
 import client from "#core/client"
 import database from "#core/database"
 
-export const tools: OpenAI.ChatCompletionTool[] = [
+export const tools: OpenAI.ChatCompletionFunctionTool[] = [
   {
     type: "function",
     function: {
@@ -541,6 +541,10 @@ export const tools: OpenAI.ChatCompletionTool[] = [
   },
 ]
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 export type PendingAction = {
   name: string
   args: Record<string, unknown>
@@ -648,11 +652,16 @@ function executeBash(command: string): string {
       stdout: stdout.slice(0, 4000),
       exitCode: 0,
     })
-  } catch (error: any) {
+  } catch (error) {
+    const failure = error as {
+      stdout?: string
+      stderr?: string
+      status?: number
+    }
     return JSON.stringify({
-      stdout: (error.stdout ?? "").slice(0, 2000),
-      stderr: (error.stderr ?? "").slice(0, 2000),
-      exitCode: error.status ?? 1,
+      stdout: (failure.stdout ?? "").slice(0, 2000),
+      stderr: (failure.stderr ?? "").slice(0, 2000),
+      exitCode: failure.status ?? 1,
     })
   }
 }
@@ -665,8 +674,8 @@ async function executeSql(query: string): Promise<string> {
     const result = await database.client.raw(query)
     const rows = Array.isArray(result) ? result.slice(0, 50) : result
     return JSON.stringify({ rows }).slice(0, 4000)
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -710,8 +719,8 @@ async function sendMessage(
       return JSON.stringify({ error: "Channel not found or not sendable" })
     const msg = await channel.send(content)
     return JSON.stringify({ success: true, messageId: msg.id })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -727,8 +736,8 @@ async function getUserInfo(userId: string): Promise<string> {
       avatarURL: user.displayAvatarURL(),
       createdAt: user.createdAt,
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -753,8 +762,8 @@ async function listChannels(guildId?: string): Promise<string> {
       }))
     }
     return JSON.stringify(result).slice(0, 4000)
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -773,8 +782,8 @@ async function listRoles(guildId: string): Promise<string> {
         permissions: r.permissions.toArray(),
       })),
     ).slice(0, 4000)
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -797,8 +806,8 @@ async function listMembers(
         joinedAt: m.joinedAt,
       })),
     ).slice(0, 4000)
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -813,37 +822,41 @@ async function createChannel(
       client.guilds.cache.get(guildId) || (await client.guilds.fetch(guildId))
     if (!guild) return JSON.stringify({ error: "Guild not found" })
 
-    let channelType = 0 // text
-    if (type === "voice") channelType = 2
-    else if (type === "category") channelType = 4
+    const channelType =
+      type === "voice"
+        ? discord.ChannelType.GuildVoice
+        : type === "category"
+          ? discord.ChannelType.GuildCategory
+          : discord.ChannelType.GuildText
 
-    const channel = (await guild.channels.create({
+    const channel = await guild.channels.create({
       name,
       type: channelType,
       parent: parentId,
-    })) as any
+    })
     return JSON.stringify({
       success: true,
       channelId: channel.id,
       name: channel.name,
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
 async function deleteChannel(channelId: string): Promise<string> {
   try {
-    const channel = (client.channels.cache.get(channelId) ||
-      (await client.channels.fetch(channelId))) as any
+    const channel =
+      client.channels.cache.get(channelId) ||
+      (await client.channels.fetch(channelId))
     if (!channel) return JSON.stringify({ error: "Channel not found" })
     await channel.delete()
     return JSON.stringify({
       success: true,
       message: `Channel ${channelId} deleted successfully`,
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -908,8 +921,8 @@ async function manageRole(
       default:
         return JSON.stringify({ error: `Invalid action: ${action}` })
     }
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -925,8 +938,8 @@ async function kickMember(
     const member = await guild.members.fetch(userId)
     await member.kick(reason)
     return JSON.stringify({ success: true, message: `Kicked user ${userId}` })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -943,8 +956,8 @@ async function banMember(
     const member = await guild.members.fetch(userId)
     await member.ban({ reason, deleteMessageSeconds })
     return JSON.stringify({ success: true, message: `Banned user ${userId}` })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -955,8 +968,8 @@ async function unbanMember(guildId: string, userId: string): Promise<string> {
     if (!guild) return JSON.stringify({ error: "Guild not found" })
     await guild.members.unban(userId)
     return JSON.stringify({ success: true, message: `Unbanned user ${userId}` })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -968,22 +981,26 @@ async function getChannelInfo(channelId: string): Promise<string> {
     if (!channel) return JSON.stringify({ error: "Channel not found" })
     return JSON.stringify({
       id: channel.id,
-      name: (channel as any).name,
+      name: "name" in channel ? channel.name : null,
       type: channel.type,
-      topic: (channel as any).topic || null,
-      nsfw: (channel as any).nsfw || false,
-      slowmode: (channel as any).rateLimitPerUser || 0,
-      parentId: (channel as any).parentId || null,
+      topic: "topic" in channel ? channel.topic || null : null,
+      nsfw: "nsfw" in channel ? channel.nsfw : false,
+      slowmode:
+        "rateLimitPerUser" in channel ? channel.rateLimitPerUser || 0 : 0,
+      parentId: "parentId" in channel ? channel.parentId : null,
       permissionOverwrites:
-        (channel as any).permissionOverwrites?.cache.map((o: any) => ({
-          id: o.id,
-          type: o.type, // 0 for role, 1 for member
-          allow: o.allow.toArray(),
-          deny: o.deny.toArray(),
-        })) || [],
+        "permissionOverwrites" in channel &&
+        "cache" in channel.permissionOverwrites
+          ? channel.permissionOverwrites.cache.map((o) => ({
+              id: o.id,
+              type: o.type, // 0 for role, 1 for member
+              allow: o.allow.toArray(),
+              deny: o.deny.toArray(),
+            }))
+          : [],
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -1003,8 +1020,8 @@ async function getRoleInfo(guildId: string, roleId: string): Promise<string> {
       position: role.position,
       permissions: role.permissions.toArray(),
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -1024,11 +1041,35 @@ async function editChannel(
   },
 ): Promise<string> {
   try {
-    const channel = (client.channels.cache.get(channelId) ||
-      (await client.channels.fetch(channelId))) as any
+    const channel =
+      client.channels.cache.get(channelId) ||
+      (await client.channels.fetch(channelId))
     if (!channel) return JSON.stringify({ error: "Channel not found" })
+    if (channel.isDMBased())
+      return JSON.stringify({ error: "Direct channels cannot be edited" })
 
-    const updateObj: any = {}
+    if (channel.isThread()) {
+      if (
+        options.topic !== undefined ||
+        options.nsfw !== undefined ||
+        options.parent_id !== undefined ||
+        options.permission_overwrites
+      )
+        return JSON.stringify({
+          error: "Only the name and slowmode of a thread can be edited",
+        })
+
+      await channel.edit({
+        name: options.name,
+        rateLimitPerUser: options.slowmode,
+      })
+      return JSON.stringify({
+        success: true,
+        message: `Channel ${channelId} updated successfully`,
+      })
+    }
+
+    const updateObj: discord.GuildChannelEditOptions = {}
     if (options.name !== undefined) updateObj.name = options.name
     if (options.topic !== undefined) updateObj.topic = options.topic
     if (options.nsfw !== undefined) updateObj.nsfw = options.nsfw
@@ -1061,8 +1102,8 @@ async function editChannel(
       success: true,
       message: `Channel ${channelId} updated successfully`,
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -1094,15 +1135,16 @@ async function editRole(
     if (options.mentionable !== undefined)
       updateObj.mentionable = options.mentionable
     if (options.permissions !== undefined)
-      updateObj.permissions = options.permissions as discord.PermissionResolvable
+      updateObj.permissions =
+        options.permissions as discord.PermissionResolvable
 
     await role.edit(updateObj)
     return JSON.stringify({
       success: true,
       message: `Role ${roleId} updated successfully`,
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }
 
@@ -1121,7 +1163,7 @@ async function editGuild(
       client.guilds.cache.get(guildId) || (await client.guilds.fetch(guildId))
     if (!guild) return JSON.stringify({ error: "Guild not found" })
 
-    const updateObj: any = {}
+    const updateObj: discord.GuildEditOptions = {}
     if (options.name !== undefined) updateObj.name = options.name
     if (options.verification_level !== undefined)
       updateObj.verificationLevel = options.verification_level
@@ -1130,14 +1172,14 @@ async function editGuild(
     if (options.explicit_content_filter !== undefined)
       updateObj.explicitContentFilter = options.explicit_content_filter
     if (options.system_channel_id !== undefined)
-      updateObj.systemChannelId = options.system_channel_id
+      updateObj.systemChannel = options.system_channel_id
 
     await guild.edit(updateObj)
     return JSON.stringify({
       success: true,
       message: `Guild ${guildId} updated successfully`,
     })
-  } catch (error: any) {
-    return JSON.stringify({ error: error.message })
+  } catch (error) {
+    return JSON.stringify({ error: errorMessage(error) })
   }
 }

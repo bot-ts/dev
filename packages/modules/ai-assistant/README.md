@@ -13,11 +13,11 @@ AI-powered assistant module for bot.ts. Lets the bot owner interact with an LLM 
 
 ### 1. Install dependencies
 
-The module requires the `openai` npm package. Install it with your package manager:
+The module requires the `openai` package (v7, Node.js 22 or newer). `bot module install` adds it to your `package.json`, then run your package manager install to fetch it:
 
 ```bash
-bun add openai
-# or: npm install openai
+bun install
+# or: npm install
 ```
 
 ### 2. Configure environment variables

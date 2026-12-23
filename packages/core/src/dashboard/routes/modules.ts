@@ -40,28 +40,29 @@ function listModules() {
     })
 }
 
-/**
- * Run the CLI of the project with its package manager
- */
-function runCLI(args: string[]) {
-  const exec = compatibility.components.exec?.[env.PACKAGE_MANAGER ?? "npm"]
+function getCommand(component: "exec" | "install") {
+  const command =
+    compatibility.components[component]?.[env.PACKAGE_MANAGER ?? "npm"]
 
-  if (!exec) throw new HttpError(500, "Unknown package manager")
+  if (!command) throw new HttpError(500, "Unknown package manager")
 
-  const [command, ...prefix] = `${exec} @ghom/bot.ts-cli`.split(" ")
+  return command.split(" ")
+}
 
-  return new Promise<void>((resolve, reject) => {
+function run([command, ...args]: string[]) {
+  return new Promise<string>((resolve, reject) => {
     const child = execFile(
       command,
-      [...prefix, ...args],
+      args,
       {
         cwd: process.cwd(),
-        timeout: 180_000,
+        timeout: 300_000,
+        maxBuffer: 10 * 1024 * 1024,
         // package managers are shell scripts on windows, arguments are validated
         shell: process.platform === "win32",
       },
       (error, stdout, stderr) => {
-        if (!error) return resolve()
+        if (!error) return resolve(stdout)
 
         const output = `${stderr}\n${stdout}`.trim().slice(-500)
         logger.error(`${command} ${args.join(" ")}: ${output}`)
@@ -73,6 +74,19 @@ function runCLI(args: string[]) {
   })
 }
 
+/**
+ * The CLI writes its result as JSON on the last line of the standard output
+ */
+function parseResult(output: string): { name?: string; version?: string } {
+  try {
+    const { name, version } = JSON.parse(output.trim().split("\n").at(-1) ?? "")
+
+    return { name, version: version ?? undefined }
+  } catch {
+    throw new HttpError(500, "Unexpected output of the bot.ts CLI")
+  }
+}
+
 export function createModuleRoutes(installAllowed: boolean): Route[] {
   const checkAllowed = () => {
     if (!installAllowed)
@@ -81,18 +95,38 @@ export function createModuleRoutes(installAllowed: boolean): Route[] {
 
   let busy = false
 
-  async function exclusive(args: string[]) {
+  async function exclusive(action: "install" | "remove", target: string) {
     if (busy) throw new HttpError(409, "A module operation is already running")
 
     busy = true
 
     try {
-      await runCLI(args)
+      const install = getCommand("install")
+      const result = parseResult(
+        await run([
+          ...getCommand("exec"),
+          "@ghom/bot.ts-cli",
+          "module",
+          action,
+          target,
+          "--yes",
+          "--json",
+        ]),
+      )
+
+      try {
+        await run(install)
+      } catch (error) {
+        throw new HttpError(
+          500,
+          `The module was ${action === "install" ? "installed" : "removed"} but "${install.join(" ")}" failed, run it manually then restart the bot: ${(error as Error).message}`,
+        )
+      }
+
+      return { ok: true, restartRequired: true, ...result }
     } finally {
       busy = false
     }
-
-    return { ok: true }
   }
 
   return [
@@ -108,7 +142,7 @@ export function createModuleRoutes(installAllowed: boolean): Route[] {
         if (typeof packageName !== "string" || !PACKAGE_NAME.test(packageName))
           throw new HttpError(400, "Invalid package name")
 
-        return exclusive(["module", "install", packageName])
+        return exclusive("install", packageName)
       },
     },
     {
@@ -123,7 +157,7 @@ export function createModuleRoutes(installAllowed: boolean): Route[] {
         )
           throw new HttpError(404, "Unknown module")
 
-        return exclusive(["module", "remove", params.name])
+        return exclusive("remove", params.name)
       },
     },
   ]

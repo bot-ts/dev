@@ -15,7 +15,7 @@
     "src"
   ],
   "dependencies": {
-    "openai": "^4.80.0"
+    "openai": "^7.82.1"
   },
   "devDependencies": {
     "@ghom/bot.ts-core": "workspace:*"
