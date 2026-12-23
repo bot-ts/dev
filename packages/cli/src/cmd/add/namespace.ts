@@ -33,7 +33,7 @@ export const handler = handle(
 
 export const command = addCommandFor("namespace")
   .description(
-    "Add a namespace\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-namespace",
+    "Add a namespace\nMore info: https://bot-ts.ghom.fr/docs/usage/create-a-namespace",
   )
   .option("--import-core", "Import the core in the namespace")
   .action(handler)

@@ -45,7 +45,7 @@ import { EmbedBuilder } from "discord.js"
 // or if you have too many imports
 
 import * as all from "#all"
-import discord from "discord.js"
+import * as discord from "discord.js"
 ```
 
 ## CLI

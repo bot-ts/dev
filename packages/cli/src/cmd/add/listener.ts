@@ -67,7 +67,7 @@ export const handler = handle(
 
 export const command = addCommandFor("listener")
   .description(
-    "Add a listener\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-listener",
+    "Add a listener\nMore info: https://bot-ts.ghom.fr/docs/usage/create-a-listener",
   )
   .option("--event <event>", "Listened client event")
   .option("--category <category>", "Listener category")

@@ -9,7 +9,7 @@ The `StaticPaginator` class is ideal for scenarios where the content of all page
 - **Preloaded Content**: Stores all pages in memory, allowing for quick access and navigation.
 - **Simple Implementation**: Easy to use when the total number of pages and their content are known in advance.
 
-### Exemple
+### Example
 
 ```typescript
 import { StaticPaginator } from "#core/pagination"
@@ -18,7 +18,7 @@ const pages = [
   { content: "Page 1" },
   { content: "Page 2" },
   { content: "Page 3" },
-] as const
+]
 
 const staticPaginator = new StaticPaginator({
   target: channel, // Your discord.js text channel or deferred interaction
@@ -54,3 +54,7 @@ const dynamicPaginator = new DynamicPaginator({
   useReactions: true,
 })
 ```
+
+## Reactions or buttons
+
+With `useReactions: true`, the pages are changed with reactions. Otherwise, the paginator uses the buttons of `src/buttons/pagination.native.ts`. The emojis come from the `paginatorEmojis` option of the config or the `customEmojis` option.

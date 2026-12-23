@@ -8,19 +8,19 @@ If the user hasn't provided details, ask for:
 3. Schedule (see options below)
 4. Should it run immediately on bot start? (yes/no)
 
-Then create the file at `src/cron/<name>.ts` (Biome style: tabs, no semicolons, double quotes).
+Then create the file at `src/cron/<name>.ts` (Biome style: 2 spaces, no semicolons, double quotes).
 
 ### Schedule options
 
 **Interval key** (simplest):
 ```typescript
-schedule: "minutely" // | "hourly" | "daily" | "weekly" | "monthly" | "yearly"
+schedule: "minutely" // | "secondly" | "hourly" | "daily" | "weekly" | "monthly" | "yearly"
 ```
 
 **Simple interval** (every N units):
 ```typescript
 schedule: { type: "hour", duration: 6 } // every 6 hours
-// type: "minute" | "hour" | "day" | "week" | "month" | "year"
+// type: "second" | "minute" | "hour" | "day" | "week" | "month" | "year"
 ```
 
 **Advanced** (precise cron-style):

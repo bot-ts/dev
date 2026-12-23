@@ -10,7 +10,7 @@ This project uses **Biome** for formatting and linting. All generated or edited 
 
 ## Formatting rules (biome.json)
 
-- **Indentation**: tabs (not spaces)
+- **Indentation**: 2 spaces (see `biome.json`)
 - **Semicolons**: none — no trailing semicolons
 - **Quotes**: double quotes `"string"` for strings, backticks for templates
 - **Trailing commas**: always in multi-line objects and arrays
@@ -85,7 +85,7 @@ async run(message) {
     await riskyOperation()
   } catch (error) {
     await message.channel.send("Something went wrong.")
-    app.error(error, import.meta.url)
+    logger.error(error as Error) // import logger from "#core/logger"
   }
 }
 ```
@@ -115,5 +115,5 @@ await interaction.reply({ content: "Only you can see this", flags: MessageFlags.
 
 ```bash
 bun run format   # fix formatting
-bun run lint     # check lint errors
+bun run check    # Biome and type check
 ```

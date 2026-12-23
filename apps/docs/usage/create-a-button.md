@@ -10,6 +10,8 @@ To create a button in your project, it is recommended to use the provided CLI to
 bot add button
 ```
 
+A button is identified by its `name`, which is encoded in its custom id with its parameters.
+
 ### Example
 
 For a "buy" button, you can obtain the following file at `src/buttons/buy.ts`, ready for implementation.
@@ -28,10 +30,10 @@ export type BuyButtonParams = {
 }
 
 export default new Button<BuyButtonParams>({
-  key: "buy",
+  name: "buy",
   description: "The buy button",
   builder: (builder) => builder.setLabel("Buy"),
-  async run(interaction, article, quantity) {
+  async run(interaction, { article, quantity }) {
     await interaction.deferUpdate()
     await interaction.followUp({
       content: `You clicked the buy button for ${quantity}x ${article}!`,
@@ -48,7 +50,7 @@ export default new Button<BuyButtonParams>({
 After creating the button handler, you can instantiate and use the button in your bot’s interactions. Here is an example of how to send a button within a message:
 
 ```typescript
-import discord from "discord.js"
+import * as discord from "discord.js"
 import buyButton from "#buttons/buy"
 
 await channel.send({
@@ -63,7 +65,7 @@ await channel.send({
 You can also use the button from an external function:
 
 ```typescript
-import discord from "discord.js"
+import * as discord from "discord.js"
 import { createButton } from "#core/button"
 import buyButton from "#buttons/buy"
 
@@ -78,3 +80,16 @@ await channel.send({
   ],
 })
 ```
+
+## Options
+
+| Option | Description |
+| ------ | ----------- |
+| `name` | Required, unique |
+| `description` | Required |
+| `builder(builder, params)` | Customize the discord.js `ButtonBuilder` (label, style, emoji) |
+| `run(interaction, params)` | Called when the button is clicked |
+| `guildOnly`, `adminOnly`, `botOwnerOnly` | Restrictions |
+| `cooldown` | `{ duration, type }`, triggered with `interaction.triggerCooldown()` |
+
+The parameters are serialized into the custom id, which Discord limits to 100 characters: keep them short.

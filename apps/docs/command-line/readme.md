@@ -31,6 +31,14 @@ yarn readme
 
 {% endtab %}
 
+{% tab title="pnpm" %}
+
+```bash
+pnpm readme
+```
+
+{% endtab %}
+
 {% tab title="Bun" %}
 
 ```bash

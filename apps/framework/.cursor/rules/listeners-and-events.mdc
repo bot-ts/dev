@@ -62,8 +62,8 @@ export default new Listener({
 ### Native listeners — do not modify
 
 `.native.ts` listener files are framework core. To customize one:
-1. Copy the file: `src/listeners/command.messageCreate.native.ts` → `src/listeners/command.messageCreate.ts`
-2. The framework loads the custom version automatically
+1. Rename the file: `src/listeners/command.messageCreate.native.ts` → `src/listeners/command.messageCreate.ts`
+2. The updater then leaves it alone (never keep both files, both would run)
 
 ### Error handling
 
@@ -74,7 +74,7 @@ Errors thrown inside listeners are automatically caught and logged by the framew
 ## Button Handlers (`src/buttons/`)
 
 ```typescript
-import { MessageFlags } from "discord.js"
+import { ButtonStyle, MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export type BuyButtonParams = {
@@ -83,7 +83,7 @@ export type BuyButtonParams = {
 }
 
 export default new Button<BuyButtonParams>({
-  key: "buy",
+  name: "buy",
   description: "Purchase button",
   builder: (builder) =>
     builder.setLabel("Buy").setStyle(ButtonStyle.Success),
@@ -101,7 +101,7 @@ export default new Button<BuyButtonParams>({
 ### Creating button instances in commands/listeners
 
 ```typescript
-import discord, { ButtonStyle } from "discord.js"
+import * as discord from "discord.js"
 import buyButton from "#buttons/buy"
 
 await channel.send({
@@ -116,7 +116,7 @@ await channel.send({
 
 ### Button rules
 
-- `key` must be unique across all button files
+- `name` must be unique across all button files
 - Parameters are serialized into the button `customId` — keep them short (total ≤ 100 chars)
 - Always call `interaction.deferUpdate()` or `interaction.deferReply()` at the start of `run`
 - Use `interaction.followUp()` for responses after deferral
@@ -144,11 +144,11 @@ export default new Cron({
 
 ```typescript
 // Interval key (simplest)
-schedule: "minutely" // | "hourly" | "daily" | "weekly" | "monthly" | "yearly"
+schedule: "minutely" // | "secondly" | "hourly" | "daily" | "weekly" | "monthly" | "yearly"
 
 // Simple interval
 schedule: { type: "hour", duration: 6 }
-// type: "minute" | "hour" | "day" | "week" | "month" | "year"
+// type: "second" | "minute" | "hour" | "day" | "week" | "month" | "year"
 
 // Advanced (cron-style)
 import { CronDayOfWeek, CronMonth } from "#core/cron"

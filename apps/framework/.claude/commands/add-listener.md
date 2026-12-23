@@ -8,7 +8,7 @@ If the user hasn't provided details, ask for:
 3. Short description of what the listener does
 4. Should it run only once? (yes/no — default no)
 
-Then create the file at `src/listeners/<category>.<eventName>.ts` (Biome style: tabs, no semicolons, double quotes):
+Then create the file at `src/listeners/<category>.<eventName>.ts` (Biome style: 2 spaces, no semicolons, double quotes):
 
 ```typescript
 import { Listener } from "#core/listener"
@@ -62,7 +62,7 @@ export default new Listener({
 
 ```typescript
 import { Listener } from "#core/listener"
-import discord from "discord.js"
+import * as discord from "discord.js"
 
 export default new Listener({
   event: "guildMemberAdd",

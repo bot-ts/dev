@@ -25,7 +25,7 @@ export const handler = async () => {
 
 export const command = new Command("engine")
   .description(
-    "Set the engine for the project\nMore info: https://ghom.gitbook.io/bot.ts/configuration#switch-engine",
+    "Set the engine for the project\nMore info: https://bot-ts.ghom.fr/docs/configuration#switch-engine",
   )
   .usage("[--options]")
   .action(handler)

@@ -4,6 +4,77 @@ description: Everything you need to know about the bot's configuration file.
 
 # Configuration
 
+The bot is configured in `src/config.ts`, which exports an instance of `Config`:
+
+```typescript
+import { Options, Partials } from "discord.js"
+import { z } from "zod"
+import { Config } from "#core/config"
+
+export const config = new Config({
+  ignoreBots: true,
+  openSource: true,
+  envSchema: z.object({}),
+  permissions: ["Administrator"],
+  dashboard: { enabled: false },
+  client: {
+    intents: ["Guilds", "GuildMessages", "DirectMessages", "MessageContent"],
+    partials: [Partials.Channel],
+    makeCache: Options.cacheWithLimits(Options.DefaultMakeCacheSettings),
+  },
+})
+
+export default config.options
+```
+
+{% hint style="danger" %}
+The core imports your config file, so `config.ts` must **not** import runtime values from `#all`, nor from any `#core/*` module other than `#core/config`. Use `import type` for types, and `await import(...)` inside functions.
+{% endhint %}
+
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| `client` | required | Options of the discord.js `Client` |
+| `envSchema` | required | [zod 4](https://zod.dev) schema of your custom `.env` variables |
+| `permissions` | required | Permissions of the invitation link |
+| `ignoreBots` | `false` | Ignore bot messages for textual commands |
+| `openSource` | `false` | Link the source code in the help command |
+| `getPrefix` | `BOT_PREFIX` | Prefix of a message |
+| `detailCommand` | built in | Custom help of textual commands |
+| `detailSlashCommand` | built in | Custom help of slash commands |
+| `paginatorEmojis` | ⏪ ◀️ ▶️ ⏩ | Emojis of the paginator (`start`, `previous`, `next`, `end`) |
+| `systemEmojis` | ✅ ❌ ⏳ ⚠️ | `success`, `error`, `loading`, `warning` |
+| `systemMessages` | built in | Format of the system messages |
+| `logger` | built in | [@ghom/logger](usage/use-logger.md) options |
+| `ormCaching` | infinite | Default cache lifetime of the ORM, in milliseconds |
+| `dashboard` | disabled | [Local dashboard](usage/dashboard.md) |
+
+## Custom environment variables
+
+```typescript
+import { z } from "zod"
+import { Config } from "#core/config"
+
+export const config = new Config({
+  // ...
+  envSchema: z.object({
+    API_KEY: z.string({ error: "API_KEY is missing in the .env file" }),
+    MAX_USERS: z.coerce.number().int().default(10),
+  }),
+})
+```
+
+The values are validated at boot, and typed on `env`:
+
+```typescript
+import env from "#core/env"
+
+env.MAX_USERS // number
+```
+
+## Runtime
+
+The same project runs with Node.js, Bun or Deno. The `RUNTIME` and `PACKAGE_MANAGER` variables of `.env` tell the framework which one you use. The core loads your files from `src/`, or from `dist/` when you run the built project.
+
 ## 🌟 Switching Between Engines
 
 Switching between engines (package manager and runtime) is a key feature of the framework's flexibility. This section explains why it's crucial to use the CLI for this process, the issues you might face if you bypass it, and how to perform the switch seamlessly with the `bot config engine` command.
@@ -78,6 +149,7 @@ bot config engine
 ```
 Select your package manager:
 > npm
+  yarn
   pnpm
   bun
 ```
@@ -107,16 +179,19 @@ You can create your own system message template from the configuration file.&#x2
 For example, if you want to force embedding all messages and to replace all embed titles by author properties to add the bot's avatar on header, add the following code to your configuration file:
 
 ```typescript
+import { EmbedBuilder } from "discord.js"
+import { Config } from "#core/config"
+
 export const config = new Config({
   // ...
   systemMessages: async (type, data, client) => {
-    const app = await import("#app")
+    const { systemColors } = await import("#core/util")
 
     if (typeof data === "string" || data instanceof Error)
       return {
         embeds: [
           new EmbedBuilder()
-            .setColor(app.systemColors[type])
+            .setColor(systemColors[type])
             .setAuthor({
               name: data instanceof Error ? data.message : "System message",
               iconURL: client.user?.displayAvatarURL(),
@@ -128,7 +203,7 @@ export const config = new Config({
     return {
       embeds: [
         new EmbedBuilder()
-          .setColor(app.systemColors[type])
+          .setColor(systemColors[type])
           .setAuthor({
             name: data.header ?? "System message",
             iconURL: client.user?.displayAvatarURL(),

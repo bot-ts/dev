@@ -68,5 +68,5 @@ return 42 + "0"
 
 ## Annexes
 
-- [Command file](https://github.com/bot-ts/framework/blob/master/src/commands/eval.native.ts)
+- [Command file](https://github.com/bot-ts/dev/blob/master/apps/framework/src/commands/eval.native.ts)
 - [discord-eval.ts](https://www.npmjs.com/package/discord-eval.ts)

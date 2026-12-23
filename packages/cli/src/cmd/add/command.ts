@@ -54,7 +54,7 @@ export const handler = handle(
 
 export const command = addCommandFor("command")
   .description(
-    "Add a command\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-command",
+    "Add a command\nMore info: https://bot-ts.ghom.fr/docs/usage/create-a-command",
   )
   .option("--channel-type <type>", "all, dm or guild")
   .option("--owner-only", "Command for the bot owner only")

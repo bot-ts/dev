@@ -10,10 +10,10 @@ This page explains how to configure your local environment for developing with b
 
 ### Creating the .env file
 
-Copy the `.env.example` file to `.env` at the root of your project:
+Copy the `.template.env` file to `.env` at the root of your project:
 
 ```bash
-cp .env.example .env
+cp .template.env .env
 ```
 
 Then fill in the required values.
@@ -46,8 +46,8 @@ Then fill in the required values.
 
 | Runtime | Description |
 |---------|-------------|
-| `node` | Node.js runtime (v22+) |
-| `bun` | Bun runtime (recommended) |
+| `node` | Node.js runtime (>=22.22) |
+| `bun` | Bun runtime |
 | `deno` | Deno runtime |
 
 ### PACKAGE_MANAGER values
@@ -57,7 +57,7 @@ Then fill in the required values.
 | `npm` | Node Package Manager |
 | `yarn` | Yarn package manager |
 | `pnpm` | pnpm package manager |
-| `bun` | Bun package manager (recommended) |
+| `bun` | Bun package manager |
 | `deno` | Deno package manager |
 
 ### Optional variables
@@ -67,6 +67,7 @@ Then fill in the required values.
 | `BOT_GUILD` | Discord guild ID. If set, slash commands are registered to this guild only. | `"123456789012345678"` |
 | `BOT_LOCALE` | Day.js locale for date formatting. Must be a valid Day.js locale key. | `"en"`, `"fr"`, `"de"` |
 | `BOT_TIMEZONE` | IANA timezone for date/time operations. | `"Europe/Paris"`, `"America/New_York"` |
+| `DASHBOARD_SECRET` | Fixed access token of the [dashboard](../usage/dashboard.md). | a long random string |
 
 ### Database variables (optional)
 
@@ -114,54 +115,109 @@ DB_DATABASE="my_bot_db"
 
 ## Custom environment variables
 
-You can add custom environment variables by extending the schema in your `src/config.ts` file:
-
-```typescript
-import { z } from "zod"
-import { Config } from "#all"
-
-export const config = new Config({
-  envSchema: z.object({
-    MY_API_KEY: z.string(),
-    MY_CUSTOM_VAR: z.string().optional(),
-  }),
-  // ... other config options
-})
-```
-
-Your custom variables will then be type-safe and accessible via `env.MY_API_KEY` from `import env from "#core/env"`.
+Extend `envSchema` in `src/config.ts` (zod 4), as described in [Configuration](../configuration.md#custom-environment-variables). Your variables are then typed on `env`, imported from `#core/env`.
 
 ## Development workflow
 
 ### Starting the bot in development mode
 
+{% tabs %}
+{% tab title="npm" %}
+
 ```bash
-# Using bun (recommended)
+npm run start
+```
+
+{% endtab %}
+{% tab title="yarn" %}
+
+```bash
+yarn start
+```
+
+{% endtab %}
+{% tab title="pnpm" %}
+
+```bash
+pnpm start
+```
+
+{% endtab %}
+{% tab title="bun" %}
+
+```bash
 bun run start
-
-# Or with watch mode (auto-restart on file changes)
-bun run watch
 ```
 
-### Hot reload
+{% endtab %}
+{% endtabs %}
 
-Use the watch command for automatic restarts when you modify source files:
+### Restart on changes
+
+With Bun or Deno, the [watch](../command-line/watch.md) script restarts the bot when a file changes. With `BOT_MODE=development`, commands, slash commands, listeners, buttons and crons are also hot reloaded.
+
+{% tabs %}
+{% tab title="npm" %}
+
+```bash
+npm run watch
+```
+
+{% endtab %}
+{% tab title="yarn" %}
+
+```bash
+yarn watch
+```
+
+{% endtab %}
+{% tab title="pnpm" %}
+
+```bash
+pnpm watch
+```
+
+{% endtab %}
+{% tab title="bun" %}
 
 ```bash
 bun run watch
 ```
 
-This runs `bun run --watch src/index.ts` which watches for file changes and restarts the bot automatically.
+{% endtab %}
+{% endtabs %}
 
 ### Testing
 
-Run the test mode to validate your code:
+The [test](../command-line/test.md) script formats the code, checks the types and boots the bot in test mode.
+
+{% tabs %}
+{% tab title="npm" %}
+
+```bash
+npm run test
+```
+
+{% endtab %}
+{% tab title="yarn" %}
+
+```bash
+yarn test
+```
+
+{% endtab %}
+{% tab title="pnpm" %}
+
+```bash
+pnpm test
+```
+
+{% endtab %}
+{% tab title="bun" %}
 
 ```bash
 bun run test
 ```
 
-This command:
-1. Formats the code with Biome
-2. Type-checks with TypeScript (`tsc --noEmit`)
-3. Runs the test entry point (`src/index.test.ts`)
+{% endtab %}
+{% endtabs %}

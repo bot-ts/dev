@@ -9,7 +9,7 @@ If the user hasn't provided details, ask for:
 2. Short description
 3. Columns: name, type, nullable/required, unique, default value
 
-Then create the file at `src/tables/<name>.ts` (Biome style: tabs, no semicolons, double quotes).
+Then create the file at `src/tables/<name>.ts` (Biome style: 2 spaces, no semicolons, double quotes).
 
 ### Basic example
 
@@ -24,7 +24,7 @@ export default new Table({
     guild_id: col.string(),
     user_id: col.string(),
     score: col.integer().defaultTo(0),
-    joined_at: col.timestamp().defaultTo(col.fn.now()),
+    joined_at: col.timestamp(),
   }),
 })
 ```

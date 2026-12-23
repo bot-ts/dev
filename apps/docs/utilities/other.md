@@ -39,7 +39,7 @@ export function divider<T, Out>(
 ```ts
 const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-const dividedItems = await divider(items, 3)
+const dividedItems = util.divider(items, 3)
 ```
 
 ---
@@ -96,13 +96,13 @@ The `scrap` function resolves a value that can either be a direct value or a fun
 ### Example:
 
 ```ts
-const foo: Record<string, app.Scrap<number, [string]>> = {
+const foo: Record<string, util.Scrap<number, [string]>> = {
   bar: (text: string) => 42 + text,
   baz: 100,
 }
 
-const bar = scrap(foo.bar, "hello") // 42
-const baz = scrap(foo.baz, "world") // 100
+const bar = util.scrap(foo.bar, "hello") // 42
+const baz = util.scrap(foo.baz, "world") // 100
 ```
 
 ---
@@ -120,7 +120,7 @@ The `omit` function creates a new object by excluding specified keys from the or
 
 ```ts
 const original = { a: 1, b: 2, c: 3 }
-const result = app.omit(original, "b")
+const result = util.omit(original, "b")
 // result: { a: 1, c: 3 }
 ```
 
@@ -139,7 +139,7 @@ The `pick` function creates a new object by selecting specified keys from the or
 
 ```ts
 const original = { a: 1, b: 2, c: 3 }
-const result = app.pick(original, "a", "c")
+const result = util.pick(original, "a", "c")
 // result: { a: 1, c: 3 }
 ```
 

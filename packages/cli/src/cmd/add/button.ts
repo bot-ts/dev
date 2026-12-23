@@ -83,7 +83,7 @@ export const handler = handle(
 
 export const command = addCommandFor("button")
   .description(
-    "Add a button\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-button",
+    "Add a button\nMore info: https://bot-ts.ghom.fr/docs/usage/create-a-button",
   )
   .option("--label <label>", "Text displayed on the button")
   .option(

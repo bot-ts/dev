@@ -8,15 +8,13 @@ description: >-
 
 ## Creating the table
 
-First, we will generate a blank table file that will represent the configuration of each guild.
+A [database](../usage/use-database.md) is required. First, generate a table which stores the configuration of each guild.
 
 ```bash
-bot add table
+bot add table guild
 ```
 
-Your new file is located in `src/tables/guild.ts`. You must now open the file and add all the properties you want to have in this table in order to configure each guild independently.
-
-For our example we are only going to add the `_id` column for incrementation and references, the `id` column for correspondence with the guild snowflake on Discord, and finally the `prefix` column.
+Open `src/tables/guild.ts`. We only need an incremented `_id`, the `id` of the guild on Discord, and its `prefix`.
 
 ```typescript
 import { Table } from "@ghom/orm"
@@ -33,146 +31,105 @@ export default new Table({
 
 ## Creating the prefix getter in a namespace
 
-To access the prefix of each guild easily without having to repeat the same operations several times, you must create a namespace which will contain the `getGuildPrefix` function. Call the namespace whatever you want, in our example we will call it `tools.ts`.
-
 ```bash
-bot add namespace
+bot add namespace tools
 ```
 
-Your new file is located in `src/namespaces/tools.ts`. You must now open the file, import the created table and create the `getGuildPrefix` function. The function should return the bot's default prefix if the guild does not have a custom prefix.
+In `src/namespaces/tools.ts`, create a function which returns the prefix of the guild, or the default prefix.
 
-<pre class="language-typescript"><code class="lang-typescript"><strong>import dsicord from "discord.js"
-</strong>
-import env from "#env"
+```typescript
+import type * as discord from "discord.js"
+import env from "#core/env"
+import guildTable from "#tables/guild"
 
-<strong>import guildTable from "#tables/guild"
-</strong>
-export async function getGuildPrefix(guild?: discord.Guild | null): Promise&#x3C;string> {
-  const prefix = env.BOT_PREFIX
-
+export async function getGuildPrefix(
+  guild?: discord.Guild | null,
+): Promise<string> {
   if (guild) {
-    const guildData = await guildTable.query
+    const data = await guildTable.query
       .where("id", guild.id)
       .select("prefix")
       .first()
-      
-    if (guildData)
-      return guildData.prefix ?? prefix
+
+    if (data?.prefix) return data.prefix
   }
 
-  return prefix
+  return env.BOT_PREFIX
 }
-</code></pre>
+```
 
 ## Tell the system how to access the guild prefix
 
-In the `src/config.ts` file, add the `getPrefix` option and make it use the `getGuildPrefix` function of the namespace you just created.
+Add the `getPrefix` option to `src/config.ts`. The namespace is imported inside the function, because `config.ts` cannot import runtime values of the core (see [Configuration](../configuration.md)).
 
 ```typescript
-import { Config } from "#src/app/config"
+import { Config } from "#core/config"
 
 export const config = new Config({
   // ...
   async getPrefix(message) {
-    return import("#app").then((app) => app.getGuildPrefix(message.guild))
+    const tools = await import("#namespaces/tools")
+    return tools.getGuildPrefix(message.guild)
   },
   // ...
 })
 ```
 
-Now the system will know the individual guild prefix, it will be able to use it in the help menu and for the use of text commands.
+The system now uses the guild prefix, in the help menu and for textual commands.
 
 ## Creating the command
 
-Next, we will generate a blank command file with the name "prefix".
-
 ```bash
-bot add command
+bot add command prefix
 ```
 
-Your new file is located in `src/commands/prefix.ts`. Now you can open the file and import the previously created table into it.
+The command shows the current prefix, or changes it when one is given.
 
 ```typescript
+import { Command } from "#core/command"
+import { getGuildPrefix } from "#namespaces/tools"
 import guildTable from "#tables/guild"
-```
 
-You will then define the properties of the command to prevent anyone from being able to change the prefix without authorization and add a small descriptionm.
-
-```typescript
-export default new app.Command({
+export default new Command({
   name: "prefix",
   description: "Edit or show the bot prefix",
   guildOwnerOnly: true,
   channelType: "guild",
-  async run(message) {
-    // ...
-  },
-})
-```
-
-Now you can ask the user to attach a prefix if they want to change it. We validate it using a regex to avoid unpleasant surprises.
-
-```typescript
-export default new app.Command({
-  // ...
   positional: [
     {
       name: "prefix",
       description: "The new prefix",
       type: "string",
-      validate: (value) => value.length < 10 && /^\S/.test(value),
+      validate: (value: string) => value.length < 10 && /^\S/.test(value),
     },
   ],
-  async run(message) {
-    // ...
-  },
-})
-```
-
-We can finally write the body of the command in order to make it work by changing the value in the database if a valid prefix has been transmitted. Otherwise, we display the current bot prefix for this guild.
-
-```typescript
-import guildTable from "#tables/guild"
-
-export default new app.Command({
-  // ...
   async run(message) {
     const prefix = message.args.prefix
 
     if (!prefix)
       return message.channel.send(
-        `My current prefix for "**${
-          message.guild
-        }**" is \`${await app.getGuildPrefix(message.guild)}\``,
+        `My current prefix is \`${await getGuildPrefix(message.guild)}\``,
       )
 
     await guildTable.query
-      .insert({
-        id: message.guild.id,
-        prefix: prefix,
-      })
+      .insert({ id: message.guild.id, prefix })
       .onConflict("id")
       .merge()
 
-    await message.channel.send(
-      `My new prefix for "**${message.guild}**" is \`${prefix}\``,
-    )
+    await message.channel.send(`My new prefix is \`${prefix}\``)
   },
 })
 ```
 
 ## Usage
 
-It's done! you can now use your prefix command this way.
-
 ```bash
-# For change "." to "!"
+# Change "." to "!"
 .prefix "!"
 
-# For view the current prefix
-.prefix
-# Or if you don't know the current prefix
+# Show the current prefix
+!prefix
+
+# Or, if you do not know the current prefix, mention the bot
 @botMention
-# Or
-@botMention prefix
 ```

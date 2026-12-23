@@ -81,12 +81,13 @@ No arguments required.
 You can customize the command details display by providing a `detailCommand` function in your `src/config.ts`:
 
 ```typescript
-import { Config } from "#all"
-import * as util from "#core/util"
+import { Config } from "#core/config"
 
 export const config = new Config({
   detailCommand: async (message, command) => {
-    // Return a custom SystemMessage
+    // the core is imported inside the function, see the configuration page
+    const util = await import("#core/util")
+
     return util.getSystemMessage("default", {
       header: `Command: ${command.options.name}`,
       body: command.options.description,
@@ -116,7 +117,7 @@ export const config = new Config({
 
 ## Native file
 
-The help command is defined in `src/commands/help.native.ts`. If you want to modify it, remove the `.native` suffix from the filename to prevent it from being overwritten during framework updates.
+The help command is defined in `src/commands/help.native.ts`. If you want to modify it, rename it without the `.native` suffix from the filename to prevent it from being overwritten during framework updates.
 
 {% hint style="info" %}
 Native commands have the `.native.ts` suffix. To customize them, rename the file to remove `.native` (e.g., `help.ts`).

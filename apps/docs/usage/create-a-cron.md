@@ -18,6 +18,7 @@ Once the CRON file is created, define the `schedule` parameter to set the execut
 
 These keys represent common intervals and simplify the scheduling process. Choose from:
 
+- **secondly**: Executes every second
 - **minutely**: Executes every minute
 - **hourly**: Executes every hour
 - **daily**: Executes once every day
@@ -46,7 +47,7 @@ export default new Cron({
 
 Define a custom interval for any unit of time with the following properties:
 
-- **type**: Set to "minute", "hour", "day", "week", "month", or "year".
+- **type**: Set to "second", "minute", "hour", "day", "week", "month", or "year".
 - **duration**: Specifies the interval length in units of the `type`.
 
 #### Example:
@@ -70,6 +71,7 @@ export default new Cron({
 
 For more precise control over the timing, use the following properties:
 
+- **second**: (0-59 or "\*")
 - **minute**: (0-59 or "\*")
 - **hour**: (0-23 or "\*")
 - **dayOfMonth**: (1-31 or "\*")
@@ -121,52 +123,15 @@ export default new Cron({
 
 ## CRON Class Overview
 
-The CRON class is designed to facilitate the scheduling and management of tasks. Below is an overview of its key components:
+Core schedules every cron job of your project when the bot is ready. An instance exposes:
 
-```typescript
-export class Cron {
-  task?: cron.ScheduledTask
-  native?: boolean
-  filepath?: string
-  ranCount = 0
+| Member | Description |
+| ------ | ----------- |
+| `options` | The options given to the constructor |
+| `ranCount` | How many times the job has run |
+| `run()` | Run the job now |
+| `start()` | Schedule the job, or resume it |
+| `stop()` | Pause the schedule |
+| `destroy()` | Remove the job from the scheduler |
 
-  constructor(public options: CronOptions) {}
-
-  stop() {
-    if (this.task) this.task.stop()
-  }
-
-  start() {
-    if (this.task) this.task.start()
-    else
-      this.task = cron.schedule(
-        cronConfigToPattern(this.options.schedule),
-        () => {
-          this.options.run.bind(this)()
-          this.ranCount++
-        },
-        {
-          name: this.options.name,
-          timezone: env.BOT_TIMEZONE,
-          runOnInit: this.options.runOnStart,
-        },
-      )
-  }
-}
-```
-
-### Properties
-
-- **`task`**: Holds the scheduled task instance.
-- **`native`**: Indicates whether the CRON job is a native task.
-- **`filepath`**: Optional, stores the path to the CRON file.
-- **`ranCount`**: Counts how many times the task has run.
-
-### Methods
-
-- **`start()`**: Starts the scheduled task based on the defined `schedule`.
-- **`stop()`**: Stops the scheduled task.
-
----
-
-With these options, you can create and manage periodic tasks for your bot, tailoring them to your needs using the various schedule options.
+The schedule uses the `BOT_TIMEZONE` of your `.env`. A disabled cron job (see [feature flags](feature-flags.md)) is skipped on schedule. The [dashboard](dashboard.md) can run a job on demand.

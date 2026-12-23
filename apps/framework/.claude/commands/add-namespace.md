@@ -8,13 +8,9 @@ If the user hasn't provided details, ask for:
 1. Namespace name (kebab-case, e.g. `utils`, `middlewares`, `constants`, `api`)
 2. What it will contain (utilities, middlewares, constants, API wrappers, etc.)
 
-Then create the file at `src/namespaces/<name>.ts` (Biome style: tabs, no semicolons, double quotes).
+Then create the file at `src/namespaces/<name>.ts` (Biome style: 2 spaces, no semicolons, double quotes).
 
-**Important:** After creating the namespace, also update `package.json` to add the import alias. In the `imports` field, add:
-```json
-"#namespaces/<name>": "./dist/namespaces/<name>.js"
-```
-(Note: the CLI `bot add namespace` handles this automatically — remind the user to use it or add it manually.)
+No `package.json` change is needed: the `#namespaces/*` alias of `imports` covers every namespace (`bot add namespace <name> --yes` adds it if it is missing).
 
 ### Utility namespace example
 
@@ -69,27 +65,29 @@ export const LIMITS = {
 
 ### Middlewares namespace example
 
+The first argument of a middleware is the message (textual command) or the interaction (slash command).
+
 ```typescript
 // src/namespaces/middlewares.ts
 
-import { Middleware } from "#core/command"
+import { type GuildMessage, Middleware } from "#core/command"
 
-export const requireAdmin = new Middleware(
+export const requireAdmin = new Middleware<GuildMessage>(
   "requireAdmin",
-  async (context, data) => {
-    if (!context.message.member?.permissions.has("Administrator")) {
+  async (message, data) => {
+    if (!message.member.permissions.has("Administrator")) {
       return {
         result: "You need Administrator permission to use this command.",
         data: null,
       }
     }
     return { result: true, data }
-  }
+  },
 )
 
 export const requireLevel = (minLevel: number) =>
-  new Middleware("requireLevel", async (context, data) => {
-    // const level = await getUserLevel(context.message.author.id)
+  new Middleware<GuildMessage>("requireLevel", async (message, data) => {
+    // const level = await getUserLevel(message.author.id)
     // if (level < minLevel) return { result: `You need level ${minLevel}.`, data: null }
     return { result: true, data }
   })
@@ -97,12 +95,17 @@ export const requireLevel = (minLevel: number) =>
 
 Usage in a command:
 ```typescript
+import { Command } from "#core/command"
 import { requireAdmin, requireLevel } from "#namespaces/middlewares"
 
 export default new Command({
   name: "admin-cmd",
+  description: "An administration command",
+  channelType: "guild",
   middlewares: [requireAdmin, requireLevel(10)],
-  // ...
+  async run(message) {
+    await message.channel.send("Done")
+  },
 })
 ```
 
@@ -135,10 +138,9 @@ export async function getOrCreateUser(userId: string) {
 ### Rules
 
 - Namespaces are plain TypeScript modules — no default export required (use named exports)
-- **Must register the import alias in `package.json` `imports`** (or use `bot add namespace`)
 - Import via `#namespaces/<name>` — never use relative paths into `src/namespaces/`
 - Avoid circular dependencies between namespaces
 - Middlewares must be in a namespace (not inline in command files)
 - Middleware names should be descriptive — they appear in error logs
 
-After creating the file, remind the user to either run `bot add namespace` (which handles the `package.json` update) or manually add the alias to `package.json`.
+After creating the file, remind the user to run `bun run format`.

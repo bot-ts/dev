@@ -12,9 +12,9 @@ This project is a monorepo containing multiple applications, system packages, an
 bot.ts/ (monorepo root)
 ├── apps/               # Executable applications & templates
 │   ├── framework/      # @ghom/bot.ts — The client bot template (copied by "bot new")
-│   ├── admin/          # Next.js admin portal/dashboard for bots
-│   ├── website/        # Next.js main landing page
-│   └── docs/           # GitBook documentation
+│   ├── admin/          # @ghom/bot.ts-dashboard — static local dashboard served by bots
+│   ├── website/        # Next.js app of bot-ts.ghom.fr: landing page, /docs, /app SaaS
+│   └── docs/           # GitBook-flavoured markdown documentation (rendered at /docs)
 ├── packages/           # System-wide packages
 │   ├── core/           # @ghom/bot.ts-core — System core extracted from framework
 │   ├── cli/            # @ghom/bot.ts-cli — The project CLI manager tool

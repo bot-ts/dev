@@ -46,7 +46,7 @@ CMD ["npm", "run", "start"]
 
 ## Using Docker Compose
 
-For more advanced configurations and to manage your containers easily, you can use Docker Compose. The `compose.yml` file below demonstrates how to define and run your bot service. This setup automatically rebuilds and restarts the bot container if needed. Additionally, it mounts the `./data` directory from your host machine to `/data` in the container, ensuring your SQLite data is persistently stored and accessible. You can back up or access your SQLite data by navigating to the `./data` directory on your host machine.
+For more advanced configurations and to manage your containers easily, you can use Docker Compose. The `compose.yml` file below demonstrates how to define and run your bot service. This setup automatically rebuilds and restarts the bot container if needed. Additionally, it mounts the `./data` directory from your host machine to `/app/data` in the container, ensuring your SQLite data is persistently stored and accessible. You can back up or access your SQLite data by navigating to the `./data` directory on your host machine.
 
 ```yaml
 services:
@@ -57,7 +57,7 @@ services:
     container_name: ${BOT_NAME}
     restart: always
     volumes:
-      - ./data:/data
+      - ./data:/app/data
 ```
 
 To start your bot with Docker Compose, simply run `docker-compose up -d` in the directory containing your `compose.yml` file. This will build and start the bot container in detached mode. If you need to back up your SQLite data, you can find it in the `./data` directory on your host machine.

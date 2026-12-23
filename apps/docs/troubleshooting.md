@@ -54,7 +54,7 @@ bunx @ghom/bot.ts-cli new
 
 ## Upgrading discord.js (14.28)
 
-Bot.ts targets discord.js `14.28.1` (Node.js `>=18` for discord.js itself, `>=22` for the framework). If your own code uses the APIs below, update it.
+Bot.ts targets discord.js `14.28.1` (Node.js `>=18` for discord.js itself, `>=22.22` for the framework). If your own code uses the APIs below, update it.
 
 ### `ephemeral` is deprecated
 
@@ -107,3 +107,12 @@ const userId = interaction.authorizingIntegrationOwners.userId
 - **Modal components**: radio group, checkbox group and checkbox, read with `ModalSubmitFields#getRadioGroup`, `getCheckboxGroup` and `getCheckbox`.
 - **Voice messages**: send them with the `MessageFlags.IsVoiceMessage` flag and an attachment `duration` and `waveform`.
 - **`BaseChannel#permissions`**: the permissions of the bot (`appPermissions`) and of the interaction user are now available on channels received from an interaction.
+
+## `Missing "config" export` at boot
+
+The core loads `config.ts` from the `src` (or `dist`) directory of the **current working directory**. Start the bot from the root of your project.
+
+## `ReferenceError: Cannot access ... before initialization`
+
+Your `config.ts` imports a runtime value from `#all` or from a core module other than `#core/config`, which creates an import cycle. See [Configuration](configuration.md).
+

@@ -54,7 +54,7 @@ export const handler = handle(
 
 export const command = addCommandFor("slash")
   .description(
-    "Add a slash command\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-command#slash-commands",
+    "Add a slash command\nMore info: https://bot-ts.ghom.fr/docs/usage/create-a-command#slash-commands",
   )
   .option("--guild-only", "Command for guilds only")
   .option("--owner-only", "Command for the bot owner only")

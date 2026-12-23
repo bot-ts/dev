@@ -28,7 +28,8 @@ export default new Command({
 ### Full structure with all options
 
 ```typescript
-import { Command, CooldownType } from "#core/command"
+import { Command } from "#core/command"
+import { CooldownType } from "#core/util"
 import { requireAdmin } from "#namespaces/middlewares"
 
 export default new Command({
@@ -38,7 +39,7 @@ export default new Command({
   botOwnerOnly: false,          // restrict to bot owner
   cooldown: {
     duration: 5000,             // 5 seconds in ms
-    type: CooldownType.Global,  // Global | PerUser
+    type: CooldownType.Global,  // ByUser | ByGuild | ByChannel | Global
   },
   middlewares: [requireAdmin],
   positional: [
@@ -74,7 +75,7 @@ export default new Command({
     const silent = message.args.silent     // boolean
     const msg    = message.args.message    // string | null
 
-    message.triggerCoolDown()              // must call if cooldown is defined
+    message.triggerCooldown()              // must call if cooldown is defined
 
     await message.channel.send(`Done: ${target} — ${reason ?? "no reason"}`)
   },
@@ -127,7 +128,7 @@ export default new SlashCommand({
 ### With options
 
 ```typescript
-import { MessageFlags } from "discord.js"
+import { type GuildMember, MessageFlags } from "discord.js"
 import { SlashCommand } from "#core/slash"
 
 export default new SlashCommand({
@@ -197,7 +198,7 @@ export default new SlashCommand({
 
 ## Key constraints
 
-- Cooldowns **require** calling `message.triggerCoolDown()` inside `run` — a warning appears in logs if forgotten
+- Cooldowns **require** calling `message.triggerCooldown()` inside `run` — a warning appears in logs if forgotten
 - Slash commands do not support custom argument types (use `build()` with discord.js option builders)
 - Custom types for textual commands go in `src/types.ts`
 - Use `interaction.deferReply()` + `interaction.editReply()` for operations taking > 3 seconds

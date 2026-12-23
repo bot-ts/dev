@@ -1,11 +1,11 @@
 ---
-description: The esbuild-based TypeScript builder.
+description: The Rollup-based TypeScript builder.
 ---
 
 # Build
 
 {% hint style="warning" %}
-It uses esbuild so **it ignores TypeScript type checking**! You must use the [test script](test.md) for type checking before deployment.
+The build does not check the types. Use the [test script](test.md) before deploying. The core package stays outside of the bundle and is resolved at runtime.
 {% endhint %}
 
 ## Usage

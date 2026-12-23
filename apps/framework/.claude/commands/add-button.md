@@ -1,14 +1,14 @@
 Create a new button interaction handler for this bot.ts project.
 
-The user will provide: a key/name for the button, a label, a description, and any typed parameters it receives.
+The user will provide: a name for the button, a label, a description, and any typed parameters it receives.
 
 If the user hasn't provided details, ask for:
-1. Button key (kebab-case, unique identifier, e.g. `confirm-delete`)
+1. Button name (kebab-case, unique identifier, e.g. `confirm-delete`)
 2. Display label (shown on the button)
 3. Short description
 4. Parameters the button receives (name: type pairs, e.g. `userId: string`, `amount: number`)
 
-Then create the file at `src/buttons/<key>.ts` (Biome style: tabs, no semicolons, double quotes):
+Then create the file at `src/buttons/<name>.ts` (Biome style: 2 spaces, no semicolons, double quotes):
 
 ### Button without parameters
 
@@ -17,7 +17,7 @@ import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
 export default new Button({
-  key: "my-button",
+  name: "my-button",
   description: "My button",
   builder: (builder) => builder.setLabel("Click me"),
   async run(interaction) {
@@ -33,6 +33,7 @@ export default new Button({
 ### Button with typed parameters
 
 ```typescript
+import * as discord from "discord.js"
 import { MessageFlags } from "discord.js"
 import { Button } from "#core/button"
 
@@ -42,10 +43,10 @@ export type ConfirmDeleteButtonParams = {
 }
 
 export default new Button<ConfirmDeleteButtonParams>({
-  key: "confirm-delete",
+  name: "confirm-delete",
   description: "Confirm deletion of a resource",
   builder: (builder) =>
-    builder.setLabel("Confirm Delete").setStyle(ButtonStyle.Danger),
+    builder.setLabel("Confirm Delete").setStyle(discord.ButtonStyle.Danger),
   async run(interaction, { targetId, guildId }) {
     await interaction.deferUpdate()
     // perform deletion using targetId and guildId
@@ -60,7 +61,7 @@ export default new Button<ConfirmDeleteButtonParams>({
 ### Using the button in a command or listener
 
 ```typescript
-import discord from "discord.js"
+import * as discord from "discord.js"
 import confirmDeleteButton from "#buttons/confirm-delete"
 
 await channel.send({
@@ -85,7 +86,7 @@ Import `ButtonStyle` from `discord.js` when needed.
 
 ### Rules
 
-- The `key` must be unique across all button files
+- The `name` must be unique across all button files
 - Parameters are passed as a typed object to the `run` function
 - Always call `interaction.deferUpdate()` or `interaction.deferReply()` first in `run`
 - Use `interaction.followUp()` for responses after deferral

@@ -4,6 +4,10 @@ This section covers utilities for handling dates and durations using the `dayjs`
 
 ---
 
+```typescript
+import { dayjs } from "#core/util"
+```
+
 ## Locale Configuration
 
 The locale for `dayjs` is determined by the environment variable `BOT_LOCALE`. When set, the corresponding locale file is imported, and `dayjs` is configured to use it. If the specified locale is incorrect, a warning is logged.
@@ -43,38 +47,23 @@ const utcDate = dayjs.utc(1) // Create a UTC date
 
 ## `tims` Package
 
-In addition to `dayjs`, all exports from the `tims` package are available. This package provides additional utilities for displaying and calculating durations.
-
-### Example:
+The exports of the `tims` package are available from `#core/util` too, to display durations.
 
 ```ts
-import { since } from "tims"
+import { duration, since } from "#core/util"
 
-const durationText = since(new Date(2022, 1, 1)) // "2 months ago"
+const elapsed = since(new Date(2025, 0, 1))
+const delay = duration(90_000)
 ```
 
 ---
 
 ## uptime
 
-The uptime in milliseconds is provided from the utilities.
-
-```ts
-export const startedAt = Date.now()
-
-export function uptime(): number {
-  return Date.now() - startedAt
-}
-```
-
-### Example:
+`util.uptime()` returns the time in milliseconds since the start of the bot.
 
 ```ts
 import * as util from "#core/util"
 
-function sendTheUptime(channel: app.SendableChannels) {
-  return app.duration(app.uptime())
-}
+const text = util.duration(util.uptime())
 ```
-
----

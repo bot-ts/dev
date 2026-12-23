@@ -17,7 +17,7 @@ Namespaces are utility modules that allow you to organize and share code across 
 
 ## Create a namespace
 
-You must use the [CLI](https://www.npmjs.com/package/@ghom/bot.ts-cli) to create your namespaces. The CLI automatically registers the namespace in `package.json` imports.
+Use the [CLI](https://www.npmjs.com/package/@ghom/bot.ts-cli) to create your namespaces. The `#namespaces/*` alias of `package.json` covers all of them.
 
 ### CLI pattern
 
@@ -27,7 +27,7 @@ bot add namespace
 
 The CLI will prompt you for:
 1. The namespace name (e.g., `utils`, `middlewares`, `constants`)
-2. Whether to import the core module
+2. Whether to import the core module (`#all`)
 
 ## Namespace structure
 
@@ -56,7 +56,7 @@ export const BOT_COLOR = 0x5865f2
 Import your namespace using the `#namespaces/*` alias:
 
 ```typescript
-import { formatDate, randomNumber, BOT_COLOR } from "#namespaces/utils"
+import { BOT_COLOR, formatDate, randomNumber } from "#namespaces/utils"
 
 // Or import everything
 import * as utils from "#namespaces/utils"
@@ -84,7 +84,7 @@ export default new Command({
 ```typescript
 import { Listener } from "#core/listener"
 import { BOT_COLOR } from "#namespaces/utils"
-import discord from "discord.js"
+import * as discord from "discord.js"
 
 export default new Listener({
   event: "guildMemberAdd",
@@ -109,50 +109,52 @@ Create reusable command middlewares:
 ```typescript
 // src/namespaces/middlewares.ts
 
-import { Middleware } from "#core/command"
+import { type GuildMessage, Middleware } from "#core/command"
 
-export const requirePremium = new Middleware(
+declare function checkPremiumStatus(userId: string): Promise<boolean>
+declare function getUserLevel(userId: string): Promise<number>
+
+export const requirePremium = new Middleware<GuildMessage>(
   "requirePremium",
-  async (context, data) => {
-    const isPremium = await checkPremiumStatus(context.message.author.id)
-    
+  async (message, data) => {
+    const isPremium = await checkPremiumStatus(message.author.id)
+
     if (!isPremium) {
       return {
         result: "This command requires a premium subscription!",
         data: null,
       }
     }
-    
+
     return { result: true, data }
-  }
+  },
 )
 
-export const requireLevel = (minLevel: number) => new Middleware(
-  "requireLevel",
-  async (context, data) => {
-    const level = await getUserLevel(context.message.author.id)
-    
+export const requireLevel = (minLevel: number) =>
+  new Middleware<GuildMessage>("requireLevel", async (message, data) => {
+    const level = await getUserLevel(message.author.id)
+
     if (level < minLevel) {
       return {
         result: `You need to be level ${minLevel} to use this command!`,
         data: null,
       }
     }
-    
+
     return { result: true, data: { ...data, level } }
-  }
-)
+  })
 ```
 
 Usage in a command:
 
 ```typescript
 import { Command } from "#core/command"
-import { requirePremium, requireLevel } from "#namespaces/middlewares"
+import { requireLevel, requirePremium } from "#namespaces/middlewares"
 
 export default new Command({
   name: "exclusive",
   description: "Premium-only command",
+  channelType: "guild",
   middlewares: [requirePremium, requireLevel(10)],
   async run(message) {
     await message.reply("Welcome, premium user!")
@@ -213,27 +215,25 @@ export async function postAnalytics(event: string, data: object) {
 ### 4. Database helpers
 
 ```typescript
-// src/namespaces/database.ts
+// src/namespaces/users.ts
 
-import { users, guilds } from "#tables"
+import usersTable from "#tables/users"
 
 export async function getOrCreateUser(userId: string) {
-  let user = await users.query.where("id", userId).first()
-  
-  if (!user) {
-    await users.query.insert({ id: userId, createdAt: new Date() })
-    user = await users.query.where("id", userId).first()
-  }
-  
-  return user!
+  const user = await usersTable.query.where("id", userId).first()
+
+  if (user) return user
+
+  await usersTable.query.insert({ id: userId })
+  return usersTable.query.where("id", userId).first()
 }
 
 export async function updateUserBalance(userId: string, amount: number) {
-  await users.query
-    .where("id", userId)
-    .increment("balance", amount)
+  await usersTable.query.where("id", userId).increment("balance", amount)
 }
 ```
+
+This example assumes a `users` [table](use-database.md) with a string `id` and a `balance` column.
 
 ## File location
 

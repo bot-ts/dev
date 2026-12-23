@@ -232,7 +232,7 @@ export const handler = handle(
 
 export const command = addCommandFor("table")
   .description(
-    "Add a database table\nMore info: https://ghom.gitbook.io/bot.ts/usage/use-database#create-a-table",
+    "Add a database table\nMore info: https://bot-ts.ghom.fr/docs/usage/use-database#create-a-table",
   )
   .option("--priority <priority>", "Computing priority for relations")
   .option(

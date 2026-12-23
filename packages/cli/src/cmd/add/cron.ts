@@ -66,7 +66,7 @@ export const handler = handle(
 
 export const command = addCommandFor("cron")
   .description(
-    "Add a cron job\nMore info: https://ghom.gitbook.io/bot.ts/usage/create-a-cron",
+    "Add a cron job\nMore info: https://bot-ts.ghom.fr/docs/usage/create-a-cron",
   )
   .option(
     "--schedule <schedule>",

@@ -9,7 +9,7 @@ If the user hasn't provided details, ask for:
 4. Bot owner only? (yes/no)
 5. Options or subcommands needed?
 
-Then create the file at `src/slash/<name>.ts` following this pattern (Biome style: tabs, no semicolons, double quotes):
+Then create the file at `src/slash/<name>.ts` following this pattern (Biome style: 2 spaces, no semicolons, double quotes):
 
 ### Basic slash command
 

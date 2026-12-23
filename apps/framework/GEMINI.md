@@ -40,22 +40,23 @@ The following diagram represents how a bot.ts project boots up, validating the e
 [Evaluates src/index.ts]
         │
         ▼
-[Evaluates static imports] ──> Loads `@ghom/bot.ts-core` from node_modules
+[Evaluates static imports] ──> Loads `@ghom/bot.ts-core` (which imports src/config.ts)
                                    │
                                    ▼
                            [Evaluates core/env.ts]
                                    │
-                                   ├── If BOT_MODE !== "test" ──> Validates .env via Zod
+                                   ├── If BOT_MODE !== "test" ──> Validates .env via zod
                                    └── If BOT_MODE === "test" ──> Bypasses environment checks
                                    │
                                    ▼
-                           [Evaluates src/core/database.ts] (User-land)
+                           [app.setup() loads src/core/database.ts] (User-land)
                                    │
                                    ▼
                            [Executes database.connect(config)] (Late-binds ORM connection)
                                    │
                                    ▼
                            [Evaluates src/index.ts body]
+                                   ├── startDashboard() if enabled in config
                                    ├── Loads moduleHandler.init()
                                    │       └── Discovers modules in src/modules/
                                    │       └── Scans flat local directories
@@ -69,8 +70,8 @@ The following diagram represents how a bot.ts project boots up, validating the e
 
 ```
 src/
-├── index.ts              # Bootstrap — initializes all handlers then logs in
-├── config.ts             # Discord.js client config + env schema (Zod)
+├── index.ts              # Bootstrap — setup, handlers, dashboard, login
+├── config.ts             # Discord.js client config + env schema (zod 4)
 ├── types.ts              # Custom type resolvers for textual commands
 ├── core/                 # User-land core configurations (EJS generated)
 │   └── database.ts       # Connected ORM client (late-binds connection on boot)
@@ -104,11 +105,11 @@ src/
 
 This project uses **Biome** for formatting and linting. Always follow these rules:
 
-- **Indentation**: tabs (not spaces)
+- **Indentation**: 2 spaces (see `biome.json`)
 - **Semicolons**: none (no-semi)
 - **Quotes**: double quotes `""`
 - **Import order**: organized by Biome (run `bun run format`)
-- **No `any`**: `no-explicit-any` is strictly enforced.
+- **No `any`**: prefer `unknown` and type guards.
 - **No `ignoreDeprecations` / `baseUrl`**: Use modern TypeScript 5.0+ relative path resolutions without deprecated options.
 - **Bypass strict generic construct signatures**: When using `createHandler` factory, pass the target element interface as the explicit generic (e.g., `createHandler<ISlashCommand>`) to avoid type mismatches with discord.js.
 
@@ -170,3 +171,14 @@ src/modules/my-module/ (local installed module root)
   })
   ```
 * This late-binding connect mechanism allows system handlers to safely register tables during bootstrapping even before the database connection is active.
+
+---
+
+## 7. Constraints, dashboard and feature flags
+
+* `src/config.ts` must not import runtime values from `#all` or core modules other than `#core/config` (import cycle). Use `import type` or `await import()`.
+* `dashboard: { enabled: true }` in `src/config.ts` serves a local web UI on `127.0.0.1:3170`; the token is printed at boot (or `DASHBOARD_SECRET`). Local data is in `.botts/` (never commit it).
+* `flags.isEnabled(type, name, guildId?)` from `#core/flags`: commands, slash commands, buttons, listeners and crons can be disabled globally or per guild.
+* Buttons are identified by `name`; cooldowns are triggered with `triggerCooldown()`.
+* Non-interactive generation: `bot add <type> <name> --yes --json`.
+* Documentation: https://bot-ts.ghom.fr/docs

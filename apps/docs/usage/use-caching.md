@@ -4,7 +4,7 @@ description: Powerful caching utilities to reduce database and API requests.
 
 # Data Caching
 
-In order to reduce the number of database or external API requests, this framework provides two built-in caching utilities: a simple `Cache` class for temporary values and an advanced `ResponseCache` class for asynchronous queries. Both are located in `src/app/util.ts` and is imported by default in the `app` namespace.
+To reduce the number of database or external API requests, you can use two caching utilities: the simple `cache` of `#core/util` for temporary values, and the `CachedQuery` class of [@ghom/query](https://www.npmjs.com/package/@ghom/query) for asynchronous requests. Tables also have their own [cache](use-database.md#caching).
 
 ## Simple Cache
 
@@ -62,64 +62,87 @@ This good practice behavior will be built into the framework in the future.
 
 ---
 
-## ResponseCache from `@ghom/orm`
+## CachedQuery from `@ghom/query`
 
-The `ResponseCache` class is designed for caching results of asynchronous queries. It can store the response of a function for a specified timeout period, ensuring that repeated requests within this period return the cached result rather than triggering a new query.
+`CachedQuery` stores the response of a function for a given lifetime, so that repeated requests return the cached result. Add the package first:
 
-> Documentation: [@ghom/orm #caching](https://www.npmjs.com/package/@ghom/orm?activeTab=readme#caching)
+{% tabs %}
+{% tab title="npm" %}
 
-### Examples Usage
-
-#### 1. Create a new ResponseCache for a slow API request.
-
-If you have a slow API request that you want to cache for a specific time, you can create a new ResponseCache.
-
-```typescript
-import { ResponseCache } from "@ghom/orm"
-
-// Cache for storing the result of a slow calculation API, refreshed every 10 minutes if consulted.
-export const calcCache = new app.ResponseCache(async (q: string) => {
-  return await fetch("https://api.example.com/calc?q=" + q)
-    .then((res) => res.json())
-    .then((json) => json.result)
-}, 600_000)
-
-const exp = "2+2"
-
-// Fetches the result from the API if not cached
-const result = await calcCache.get(exp, exp)
-
-// Directly fetches the cached result
-const cached = await calcCache.get(exp, exp)
-
-// Forces the cache to update and returns the new result
-const refresh = await calcCache.fetch(exp, exp)
-
-// Invalidates the cache for the given identifier
-calcCache.invalidate(exp)
+```bash
+npm install @ghom/query
 ```
 
-#### 2. Use the built-in ResponseCache for a slow SQL query.
+{% endtab %}
+{% tab title="yarn" %}
 
-Example in a `src/namespaces/players.ts` namespace with a `src/tables/players.ts` table.
+```bash
+yarn add @ghom/query
+```
+
+{% endtab %}
+{% tab title="pnpm" %}
+
+```bash
+pnpm add @ghom/query
+```
+
+{% endtab %}
+{% tab title="bun" %}
+
+```bash
+bun add @ghom/query
+```
+
+{% endtab %}
+{% endtabs %}
+
+### Cache a slow API request
+
+```typescript
+// src/namespaces/calc.ts
+
+import { CachedQuery } from "@ghom/query"
+
+export const calcCache = new CachedQuery(
+  async (expression: string) => {
+    const url = `https://api.example.com/calc?q=${encodeURIComponent(expression)}`
+    const response = await fetch(url)
+    const json = (await response.json()) as { result: number }
+    return json.result
+  },
+  600_000, // 10 minutes
+)
+
+const expression = "2+2"
+
+// requests the API, then reuses the cached value
+const result = await calcCache.get(expression, expression)
+
+// forces a new request
+const fresh = await calcCache.fetch(expression, expression)
+
+// removes the cached value
+calcCache.invalidate(expression)
+```
+
+The first argument of `get` and `fetch` is the cache key, the next ones are given to your function.
+
+### Cache a SQL query
+
+Use the cache of the table, in a namespace for example:
 
 ```typescript
 // src/namespaces/players.ts
 
 import playerTable from "#tables/players"
 
-/**
- * Get the list of ready players in a guild (using the cache to optimize queries).
- */
 export async function getReadyPlayers(guildId: string) {
-  return await playerTable.cache.get(`ready:${guildId}`, async (query) => {
-    return query.where("guildId", guildId).andWhere("ready", true)
+  return await playerTable.cache.get(`ready:${guildId}`, (query) => {
+    return query.select("*").where("guildId", guildId).andWhere("ready", true)
   })
 }
 
-/**
- * Update the ready status of a player in a guild (and refresh the table's cache).
- */
 export async function setPlayerReady(
   guildId: string,
   playerId: string,
@@ -132,19 +155,11 @@ export async function setPlayerReady(
 ```
 
 {% hint style="info" %}
-You can setup the built-in cache expiration time in the `src/app/config.ts` file and independently for each table in the table's `caching` option.
+The lifetime of the table caches is set by the `ormCaching` option of `src/config.ts`, or by the `caching` option of each table.
 {% endhint %}
-
-### Methods
-
-- **`get(id: string, ...params: Params)`**: Retrieves the cached value for the provided parameters if it exists and hasn't expired. Otherwise, it performs the request and stores the result.
-- **`fetch(id: string, ...params: Params)`**: Always performs the request and updates the cached value, regardless of whether the value is already cached.
-- **`invalidate(id: string)`**: Removes the cached value for the provided identifier.
-
----
 
 ## Use Cases
 
-- **Simple Cache**: Ideal for quick lookups or storing frequently accessed data temporarily, such as configuration values or session-specific information.
-
-- **ResponseCache**: Best suited for reducing API calls or database queries where the response does not change often and can be reused within a specific time window.
+- **`cache`**: quick lookups and temporary values, such as session data.
+- **`CachedQuery`**: reducing API calls when the response does not change often.
+- **`Table.cache`**: reducing database queries.
