@@ -1,6 +1,7 @@
 import path from "node:path"
 import { createProject } from "@ghom/bot.ts-cli"
 import type { ProjectFile } from "@/lib/files"
+import { formatFile } from "@/lib/generation/format"
 
 export type Runtime = "node" | "bun" | "deno"
 export type PackageManager = "npm" | "yarn" | "pnpm" | "bun" | "deno"
@@ -49,17 +50,17 @@ export async function createBaseProject(
     template: { type: "local", path: templatePath() },
   })
 
-  // the formatter of the CLI is not part of the deployed functions
-  return files.map((file) =>
-    file.path === "src/core/database.ts"
-      ? {
-          path: file.path,
-          content: `${file.content
-            .replace(/^[ \t]+$/gm, "")
-            .replace(/\n{3,}/g, "\n\n")
-            .trim()}\n`,
-        }
-      : file,
+  // the formatter of the CLI is not part of the deployed functions, and these
+  // are the files it rewrites
+  return Promise.all(
+    files.map(async (file) =>
+      ["package.json", "src/core/database.ts"].includes(file.path)
+        ? {
+            path: file.path,
+            content: await formatFile(file.path, file.content),
+          }
+        : file,
+    ),
   )
 }
 

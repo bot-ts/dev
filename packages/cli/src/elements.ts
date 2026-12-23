@@ -145,7 +145,11 @@ function resolveColumns(input: unknown) {
 function buildElement(fs: ProjectFs, options: AddElementOptions) {
   const { type, name } = options
   const params = options.params ?? {}
-  const description = escapeText(options.description)
+  // Discord refuses to register a slash command without description
+  const description = escapeText(
+    options.description?.trim() ||
+      `The ${name} ${type === "slash" ? "slash command" : type}`,
+  )
 
   switch (type) {
     case "command": {

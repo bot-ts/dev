@@ -17,8 +17,12 @@ function ModuleCard({ module }: { module: BotModule }) {
   const client = useQueryClient()
   const remove = useMutation({
     mutationFn: () => api.removeModule(module.name),
-    onSuccess: () => {
-      toast.success(`${module.name} removed`)
+    onSuccess: ({ restartRequired }) => {
+      toast.success(`${module.name} removed`, {
+        description: restartRequired
+          ? "Restart the bot to unload the module"
+          : undefined,
+      })
       client.invalidateQueries({ queryKey: ["modules"] })
     },
   })
@@ -59,8 +63,12 @@ export default function ModulesPage() {
   const modules = useQuery({ queryKey: ["modules"], queryFn: api.modules })
   const install = useMutation({
     mutationFn: api.installModule,
-    onSuccess: (_, name) => {
-      toast.success(`${name} installed`)
+    onSuccess: ({ restartRequired }, name) => {
+      toast.success(`${name} installed`, {
+        description: restartRequired
+          ? "Restart the bot to load the module"
+          : undefined,
+      })
       setPackageName("")
       client.invalidateQueries({ queryKey: ["modules"] })
     },

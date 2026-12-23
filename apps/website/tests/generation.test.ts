@@ -125,6 +125,36 @@ test("repairs a broken file once, and keeps the skeleton otherwise", async () =>
   expect(bot.warnings).toHaveLength(1)
 })
 
+test("formats the written files in the style of the template", async () => {
+  const bot = await generateBot(
+    { prompt: "x", options },
+    {
+      ai: createFakeClient({
+        plan: {
+          ...fakePlan,
+          elements: [element({ type: "command", name: "messy" })],
+        },
+        fill: (_path, skeleton) =>
+          skeleton.replace(
+            "// @botts-fill",
+            "const    words = ['a','b'];\n\t\t\tawait message.channel.send(words.join(' '));",
+          ),
+      }),
+    },
+  )
+  const content = toMap(bot.files).get("src/commands/messy.ts")
+
+  expect(content).toContain('    const words = ["a", "b"]\n')
+  expect(content).toContain('    await message.channel.send(words.join(" "))\n')
+  expect(content).not.toContain("\t")
+
+  const files = toMap(bot.files)
+
+  expect(files.get("package.json")).toEndWith("}\n")
+  expect(files.get("src/core/database.ts")).not.toContain("\n\n\n")
+  expect(files.get("src/core/database.ts")).not.toMatch(/\{\n\n/)
+})
+
 test("modifies a bot and reports the changed and deleted files", async () => {
   const bot = await generateBot(
     { prompt: "x", options },

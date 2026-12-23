@@ -157,6 +157,29 @@ function Job({
   )
 }
 
+function LinkCard() {
+  const connect = useMutation({ mutationFn: api.saasConnect })
+
+  return (
+    <Card className="flex max-w-xl flex-col items-start gap-3 p-6">
+      <CardTitle>Link your bot</CardTitle>
+      <p className="text-sm text-muted-foreground">
+        Connect this bot to your bot.ts cloud account to generate modifications
+        from a prompt.
+      </p>
+      <Button onClick={() => connect.mutate()} disabled={connect.isPending}>
+        <Sparkles />
+        Connect to bot.ts cloud
+      </Button>
+      {connect.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {connect.error.message}
+        </p>
+      )}
+    </Card>
+  )
+}
+
 function storedJob(): SaasModifyResponse | null {
   try {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null")
@@ -268,23 +291,7 @@ export default function AiPage() {
       ) : (
         <QueryView query={saas}>
           {(status) =>
-            status.linked ? (
-              <Workspace status={status} />
-            ) : (
-              <Card className="flex max-w-xl flex-col items-start gap-3 p-6">
-                <CardTitle>Link your bot</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Connect this bot to your bot.ts cloud account to generate
-                  modifications from a prompt.
-                </p>
-                <Button
-                  onClick={() => window.location.assign(api.saasConnectUrl())}
-                >
-                  <Sparkles />
-                  Connect to bot.ts cloud
-                </Button>
-              </Card>
-            )
+            status.linked ? <Workspace status={status} /> : <LinkCard />
           }
         </QueryView>
       )}

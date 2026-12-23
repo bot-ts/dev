@@ -101,17 +101,21 @@ function readWorkspaceVersions(templatePath: string) {
 
   while (directory !== path.dirname(directory)) {
     directory = path.dirname(directory)
-    if (!fs.existsSync(path.join(directory, "packages"))) continue
+    if (!fs.existsSync(/*turbopackIgnore: true*/ `${directory}/packages`))
+      continue
 
     for (const group of ["packages", "packages/modules", "apps"]) {
-      const groupDir = path.join(directory, group)
+      const groupDir = path.join(/*turbopackIgnore: true*/ directory, group)
 
-      if (!fs.existsSync(groupDir)) continue
+      if (!fs.existsSync(/*turbopackIgnore: true*/ groupDir)) continue
 
-      for (const name of fs.readdirSync(groupDir)) {
+      for (const name of fs.readdirSync(/*turbopackIgnore: true*/ groupDir)) {
         try {
           const packageJson = JSON.parse(
-            fs.readFileSync(path.join(groupDir, name, "package.json"), "utf8"),
+            fs.readFileSync(
+              /*turbopackIgnore: true*/ `${groupDir}/${name}/package.json`,
+              "utf8",
+            ),
           )
           versions.set(packageJson.name, `^${packageJson.version}`)
         } catch {}

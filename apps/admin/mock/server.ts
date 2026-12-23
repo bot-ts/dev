@@ -1,4 +1,10 @@
-import type { Caches, MetricsRange, SaasJob, SaasStatus } from "../lib/types"
+import type {
+  Caches,
+  MetricsRange,
+  ModuleOperationResponse,
+  SaasJob,
+  SaasStatus,
+} from "../lib/types"
 import * as data from "./data"
 
 const port = Number(process.env.MOCK_PORT ?? 3171)
@@ -147,14 +153,21 @@ async function handle(request: Request): Promise<Response> {
     }
     case "GET /modules":
       return json(data.modules)
-    case "POST /modules/install":
+    case "POST /modules/install": {
+      const name = String(body.packageName).split("/").pop() ?? body.packageName
       data.modules.push({
-        name: String(body.packageName).split("/").pop() ?? body.packageName,
+        name,
         packageName: body.packageName,
         version: "1.0.0",
         description: "Freshly installed module",
       })
-      return ok()
+      return json({
+        ok: true,
+        restartRequired: true,
+        name,
+        version: "1.0.0",
+      } satisfies ModuleOperationResponse)
+    }
     case "GET /db/tables":
       return json(
         data.tables.map(({ rows, ...table }) => ({
@@ -217,7 +230,11 @@ async function handle(request: Request): Promise<Response> {
     const index = data.modules.findIndex((item) => item.name === second)
     if (index < 0) return fail(404, "Unknown module")
     data.modules.splice(index, 1)
-    return ok()
+    return json({
+      ok: true,
+      restartRequired: true,
+      name: second,
+    } satisfies ModuleOperationResponse)
   }
 
   if (root === "db" && second === "tables") {

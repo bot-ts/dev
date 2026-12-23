@@ -149,6 +149,14 @@ export interface ModuleInstallRequest {
   packageName: string
 }
 
+/** Body of a successful install or removal */
+export interface ModuleOperationResponse {
+  ok: true
+  restartRequired: boolean
+  name?: string
+  version?: string
+}
+
 export interface DbColumn {
   name: string
   type: string

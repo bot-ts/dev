@@ -1,10 +1,11 @@
+import fs from "node:fs"
 import * as discord from "discord.js"
 import client from "../../client.js"
 import database from "../../database.js"
 import env from "../../env.js"
 import { type LogLine, logBuffer } from "../../log-buffer.js"
 import { usage } from "../../usage.js"
-import { packageJSON, uptime } from "../../util.js"
+import { uptime } from "../../util.js"
 import { HttpError, type Route, toJSON } from "../http.js"
 import {
   createCpuMeter,
@@ -12,6 +13,11 @@ import {
   MetricsStore,
   SAMPLE_INTERVAL,
 } from "../metrics.js"
+
+// installed version of the core, not the one of the bot project
+const { version: coreVersion } = JSON.parse(
+  fs.readFileSync(new URL("../../../package.json", import.meta.url), "utf-8"),
+) as { version: string }
 
 const ping = () => Math.max(0, Math.round(client.ws.ping || 0))
 
@@ -132,7 +138,7 @@ export function createMonitoringRoutes() {
           versions: {
             ...runtimeVersions(),
             discordjs: discord.version,
-            botts: packageJSON.version,
+            botts: coreVersion,
           },
         }
       },

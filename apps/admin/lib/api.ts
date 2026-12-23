@@ -17,6 +17,7 @@ import type {
   MeResponse,
   MetricPoint,
   MetricsRange,
+  ModuleOperationResponse,
   OkResponse,
   Overview,
   SaasApplyResponse,
@@ -146,12 +147,14 @@ export const api = {
     request<unknown>("/api/bot", { method: "PATCH", body: patch }),
   modules: () => request<BotModule[]>("/api/modules"),
   installModule: (packageName: string) =>
-    request<OkResponse>("/api/modules/install", {
+    request<ModuleOperationResponse>("/api/modules/install", {
       method: "POST",
       body: { packageName },
     }),
   removeModule: (name: string) =>
-    request<OkResponse>(`/api/modules/${segment(name)}`, { method: "DELETE" }),
+    request<ModuleOperationResponse>(`/api/modules/${segment(name)}`, {
+      method: "DELETE",
+    }),
   tables: () => request<DbTable[]>("/api/db/tables"),
   rows: (table: string, query: DbRowsQuery) => {
     const params = new URLSearchParams({
@@ -172,7 +175,25 @@ export const api = {
       body: deletion,
     }),
   saasStatus: () => request<SaasStatus>("/api/saas/status"),
-  saasConnectUrl: () => apiUrl("/api/saas/connect"),
+  async saasConnect() {
+    const url = apiUrl("/api/saas/connect")
+    // read the refusal here instead of navigating to a JSON error page
+    const response = await fetch(url, {
+      credentials: "include",
+      redirect: "manual",
+    })
+
+    if (response.type !== "opaqueredirect") {
+      const data: unknown = await response.json().catch(() => null)
+
+      throw new ApiError(
+        response.status,
+        (data as ApiErrorBody | null)?.error ?? "Unable to connect",
+      )
+    }
+
+    window.location.assign(url)
+  },
   saasModify: (prompt: string) =>
     request<SaasModifyResponse>("/api/saas/modify", {
       method: "POST",

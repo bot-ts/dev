@@ -13,6 +13,7 @@ import {
   isSafeProjectPath,
   type ProjectFile,
 } from "@/lib/files"
+import { formatChanged } from "@/lib/generation/format"
 import {
   type BotOptions,
   createBaseProject,
@@ -384,6 +385,8 @@ export async function generateBot(
 
   await fillAll(input.prompt, plan, files, toWaves(targets), context, warnings)
   await context.onProgress?.({ step: "validating" })
+  // the files of the template are already formatted
+  await formatChanged(files, toMap(base))
 
   return {
     name,
@@ -494,6 +497,7 @@ export async function modifyBot(
     warnings,
   )
   await context.onProgress?.({ step: "validating" })
+  await formatChanged(files, before)
 
   const changed = fromMap(files).filter(
     (file) => before.get(file.path) !== file.content,

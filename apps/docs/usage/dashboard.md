@@ -111,4 +111,6 @@ The dashboard is meant to be used by the bot owner, on the machine which runs th
 
 {% hint style="danger" %}
 `allowRemote` exposes an administration interface, over plain HTTP, to everyone who can reach the port. Prefer an SSH tunnel: `ssh -L 3170:127.0.0.1:3170 user@your-server`, then open the printed URL on your computer. If you really must expose it (for example inside a container, where the host has to be `"0.0.0.0"`), publish the port on the loopback of the host machine only, or put it behind an HTTPS reverse proxy with its own access control.
+
+Linking a bot to [bot.ts cloud](cloud.md) only works from a dashboard opened on `127.0.0.1` or `localhost`; the SSH tunnel above is enough.
 {% endhint %}

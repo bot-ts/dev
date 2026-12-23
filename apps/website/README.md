@@ -32,7 +32,7 @@ Without subscription, creating a bot costs 1 € and each modification 1 €. **
 
 1. A job is created, `queued` when covered, else `awaiting_payment` with a Stripe Checkout session which the webhook turns into `queued`.
 2. `POST /app/api/jobs/[id]/run` (header `x-jobs-secret`) answers at once and runs the job after the response, for up to 800 s (`maxDuration`, check the limit of your Vercel plan). Polling the job triggers it again if the first call was lost.
-3. Claude plans the bot (structured output), `@ghom/bot.ts-cli` scaffolds it from `apps/framework`, Claude fills each file (3 at a time), and every file is parsed and its imports checked, with one repair round (`lib/generation`).
+3. Claude plans the bot (structured output), `@ghom/bot.ts-cli` scaffolds it from `apps/framework`, Claude fills each file (3 at a time), and every file is parsed and its imports checked, with one repair round (`lib/generation`). The files written are then formatted with Prettier in the style of the template, Biome not being available in the functions.
 4. Files are stored in Postgres with one revision per job. Token usage is recorded on the job.
 
 `lib/ai/client.ts` is the interface of the model. `lib/ai/claude.ts` implements it, `lib/ai/fake.ts` is used by the tests and by `AI_FAKE=1`, which runs the whole flow locally without an API key (refused when `NODE_ENV=production`).

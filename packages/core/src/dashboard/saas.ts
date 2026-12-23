@@ -17,7 +17,6 @@ interface Link {
   botId: string
   url: string
   account?: { name: string }
-  quota?: unknown
 }
 
 interface TokenResponse {
@@ -25,6 +24,12 @@ interface TokenResponse {
   refresh_token: string
   expires_in: number
   bot_id?: string
+  account?: { name: string }
+}
+
+interface Status {
+  linked: boolean
+  botId?: string
   account?: { name: string }
   quota?: unknown
 }
@@ -47,6 +52,15 @@ export interface SaasOptions {
 }
 
 const STATE_DURATION = 10 * 60_000
+const STATUS_TTL = 30_000
+// the only hosts the SaaS accepts in a redirect URI
+const LINKABLE_HOSTS = ["127.0.0.1", "localhost"]
+const UNLINKABLE =
+  "Linking to bot.ts cloud only works from a local dashboard: open it on 127.0.0.1 or localhost, on the machine running the bot. Once linked, the link is kept."
+
+const hostname = (host: string) => host.replace(/:\d+$/, "")
+
+class LinkRefused extends HttpError {}
 
 export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
   const saasUrl = url.replace(/\/+$/, "")
@@ -64,6 +78,8 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
       return null
     }
   }
+
+  let cached: { status: Status; expiresAt: number } | undefined
 
   function writeLink(link: Link) {
     fs.mkdirSync(path.dirname(storage), { recursive: true, mode: 0o700 })
@@ -93,8 +109,14 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
       body: JSON.stringify(body),
     })
 
-    if (!response.ok)
-      throw new HttpError(502, `Authentication refused (${response.status})`)
+    if (!response.ok) {
+      const Refused =
+        response.status === 400 || response.status === 401
+          ? LinkRefused
+          : HttpError
+
+      throw new Refused(502, `Authentication refused (${response.status})`)
+    }
 
     const data = (await response.json()) as TokenResponse
 
@@ -104,7 +126,6 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
       expiresAt: Date.now() + data.expires_in * 1000,
       botId: data.bot_id ?? previous?.botId ?? "",
       account: data.account ?? previous?.account,
-      quota: data.quota ?? previous?.quota,
       url: saasUrl,
     }
 
@@ -161,9 +182,38 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
   }
 
   async function getJob(id: string): Promise<Job> {
-    return readJSON<Job>(
+    const job = await readJSON<Job>(
       await authorized(`/app/api/jobs/${encodeURIComponent(id)}`),
     )
+
+    // a finished job changes the quota
+    if (job.status === "done" || job.status === "failed") cached = undefined
+
+    return job
+  }
+
+  async function fetchStatus(link: Link): Promise<Status> {
+    const fallback = {
+      linked: true,
+      botId: link.botId,
+      account: link.account,
+    }
+
+    try {
+      const response = await authorized(
+        `/app/api/bots/${encodeURIComponent(link.botId)}/status`,
+      )
+
+      // revoked token or deleted bot: the dashboard has to be linked again
+      if ([401, 403, 404].includes(response.status)) return { linked: false }
+      if (!response.ok) return fallback
+
+      const { account, quota } = (await response.json()) as Status
+
+      return { linked: true, botId: link.botId, account, quota }
+    } catch (error) {
+      return error instanceof LinkRefused ? { linked: false } : fallback
+    }
   }
 
   const back = (query: string) =>
@@ -173,23 +223,28 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
     {
       method: "GET",
       path: "/api/saas/status",
-      handler() {
+      async handler() {
         const link = readLink()
 
         if (!link) return { linked: false }
+        if (cached && cached.expiresAt > Date.now()) return cached.status
 
-        return {
-          linked: true,
-          botId: link.botId,
-          account: link.account,
-          quota: link.quota,
-        }
+        const status = await fetchStatus(link)
+
+        cached = { status, expiresAt: Date.now() + STATUS_TTL }
+
+        return status
       },
     },
     {
       method: "GET",
       path: "/api/saas/connect",
-      handler() {
+      handler({ req }) {
+        const hosts = [new URL(origin()).host, req.headers.host ?? ""]
+
+        if (!hosts.every((host) => LINKABLE_HOSTS.includes(hostname(host))))
+          throw new HttpError(400, UNLINKABLE)
+
         for (const [key, value] of states)
           if (value.expiresAt < Date.now()) states.delete(key)
 
@@ -227,6 +282,8 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
           throw new HttpError(400, "Unknown or expired state")
 
         if (!code) return back("?error=denied")
+
+        cached = undefined
 
         await requestTokens({
           grant_type: "authorization_code",
@@ -268,6 +325,8 @@ export function createSaasRoutes({ url, root, origin }: SaasOptions): Route[] {
         const data = await readJSON<{ jobId: string; checkoutUrl?: string }>(
           response,
         )
+
+        cached = undefined
 
         return new Reply(response.status === 402 ? 402 : 202, {
           jobId: data.jobId,

@@ -209,3 +209,20 @@ test("createProject replaces the workspace protocol and keeps the imports", asyn
   expect(packageJson.imports["#core/*"]).toBe("@ghom/bot.ts-core/*")
   expect(packageJson.imports["#all"]).toBe("@ghom/bot.ts-core")
 })
+
+test("never generates an empty description", async () => {
+  const project = await createProject({
+    name: "bot",
+    runtime: "node",
+    packageManager: "npm",
+    database: { client: null },
+    template: {
+      type: "local",
+      path: path.join(import.meta.dirname, "../../../apps/framework"),
+    },
+  })
+  const { files } = await addElement(project, { type: "slash", name: "ping2" })
+  const content = files.find((file) => file.path === "src/slash/ping2.ts")
+
+  expect(content?.content).toContain('description: "The ping2 slash command"')
+})
