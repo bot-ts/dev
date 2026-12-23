@@ -11,11 +11,63 @@ The website of [bot.ts](https://github.com/bot-ts/dev), deployed at <https://bot
 | `/docs-search.json` | Search index (Ctrl+K) | static |
 | `/docs-assets/*` | Images of `apps/docs/.gitbook/assets` | static |
 | `/signin` | Discord and GitHub sign in | dynamic |
-| `/app/**` | SaaS, requires a session | dynamic |
+| `/app` | Your bots and the "new bot" prompt | dynamic |
+| `/app/bots/[id]` | Files, revisions, modification prompt, zip, GitHub push | dynamic |
+| `/app/jobs/[id]` | Progress of a generation | dynamic |
+| `/app/billing`, `/app/account` | Plan, usage, payments, linked providers and dashboards | dynamic |
+| `/app/connect` | Consent page of the local dashboard (OAuth, PKCE) | dynamic |
+| `/app/api/**` | SaaS API, see below | dynamic |
 | `/api/auth/*` | Auth.js handlers | dynamic |
 | `/sitemap.xml`, `/robots.txt` | SEO | static |
 
 `proxy.ts` redirects visitors without a session cookie from `/app/**` to `/signin` and keeps the requested URL. Pages must still call `requireUser()` (`lib/session.ts`), which verifies the session. Routes under `/app/api/**` are not covered by the proxy and have to authenticate requests themselves.
+
+## SaaS
+
+### Pricing
+
+Without subscription, creating a bot costs 1 € and each modification 1 €. **Pro** (5 € per month) includes 10 bot creations per billing period and 10 modifications per bot and per period, then 1 € per action. The rules live in `lib/billing/quota.ts`. Only jobs covered by the subscription consume the quota, failed ones give their slot back, and deleting a bot does not. A paid job which failed can be retried for free.
+
+### Generation pipeline
+
+1. A job is created, `queued` when covered, else `awaiting_payment` with a Stripe Checkout session which the webhook turns into `queued`.
+2. `POST /app/api/jobs/[id]/run` (header `x-jobs-secret`) answers at once and runs the job after the response, for up to 800 s (`maxDuration`, check the limit of your Vercel plan). Polling the job triggers it again if the first call was lost.
+3. Claude plans the bot (structured output), `@ghom/bot.ts-cli` scaffolds it from `apps/framework`, Claude fills each file (3 at a time), and every file is parsed and its imports checked, with one repair round (`lib/generation`).
+4. Files are stored in Postgres with one revision per job. Token usage is recorded on the job.
+
+`lib/ai/client.ts` is the interface of the model. `lib/ai/claude.ts` implements it, `lib/ai/fake.ts` is used by the tests and by `AI_FAKE=1`, which runs the whole flow locally without an API key (refused when `NODE_ENV=production`).
+
+The function bundle of these routes includes the template, listed in `next.config.ts`. Keep these globs narrow: a broad one follows the `node_modules` links of the monorepo and traces hundreds of megabytes.
+
+### API
+
+Routes accept the website session (with a same origin check on writes) or, where noted, the Bearer token of a local dashboard, which only gives access to its bot.
+
+| Route | Auth | Description |
+| --- | --- | --- |
+| `POST /app/api/jobs` | session | Create or modify a bot: `202 {jobId}` or `402 {jobId, checkoutUrl}` |
+| `GET /app/api/jobs/:id` | session, Bearer | `{status, progress, error, result}`, `result.files` and `result.deleted` for modifications |
+| `POST /app/api/jobs/:id/retry` | session, Bearer | Run again a failed paid job |
+| `POST /app/api/jobs/:id/run` | `JOBS_SECRET` | Internal |
+| `POST /app/api/bots/:id/modifications` | session, Bearer | `{prompt, files?}`, the files (2 MB max) replace the stored sources |
+| `GET /app/api/bots/:id/status` | session, Bearer | `{account: {name}, botId, quota}` |
+| `GET /app/api/bots/:id/zip` | session, Bearer | Download the project |
+| `POST /app/api/bots/:id/github` | session | `{repo, private?, overwrite?}` |
+| `POST /app/api/oauth/token` | PKCE code or refresh token | JSON or form encoded |
+| `POST /app/api/stripe/webhook` | Stripe signature | Idempotent by event id |
+
+The push to GitHub leaves out `.env` and `.github/workflows` (which would need the `workflow` scope). Discord tokens are refused in prompts and imported files.
+
+## Stripe
+
+1. Create the products and prices, and copy the printed variables:
+
+   ```bash
+   STRIPE_SECRET_KEY=sk_test_... bun scripts/stripe-setup.ts
+   ```
+
+2. Add a webhook endpoint on `<site>/app/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` and `invoice.paid`, then set `STRIPE_WEBHOOK_SECRET`. Locally: `stripe listen --forward-to localhost:3000/app/api/stripe/webhook`.
+3. Activate the [customer portal](https://dashboard.stripe.com/settings/billing/portal).
 
 ## Documentation rendering
 
@@ -64,14 +116,15 @@ bun run db:migrate                    # apply the migrations
 | `bun run build` | Generate the Prisma client and build |
 | `bun run start` | Serve the build |
 | `bun run check` | Biome and TypeScript |
+| `bun run test` | Unit tests, with an in memory Postgres (PGlite) |
 | `bun run format` | Format with Biome |
 
 ## Deploy on Vercel with Neon
 
 1. Create a [Neon](https://neon.tech) project. Use the pooled connection string for `DATABASE_URL` and the direct one for `DIRECT_URL`.
 2. Import the repository in Vercel and set **Root Directory** to `apps/website`. Keep "Include files outside the root directory" enabled: the build reads `apps/docs`.
-3. `vercel.json` sets the install command (`cd ../.. && bun install`) and the build command (`bun run build`, which runs `prisma generate && next build`).
-4. Add the variables of `.env.example` to the project.
+3. `vercel.json` sets the install command (`cd ../.. && bun install`) and the build command (`bun run build`, which builds `@ghom/bot.ts-cli` — its `bin/` is not committed — then runs `prisma generate && next build`).
+4. Add the variables of `.env.example` to the project (not `AI_FAKE`). If deployment protection is enabled, the URL of `NEXT_PUBLIC_SITE_URL` must be reachable by the app itself.
 5. Apply the migrations to the Neon database: `bun run db:migrate` (with `DIRECT_URL` set), and again after each new migration.
 6. Add the domain `bot-ts.ghom.fr` in the project settings, then create a `CNAME` record `bot-ts` pointing to the target given by Vercel.
 7. Create the OAuth applications with the redirect URLs `https://bot-ts.ghom.fr/api/auth/callback/discord` and `https://bot-ts.ghom.fr/api/auth/callback/github`.
