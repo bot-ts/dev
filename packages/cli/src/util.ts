@@ -2,6 +2,7 @@
 
 import { execSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import url from "node:url"
 import util from "node:util"
@@ -446,54 +447,114 @@ export async function setupEngine(
   return components
 }
 
+export interface ModuleInfo {
+  name: string
+  packageName: string | null
+  version: string | null
+}
+
+export function readModuleInfo(name: string, dir = modulePath(name)) {
+  const read = (file: string): Record<string, string | undefined> => {
+    try {
+      return readJSON(path.join(dir, file))
+    } catch {
+      return {}
+    }
+  }
+
+  const packageJson = read("package.json")
+  const manifest = read("module.json")
+
+  return {
+    name,
+    packageName: packageJson.name ?? null,
+    version: packageJson.version ?? manifest.version ?? null,
+  } satisfies ModuleInfo
+}
+
+/**
+ * Copy the code files of a module from src/ (or root if absent) and its top-level metadata.
+ */
+export function copyModuleFiles(packageDir: string, destPath: string) {
+  fs.mkdirSync(destPath, { recursive: true })
+
+  const srcDir = path.join(packageDir, "src")
+
+  fs.cpSync(fs.existsSync(srcDir) ? srcDir : packageDir, destPath, {
+    recursive: true,
+    filter: (source) =>
+      !["node_modules", ".git"].includes(path.basename(source)),
+  })
+
+  for (const file of ["package.json", "module.json", "README.md"]) {
+    const srcFile = path.join(packageDir, file)
+    if (fs.existsSync(srcFile)) {
+      fs.copyFileSync(srcFile, path.join(destPath, file))
+    }
+  }
+}
+
 /**
  * Downloads and unpacks an NPM package, extracting code files from src/ (or root if absent)
  * and copying top-level metadata cleanly to the destination.
+ * Pass the path of a tarball with an empty version to unpack a local package.
  */
 export function unpackNpmModule(
   packageName: string,
   version: string,
   destPath: string,
 ) {
-  const tmpDir = cwd(`.tmp-module-${packageName.replace(/[^a-zA-Z0-9]/g, "-")}`)
-  if (fs.existsSync(tmpDir)) {
-    fs.rmSync(tmpDir, { recursive: true, force: true })
+  const spec = version ? `${packageName}@${version}` : packageName
+
+  if (spec.startsWith("-") || /["`$%!\r\n]/.test(spec)) {
+    throw new Error(`Invalid package specifier: "${spec}"`)
   }
-  fs.mkdirSync(tmpDir, { recursive: true })
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "bot-ts-module-"))
 
   try {
-    execSync(
-      `npm pack ${packageName}@${version} --pack-destination "${tmpDir}"`,
-      {
-        stdio: ["ignore", "ignore", "pipe"],
-      },
-    )
+    execSync(`npm pack "${spec}" --pack-destination "${tmpDir}"`, {
+      stdio: ["ignore", "ignore", "pipe"],
+    })
+
     const tarball = fs.readdirSync(tmpDir).find((f) => f.endsWith(".tgz"))
-    if (tarball) {
-      execSync(`tar -xzf "${path.join(tmpDir, tarball)}" -C "${tmpDir}"`, {
-        stdio: ["ignore", "ignore", "pipe"],
-      })
-      const packageDir = path.join(tmpDir, "package")
-      if (fs.existsSync(packageDir)) {
-        fs.mkdirSync(destPath, { recursive: true })
-        const srcDir = path.join(packageDir, "src")
-        if (fs.existsSync(srcDir)) {
-          fs.cpSync(srcDir, destPath, { recursive: true })
-        } else {
-          fs.cpSync(packageDir, destPath, { recursive: true })
-        }
-        const filesToCopy = ["package.json", "module.json", "README.md"]
-        for (const file of filesToCopy) {
-          const srcFile = path.join(packageDir, file)
-          if (fs.existsSync(srcFile)) {
-            fs.copyFileSync(srcFile, path.join(destPath, file))
-          }
-        }
-      }
-    }
+
+    if (!tarball) throw new Error(`Unable to download "${spec}"`)
+
+    execSync(`tar -xzf "${path.join(tmpDir, tarball)}" -C "${tmpDir}"`, {
+      stdio: ["ignore", "ignore", "pipe"],
+    })
+
+    copyModuleFiles(path.join(tmpDir, "package"), destPath)
   } finally {
-    if (fs.existsSync(tmpDir)) {
-      fs.rmSync(tmpDir, { recursive: true, force: true })
-    }
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+}
+
+export interface OutputOptions {
+  yes?: boolean
+  json?: boolean
+}
+
+/**
+ * Run a command action: errors set the exit code, and with "json"
+ * only the result is written on the standard output.
+ */
+export async function runCommand(
+  options: OutputOptions,
+  action: () => Promise<unknown>,
+) {
+  const log = console.log
+
+  if (options.json) console.log = console.error
+
+  try {
+    const result = await action()
+    if (options.json && result !== undefined) log(JSON.stringify(result))
+  } catch (error) {
+    console.error(util.styleText("red", (error as Error).message))
+    process.exitCode = 1
+  } finally {
+    console.log = log
   }
 }

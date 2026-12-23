@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import fs from "node:fs"
 import path from "node:path"
 import ts from "typescript"
 import {
@@ -173,4 +174,38 @@ test("addElement rejects invalid input", async () => {
   expect(addElement(files, { type: "command", name: "../x" })).rejects.toThrow()
   expect(addElement(files, { type: "table", name: "user" })).rejects.toThrow()
   expect(addElement(files, { type: "listener", name: "x" })).rejects.toThrow()
+})
+
+test("createProject replaces the workspace protocol and keeps the imports", async () => {
+  const files = await createProject({
+    name: "test-bot",
+    runtime: "bun",
+    packageManager: "bun",
+    database: { client: null },
+    template: { type: "local", path: templatePath },
+  })
+
+  const readPackage = (directory: string) =>
+    JSON.parse(
+      fs.readFileSync(
+        path.join(templatePath, "../..", directory, "package.json"),
+        "utf8",
+      ),
+    )
+
+  const packageJson = JSON.parse(read(files, "package.json"))
+
+  expect(JSON.stringify(packageJson)).not.toContain("workspace:")
+  expect(packageJson.dependencies["@ghom/bot.ts-core"]).toBe(
+    `^${readPackage("packages/core").version}`,
+  )
+  expect(packageJson.devDependencies["@ghom/bot.ts-cli"]).toBe(
+    `^${readPackage("packages/cli").version}`,
+  )
+  expect(packageJson.optionalDependencies["@ghom/bot.ts-dashboard"]).toBe(
+    `^${readPackage("apps/admin").version}`,
+  )
+  expect(packageJson.imports).toEqual(readPackage("apps/framework").imports)
+  expect(packageJson.imports["#core/*"]).toBe("@ghom/bot.ts-core/*")
+  expect(packageJson.imports["#all"]).toBe("@ghom/bot.ts-core")
 })

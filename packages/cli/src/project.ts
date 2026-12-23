@@ -49,9 +49,14 @@ const DATABASE_ENV = {
   DB_DATABASE: "database",
 } as const
 
-const DEFAULT_GITIGNORE = [".env", "/dist", "/data", "node_modules", ""].join(
-  "\n",
-)
+const DEFAULT_GITIGNORE = [
+  ".env",
+  "/dist",
+  "/data",
+  "node_modules",
+  "/.botts",
+  "",
+].join("\n")
 
 export function capitalize(str: string) {
   return str[0].toUpperCase() + str.slice(1)

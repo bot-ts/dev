@@ -19,6 +19,7 @@ const IGNORED_PATHS = new Set([
   "dist",
   "data",
   "temp",
+  ".botts",
   ".factory.lockfiles.js",
   ".factory.readme.js",
   ".github/funding.yml",
@@ -100,17 +101,21 @@ function readWorkspaceVersions(templatePath: string) {
 
   while (directory !== path.dirname(directory)) {
     directory = path.dirname(directory)
-    const packagesDir = path.join(directory, "packages")
+    if (!fs.existsSync(path.join(directory, "packages"))) continue
 
-    if (!fs.existsSync(packagesDir)) continue
+    for (const group of ["packages", "packages/modules", "apps"]) {
+      const groupDir = path.join(directory, group)
 
-    for (const name of fs.readdirSync(packagesDir)) {
-      try {
-        const packageJson = JSON.parse(
-          fs.readFileSync(path.join(packagesDir, name, "package.json"), "utf8"),
-        )
-        versions.set(packageJson.name, `^${packageJson.version}`)
-      } catch {}
+      if (!fs.existsSync(groupDir)) continue
+
+      for (const name of fs.readdirSync(groupDir)) {
+        try {
+          const packageJson = JSON.parse(
+            fs.readFileSync(path.join(groupDir, name, "package.json"), "utf8"),
+          )
+          versions.set(packageJson.name, `^${packageJson.version}`)
+        } catch {}
+      }
     }
 
     break
@@ -132,6 +137,8 @@ export function resolveWorkspaceDependencies(
   for (const dependencies of [
     packageJson.dependencies,
     packageJson.devDependencies,
+    packageJson.optionalDependencies,
+    packageJson.peerDependencies,
   ] as (Record<string, string> | undefined)[]) {
     for (const [name, version] of Object.entries(dependencies ?? {})) {
       if (version.startsWith("workspace:") && dependencies) {

@@ -15,29 +15,60 @@ dotenv.config({
   quiet: true,
 })
 
-const client = new discord.Client({
-  intents: [],
-})
-
-await client.login(process.env.BOT_TOKEN)
-
-const avatar = `${client.user.displayAvatarURL({ extension: "png", size: 128 })}&fit=cover&mask=circle`
+// the elements are loaded without validating the .env file
+const mode = process.env.BOT_MODE
+process.env.BOT_MODE = "test"
 
 const config = await import("../dist/config.js").then(
   (config) => config.default,
 )
 
-const invitation = client.application.botPublic
-  ? client.generateInvite({
-      scopes: [
-        discord.OAuth2Scopes.Bot,
-        discord.OAuth2Scopes.ApplicationsCommands,
-      ],
-      permissions: config.permissions,
-    })
-  : null
+/**
+ * Information from Discord, placeholders are used without a bot token
+ */
+const fetchBot = async () => {
+  if (!process.env.BOT_TOKEN) {
+    console.warn(
+      "⚠️ No BOT_TOKEN, the avatar, invitation and guild count are placeholders",
+    )
 
-await client.destroy()
+    return {
+      avatar: "https://cdn.discordapp.com/embed/avatars/0.png",
+      invitation: null,
+      client: { guilds: { cache: { size: 0 } } },
+    }
+  }
+
+  const client = new discord.Client({
+    intents: ["Guilds"],
+  })
+
+  const ready = new Promise((resolve) => client.once("clientReady", resolve))
+
+  await client.login(process.env.BOT_TOKEN)
+  await ready
+
+  const application = await client.application.fetch()
+  const bot = {
+    avatar: `${client.user.displayAvatarURL({ extension: "png", size: 128 })}&fit=cover&mask=circle`,
+    invitation: application.botPublic
+      ? client.generateInvite({
+          scopes: [
+            discord.OAuth2Scopes.Bot,
+            discord.OAuth2Scopes.ApplicationsCommands,
+          ],
+          permissions: config.permissions,
+        })
+      : null,
+    client: { guilds: { cache: { size: client.guilds.cache.size } } },
+  }
+
+  await client.destroy()
+
+  return bot
+}
+
+const { avatar, invitation, client } = await fetchBot()
 
 const packageJSON = JSON.parse(
   await fs.promises.readFile(rootDir("package.json"), { encoding: "utf8" }),
@@ -135,7 +166,7 @@ const readme = ejs.compile(template)({
 })
 
 await fs.promises.writeFile(
-  `${process.env.BOT_MODE === "factory" ? "." : ""}readme.md`,
+  `${mode === "factory" ? "." : ""}readme.md`,
   readme,
   { encoding: "utf8" },
 )
