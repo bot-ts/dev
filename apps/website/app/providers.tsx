@@ -1,15 +1,13 @@
 "use client"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import type { PropsWithChildren } from "react"
-import { Toaster } from "sonner"
-import { ThemeProvider } from "@/components/layout/ThemeProvider"
+import { ThemeProvider } from "next-themes"
+import { type PropsWithChildren, useState } from "react"
+import { Toaster } from "@/components/ui/sonner"
 
-const queryClient = new QueryClient()
+export const Providers = ({ children }: PropsWithChildren) => {
+  const [queryClient] = useState(() => new QueryClient())
 
-export type ProviderProps = PropsWithChildren
-
-export const Providers = (props: ProviderProps) => {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
@@ -19,7 +17,7 @@ export const Providers = (props: ProviderProps) => {
         disableTransitionOnChange
       >
         <Toaster />
-        {props.children}
+        {children}
       </ThemeProvider>
     </QueryClientProvider>
   )

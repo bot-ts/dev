@@ -2,7 +2,7 @@
 
 ## Create a textual command
 
-To create a command it is recommended to use the [CLI](https://www.npmjs.com/package/make-bot.ts) to correctly generate the body of the command.
+To create a command it is recommended to use the [CLI](https://www.npmjs.com/package/@ghom/bot.ts-cli) to correctly generate the body of the command.
 
 ### CLI pattern
 
@@ -46,16 +46,18 @@ export default new Command({
 
 ### Setup a cooldown
 
-If you want to setup a cooldown, you simply need to add the coolDown property when you create the command, define the duration you want in milliseconds, and trigger the cooldown where you want in the command body. Example:
+To set up a cooldown, you simply need to add the `cooldown` property when you create the command, define the duration you want in milliseconds, and trigger the cooldown where you want in the command body. The types are `ByUser`, `ByGuild`, `ByChannel` and `Global`. Example:
 
 ```typescript
-import { Command, CooldownType } from "#core/command";
+import { Command } from "#core/command"
+import { CooldownType } from "#core/util"
 
-const canAccessHourly: () => boolean = //...
-const processHourly: () => Promise = //...
+declare function canAccessHourly(): boolean
+declare function processHourly(): Promise<void>
 
 export default new Command({
   name: "hourly",
+  description: "Claim your hourly reward",
   cooldown: {
     duration: 1000 * 60 * 60, // 1 hour of cooldown
     type: CooldownType.Global,
@@ -63,7 +65,7 @@ export default new Command({
   async run(message) {
     if(canAccessHourly()) {
       // trigger the cooldown only if hourly is triggered
-      message.triggerCoolDown()
+      message.triggerCooldown()
 
       await processHourly()
     }
@@ -72,15 +74,15 @@ export default new Command({
 ```
 
 {% hint style="info" %}
-If you forget the `message.triggerCoolDown()` in the command, a warn appear in server logs on loading of the command.
+If you forget the `message.triggerCooldown()` in the command, a warn appear in server logs on loading of the command.
 {% endhint %}
 
 ### Arguments
 
-ALl command can have a lots of arguments. This framework considers that Discord bot commands should resemble Unix commands in their syntax. You will therefore find some similarities between CLIs and the commands of your Discord bot.
+A command can have many arguments. This framework considers that Discord bot commands should resemble Unix commands in their syntax. You will therefore find some similarities between CLIs and the commands of your Discord bot.
 
 {% hint style="warning" %}
-The character **is not a valid argument separator**. If you want to break the line before putting an argument, add a space at the start of argument. ([issue#19](https://github.com/bot-ts/framework/issues/19#issue-1084182563))
+A line break **is not a valid argument separator**. If you want to break the line before putting an argument, add a space at the start of argument. ([issue#19](https://github.com/bot-ts/framework/issues/19#issue-1084182563))
 {% endhint %}
 
 {% hint style="info" %}
@@ -110,7 +112,7 @@ export default new Command({
     },
   ],
   async run(message) {
-    app.log(message.args.name) // string | null
+    console.log(message.args.name) // string | null
   },
 })
 ```
@@ -139,7 +141,7 @@ export default new Command({
     },
   ],
   async run(message) {
-    app.log(message.args.name) // string | null
+    console.log(message.args.name) // string | null
   },
 })
 ```
@@ -218,7 +220,7 @@ If argument is required, it will never have the `null` value and will return an 
 
 #### Casting types
 
-Yout can use the `type` property to force a certain type of input and convert the textual input into an object of the type you want.&#x20;
+You can use the `type` property to force a certain type of input and convert the textual input into an object of the type you want.&#x20;
 
 For example if I want the user to mention a member as positional, and retrieve the `GuildMember` mentioned in the body of my command, I can use the `type` property like this:
 
@@ -232,7 +234,7 @@ export default new Command({
   positional: [
     {
       name: "target",
-      description: "The mentionned member",
+      description: "The mentioned member",
       type: "member",
       required: true,
     },
@@ -243,7 +245,7 @@ export default new Command({
 })
 ```
 
-All types are available in `src/types.ts`, and you can add custom types there. Please refer to the types file for an exhaustive list of existing types.
+All types are available in `src/types.ts` (see [custom types](add-a-custom-type.md)), and you can add custom types there. Please refer to the types file for an exhaustive list of existing types.
 
 ### Middlewares
 
@@ -261,16 +263,16 @@ When prompted, name your namespace (e.g., "middlewares").
 
 #### Middleware Structure
 
-A middleware file exports multiple instances of `Middleware`. Here's a basic example:
+A middleware file exports instances of `Middleware`. The first argument of its function is the context: the message of a textual command, or the interaction of a slash command.
 
 ```typescript
-import { Middleware } from "#core/command"
+import { type GuildMessage, Middleware } from "#core/command"
 
-export const checkRole = new Middleware(
+export const checkRole = new Middleware<GuildMessage>(
   "checkRole", // middleware name
-  async (context, data) => {
+  async (message, data) => {
     // Check if user has required role
-    const hasRole = context.message.member?.roles.cache.has("ROLE_ID")
+    const hasRole = message.member.roles.cache.has("ROLE_ID")
 
     if (!hasRole)
       return {
@@ -280,7 +282,7 @@ export const checkRole = new Middleware(
 
     return {
       result: true,
-      data: { hasRole: true },
+      data: { ...data, hasRole: true },
     }
   },
 )
@@ -294,7 +296,7 @@ A middleware must return a `MiddlewareResult` object with:
   - `true` to continue command execution
   - `false` to silently stop command execution
   - `string` to stop command execution and display an error message
-- `data`: Additional data to pass to the next middleware or command (optional)
+- `data`: Additional data merged into the data received by the next middlewares
 
 #### Using Middlewares in Commands
 
@@ -305,8 +307,9 @@ import { Command } from "#core/command"
 import { checkRole } from "#namespaces/middlewares"
 
 export default new Command({
-  name: "haveRole",
+  name: "haverole",
   description: "Command that requires a specific role",
+  channelType: "guild",
   middlewares: [checkRole],
   run: async (message) => {
     // Command will only run if checkRole middleware returns true
@@ -317,39 +320,28 @@ export default new Command({
 
 #### Middleware Chain
 
-Multiple middlewares are executed in order. Each middleware can access data from previous middlewares through the `data` parameter. The following example is useless, but it shows how middlewares can be chained together:
+Middlewares run in order. Each one receives the data of the previous ones through the `data` parameter:
 
 ```typescript
-import { Middleware } from "#core/command"
+import { type GuildMessage, Middleware } from "#core/command"
 
-export const checkRole = new Middleware("checkRole", async (context, data) => {
-  const hasRole = context.message.member?.roles.cache.has("ROLE_ID")
+export const checkRole = new Middleware<GuildMessage>(
+  "checkRole",
+  async (message) => {
+    if (!message.member.roles.cache.has("ROLE_ID"))
+      return { result: "You don't have the required role!", data: null }
 
-  if (!hasRole)
-    return {
-      result: "You don't have the required role!",
-      data: null,
-    }
+    return { result: true, data: { hasRole: true } }
+  },
+)
 
-  return {
-    result: true,
-    data: { hasRole: true }, // Add data to pass to next middleware
-  }
-})
-
-export const validateUser = new Middleware(
+export const validateUser = new Middleware<GuildMessage>(
   "validateUser",
-  async (context, data) => {
-    // Access data from previous middleware
-    const { hasRole } = data
-
-    // Add more data for next middleware
+  async (message, data) => {
+    // data.hasRole comes from the previous middleware
     return {
       result: true,
-      data: {
-        ...data,
-        userId: context.message.author.id,
-      },
+      data: { ...data, userId: message.author.id },
     }
   },
 )
@@ -383,6 +375,8 @@ The CLI will guide you through the process by asking:
 4. Whether the command is bot owner only
 5. Whether the command will have subcommands or options
 
+With `--yes`, the CLI uses the flags and default values instead (see the [CLI overview](../command-line/overview.md#add-elements-without-prompts)).
+
 After answering these questions, a new file will be created in the `src/slash` directory with your command name.
 
 ### Command Structure
@@ -411,11 +405,11 @@ The `SlashCommand` constructor accepts the following options:
 | `description`     | `string`                      | A description of what the command does (required)     |
 | `channelType`     | `"guild" \| "dm" \| "thread"` | Where the command can be used                         |
 | `guildOnly`       | `boolean`                     | Whether the command can only be used in guilds        |
-| `guildOwnerOnly`  | `boolean`                     | Whether the command can only be used by guild owners  |
+| `guildOwnerOnly`  | `boolean`                     | Only the guild owner, requires `guildOnly: true`      |
 | `botOwnerOnly`    | `boolean`                     | Whether the command can only be used by bot owners    |
-| `userPermissions` | `PermissionsString[]`         | Required Discord permissions to use the command       |
-| `allowRoles`      | `RoleResolvable[]`            | Specific roles allowed to use the command             |
-| `denyRoles`       | `RoleResolvable[]`            | Specific roles denied from using the command          |
+| `userPermissions` | `PermissionsString[]`         | Default member permissions required by Discord        |
+| `allowRoles`      | `RoleResolvable[]`            | Role ids allowed to use the command (guild only)      |
+| `denyRoles`       | `RoleResolvable[]`            | Role ids denied from using the command (guild only)   |
 | `middlewares`     | `Middleware[]`                | Custom middleware functions to run before the command |
 | `run`             | `Function`                    | The function that executes when the command is used   |
 | `build`           | `Function`                    | Optional function to customize the command builder    |
@@ -466,7 +460,7 @@ export default new SlashCommand({
 
 ### Registering Commands
 
-Slash commands are automatically registered when your bot starts. For guild-specific commands, they are instantly available. For global commands, they may take up to an hour to propagate across Discord. If you set the `BOT_GUILD_ID` environment variable, the slash commands will be registered to that guild.
+Slash commands are automatically registered when your bot starts. For guild-specific commands, they are instantly available. For global commands, they may take up to an hour to propagate across Discord. If you set the `BOT_GUILD` environment variable, the slash commands are registered to that guild only.
 
 ### Best Practices
 

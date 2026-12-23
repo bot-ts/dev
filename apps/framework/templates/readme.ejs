@@ -2,7 +2,7 @@
 
 # <%- packageJSON.name %>
 
-> Made with [bot.ts](https://ghom.gitbook.io/bot-ts/) by **<%- packageJSON.author %>**  
+> Made with [bot.ts](https://bot-ts.ghom.fr/docs) by **<%- packageJSON.author %>**  
 > CLI version: `<%- packageJSON.devDependencies["@ghom/bot.ts-cli"] %>`  
 > Bot.ts version: `<%- packageJSON.version %>`  
 > Licence: `<%- packageJSON.license %>`
@@ -10,9 +10,12 @@
 ## Description
 
 <%- packageJSON.description %>  
-<%- invitation
-    ? `You can invite the bot via [this link](${invitation}) in your Discord server!`
-    : "This bot is private and cannot be invited in other servers." %>
+<%_ // without bot token, there is no invitation nor guild and the visibility is unknown _%>
+<%_ if (invitation) { _%>
+You can invite the bot via [this link](<%- invitation %>) in your Discord server!
+<%_ } else if (client.guilds.cache.size > 0) { _%>
+This bot is private and cannot be invited in other servers.
+<%_ } _%>
 
 ## Getting Started
 
@@ -123,7 +126,7 @@ You can use the `bot.ts` CLI commands to manage your project or use the package 
 
 ## Specifications
 
-You can find the documentation of bot.ts [here](https://ghom.gitbook.io/bot-ts/).  
+You can find the documentation of bot.ts [here](https://bot-ts.ghom.fr/docs).  
 Below you will find the specifications for **<%- packageJSON.name %>**.
 
 ## Configuration file
@@ -179,5 +182,7 @@ Below you will find a list of all the tables used by **<%- packageJSON.name %>**
 This readme.md is dynamic, it will update itself with the latest information.  
 If you see a mistake, please report it and an update will be made as soon as possible.
 
+<%_ if (client.guilds.cache.size > 0) { _%>
 - Used by: **<%- client.guilds.cache.size %>** Discord guild<%- client.guilds.cache.size > 1 ? "s" : "" %>
+<%_ } _%>
 - Last update date: **<%- new Date().toLocaleDateString("en-EN") %>**

@@ -1,8 +1,10 @@
 import { styleText } from "node:util"
 import cron from "node-cron"
-import env from "#core/env"
-import logger from "#core/logger"
-import * as util from "#core/util"
+import env from "./env.js"
+import { flags } from "./flags.js"
+import logger from "./logger.js"
+import { usage } from "./usage.js"
+import * as util from "./util.js"
 
 export class CRON_Error extends Error {
   constructor(message: string) {
@@ -33,7 +35,7 @@ export const cronList =
       logger.log(
         `loaded cron ${styleText("blueBright", cron.options.name)}${
           cron.native ? ` ${styleText("green", "native")}` : ""
-        } ${styleText("grey", cron.options.description)}`,
+        } ${styleText("gray", cron.options.description)}`,
       )
     }
   })()
@@ -56,26 +58,52 @@ export class Cron {
 
   constructor(public options: CronOptions) {}
 
+  async run() {
+    this.ranCount++
+    await this.options.run.bind(this)()
+  }
+
   stop() {
-    if (this.task) this.task.stop()
+    this.task?.stop()
+  }
+
+  /**
+   * Stop the task and remove it from the scheduler, `start` creates a new one
+   */
+  destroy() {
+    this.task?.destroy()
+    this.task = undefined
   }
 
   start() {
-    if (this.task) this.task.start()
-    else
-      this.task = cron.schedule(
-        cronConfigToPattern(this.options.schedule),
-        () => {
-          this.options.run.bind(this)()
-          this.ranCount++
-        },
-        {
-          name: this.options.name,
-          timezone: env.BOT_TIMEZONE,
-          runOnInit: this.options.runOnStart,
-        },
-      )
+    if (this.task) {
+      this.task.start()
+      return
+    }
+
+    this.task = cron.schedule(
+      cronConfigToPattern(this.options.schedule),
+      async () => {
+        if (await flags.isEnabled("cron", this.options.name)) await this.run()
+      },
+      {
+        name: this.options.name,
+        timezone: env.BOT_TIMEZONE,
+        logger: cronLogger,
+      },
+    )
+
+    if (this.options.runOnStart)
+      this.task.execute().catch((error: Error) => cronLogger.error(error))
   }
+}
+
+const cronLogger = {
+  info: (message: string) => logger.log(`cron: ${message}`),
+  warn: (message: string) => logger.warn(`cron: ${message}`),
+  error: (message: string | Error, error?: Error) =>
+    logger.error(error ?? message, "cron"),
+  debug: () => undefined,
 }
 
 export enum CronDayOfWeek {
@@ -214,10 +242,11 @@ export const cronHandler = util.createHandler<Cron>({
   directory: "cron",
   expectedClass: Cron,
   onLoad: (_filepath, cron) => {
+    usage.instrument(cron.options, "cron", cron.options.name)
     cronList.add(cron)
   },
   onRemove: (_filepath, cron) => {
-    cron.stop()
+    cron.destroy()
     cronList.delete(cron.options.name)
   },
 })

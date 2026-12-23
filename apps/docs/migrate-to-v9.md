@@ -1,5 +1,9 @@
 # Migrate to v9
 
+{% hint style="info" %}
+This is the guide from v8 to v9. From v9, follow [Migrate to v10](migrate-to-v10.md).
+{% endhint %}
+
 Welcome to the migration guide for `v9.0.0-Nirbose`. This guide will help you transition from `v8.0.0-Capi` (or earlier versions) to the latest release. Due to the breaking changes and significant restructuring introduced in this version, careful attention to the migration steps is essential.
 
 ---
@@ -17,7 +21,7 @@ Migrating ensures access to these advancements while maintaining compatibility w
 
 ---
 
-## ⚠️ Breaking Changes
+## Breaking Changes
 
 1. **Project Structure Update**
 

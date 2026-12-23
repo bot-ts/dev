@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js"
 import { SlashCommand } from "#core/slash"
 
 /**
- * See the {@link https://ghom.gitbook.io/bot.ts/usage/create-a-command command guide} for more information.
+ * See the {@link https://bot-ts.ghom.fr/docs/usage/create-a-command command guide} for more information.
  */
 export default new SlashCommand({
   name: "<%= name %>",
@@ -10,10 +10,10 @@ export default new SlashCommand({
   botOwnerOnly: true,<% } %><% if(guildOnly) { %>
   guildOnly: true,<% } %><% if(withSubs) { %>
   build: (builder) => {
-    // builder.addSubcommand, builder.addStringOption, etc.
+    // @botts-fill
   },<% } %>
   run(interaction) {
-    // todo: code of command or sub-commands here
+    // @botts-fill
     return interaction.reply({
       content: "<%= name %> command is not yet implemented.",
       flags: MessageFlags.Ephemeral,

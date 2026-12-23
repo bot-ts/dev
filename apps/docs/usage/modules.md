@@ -37,11 +37,22 @@ Modules are toggled in `modules.json` at the project root:
 Use the CLI to manage them:
 
 ```bash
-bot module install   # install from npm, git, or local path
-bot module enable    # enable a disabled module
-bot module disable   # disable without deleting
-bot module remove    # permanently delete a module
+bot module install <source>  # npm package, git URL, local folder or tarball
+bot module update            # update a module installed from npm
+bot module enable            # enable a disabled module
+bot module disable           # disable without deleting
+bot module remove <name>     # permanently delete a module
 ```
+
+`install` and `remove` do not prompt when you give them their argument, which is also how the **Modules** page of the [dashboard](dashboard.md) works. They accept:
+
+| Flag | Description |
+| ---- | ----------- |
+| `-y, --yes` | Never prompt, fail if the argument is missing |
+| `--json` | Print the result as JSON |
+| `-n, --name <name>` | `install` only: directory name of the module |
+
+Without `--name`, the module takes the name of its `module.json`, or else a name deduced from the source (the `bot.ts-module-` prefix is removed).
 
 ## Creating a module
 
@@ -66,6 +77,8 @@ src/modules/my-module/
 The CLI reads this when enabling the module and installs any missing dependencies automatically.
 
 ### 3. Add elements
+
+[Feature flags](feature-flags.md) apply to the elements of modules too.
 
 Elements inside a module follow the exact same patterns as their top-level counterparts.
 
@@ -185,10 +198,12 @@ Unlike top-level namespaces, module namespaces do not need to be registered manu
 Modules can be published to npm and installed via the CLI:
 
 ```bash
-bot module install
+bot module install @ghom/bot.ts-module-ai-assistant
+# a given version
+bot module install @ghom/bot.ts-module-ai-assistant@1.0.0
 ```
 
-The CLI will ask for the source (npm package name, git URL, or local path), copy the module into `src/modules/`, and install its dependencies.
+The CLI copies the module into `src/modules/<name>/` (here `ai-assistant`), without adding it to `node_modules`, and installs its dependencies. Restart the bot to load it.
 
 ---
 
@@ -282,7 +297,5 @@ npm publish --access public
 Once published, any developer can install it instantly in their `bot.ts` project by running:
 
 ```bash
-bot module install
-# Source: bot.ts-module-my-module
-# Name: my-module
+bot module install bot.ts-module-my-module
 ```

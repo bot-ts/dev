@@ -4,6 +4,10 @@ description: This section outlines the utilities for managing special events usi
 
 # Special Events
 
+```typescript
+import * as util from "#core/util"
+```
+
 ## `messageEmitter`
 
 An instance of `EventEmitter` specifically designed to handle message events.
@@ -12,18 +16,12 @@ An instance of `EventEmitter` specifically designed to handle message events.
 
 ## `onceMessage` Function
 
-The `onceMessage` function allows you to register a callback for a specific event that will only be executed once. After it is triggered, it will be removed automatically.
-
-### Parameters:
-
-- **`emitter`**: The specific event emitter (from `EventEmitters`).
-- **`cb`**: The callback function to execute when the event is emitted.
-
-### Example:
+Registers a callback for the **next** message received from a channel, a user, a member or a guild. It is removed after it is called.
 
 ```ts
-onceMessage("messageCreate", (message) => {
-  console.log(`Message received: ${message.content}`)
+// inside a command
+util.onceMessage<"messageCreate">(message.channel, (reply) => {
+  console.log(`Message received: ${reply.content}`)
 })
 ```
 

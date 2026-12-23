@@ -5,10 +5,11 @@ import type * as discord from "discord.js"
 import * as discordEval from "discord-eval.ts"
 import type yargsParser from "yargs-parser"
 import typeParser from "zod"
-import type * as command from "#core/command"
-import * as logger from "#core/logger"
-import * as util from "#core/util"
 import type { types } from "#types"
+import type * as command from "./command.js"
+import * as logger from "./logger.js"
+import { importUserFile } from "./user.js"
+import * as util from "./util.js"
 
 type _item<Items extends readonly any[], K extends string> = Extract<
   Items[number],
@@ -181,7 +182,7 @@ export class TypeResolver<Name extends string, Type> {
   static fromZod<Name extends string, Type>(
     name: Name,
     options: {
-      zod: typeParser.ZodType<Type, any, any>
+      zod: typeParser.ZodType<Type>
     },
   ) {
     return new TypeResolver(name, {
@@ -194,7 +195,7 @@ export class TypeResolver<Name extends string, Type> {
               ? error.message
               : `Invalid ${name}`,
             {
-              expected: options.zod._def.type,
+              expected: [options.zod.def.type],
               provided: value,
             },
           )
@@ -443,7 +444,8 @@ export async function resolveType(
   setValue: <K extends keyof ArgumentTypes>(value: ArgumentTypes[K]) => unknown,
   cmd: command.ICommand,
 ): Promise<util.SystemMessage | true> {
-  const types = await import("#types").then((m) => m.types)
+  const types =
+    (await importUserFile<typeof import("#types")>("types"))?.types ?? []
 
   const empty = new Error("The value is empty!")
 

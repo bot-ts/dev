@@ -12,7 +12,7 @@ A type resolver is responsible for converting raw string input into a specific d
 
 ## Creating a Custom Type Resolver
 
-To add a custom type, you'll need to add a new `TypeResolver` to the `types` array in `src/types.ts`. Here's the basic structure:
+To add a custom type, you'll need to add a new `TypeResolver` to the `types` array in `src/types.ts`, where `argument` is `import * as argument from "#core/argument"`. Here's the basic structure:
 
 ```typescript
 new argument.TypeResolver("yourTypeName", {

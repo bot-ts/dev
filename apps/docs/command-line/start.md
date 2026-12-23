@@ -1,5 +1,5 @@
 ---
-description: Series of build and run.
+description: Run your bot.
 ---
 
 # Start
@@ -14,35 +14,34 @@ npm run start
 ```
 
 {% endtab %}
-
-{% tab title="Yarn" %}
+{% tab title="yarn" %}
 
 ```bash
 yarn start
 ```
 
 {% endtab %}
-
-{% tab title="Bun" %}
+{% tab title="pnpm" %}
 
 ```bash
-bun start
+pnpm start
 ```
 
 {% endtab %}
-
-{% tab title="Deno" %}
+{% tab title="bun" %}
 
 ```bash
-deno src/index.ts
+bun run start
 ```
 
 {% endtab %}
 {% endtabs %}
 
+The script depends on your runtime: with Node.js it builds then runs `dist/index.js`, with Bun it runs `bun run src/index.ts`, and with Deno `deno -A src/index.ts`.
+
 ## Just start
 
-If you want to start without build, do the following command
+To start an already built project without building it again:
 
 ```bash
 node .

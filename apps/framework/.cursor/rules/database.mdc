@@ -22,7 +22,7 @@ export default new Table({
     id: col.increments(),
     name: col.string(),
     score: col.integer().defaultTo(0),
-    created_at: col.timestamp().defaultTo(col.fn.now()),
+    created_at: col.timestamp(),
   }),
 })
 ```
@@ -131,7 +131,7 @@ Use the cache in your code:
 // GET with cache (cache miss → runs query, stores result)
 const entity = await myEntitiesTable.cache.get(
   `entity:${id}`,           // cache key
-  (query) => query.where("id", id) // query to run on miss
+  (query) => query.select("*").where("id", id) // query to run on miss
 )
 
 // SET (runs mutation + invalidates cache entries)

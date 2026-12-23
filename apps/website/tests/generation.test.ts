@@ -1,0 +1,356 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import ts from "typescript"
+import { createFakeClient, element, fakePlan } from "@/lib/ai/fake"
+import { findImportError } from "@/lib/files"
+import { generateBot, modifyBot } from "@/lib/generation/pipeline"
+import { importFiles, toMap } from "@/lib/generation/project"
+import { createJob } from "@/lib/jobs/create"
+import { claimJob, retryJob, runJob } from "@/lib/jobs/run"
+import { jobView } from "@/lib/jobs/view"
+import { createTestDatabase, createUser, subscribe } from "./db"
+
+const options = {
+  runtime: "node" as const,
+  packageManager: "npm" as const,
+  database: "auto" as const,
+}
+
+function transpileErrors(files: { path: string; content: string }[]) {
+  return files
+    .filter((file) => /^src\/.*\.ts$/.test(file.path))
+    .flatMap((file) =>
+      (
+        ts.transpileModule(file.content, {
+          fileName: file.path,
+          reportDiagnostics: true,
+          compilerOptions: { module: ts.ModuleKind.ESNext },
+        }).diagnostics ?? []
+      ).map(
+        (diagnostic) =>
+          `${file.path}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`,
+      ),
+    )
+}
+
+test("generates a bot with the planned elements", async () => {
+  const steps: string[] = []
+  const bot = await generateBot(
+    { prompt: "a coin bot", options },
+    {
+      ai: createFakeClient(),
+      onProgress: (progress) => steps.push(progress.step),
+    },
+  )
+  const files = toMap(bot.files)
+
+  expect(bot.warnings).toEqual([])
+  expect(bot.database).toBe("sqlite3")
+  for (const path of [
+    "src/tables/wallet.ts",
+    "src/buttons/claim.ts",
+    "src/slash/balance.ts",
+    "src/commands/daily.ts",
+    "src/listeners/welcome.guildMemberAdd.ts",
+    "src/cron/report.ts",
+  ]) {
+    expect(files.has(path)).toBe(true)
+  }
+  expect(
+    bot.files.filter(
+      (f) => f.path.startsWith("src/") && f.content.includes("@botts-fill"),
+    ),
+  ).toEqual([])
+  expect(transpileErrors(bot.files)).toEqual([])
+  expect(JSON.parse(files.get("package.json") ?? "").dependencies.sqlite3).toBe(
+    "latest",
+  )
+  expect(files.get("package.json")).not.toContain("workspace:")
+  expect(files.get(".env")).toContain('BOT_PREFIX="!"')
+  expect(steps.at(0)).toBe("planning")
+  expect(steps).toContain("filling")
+  expect(steps.at(-1)).toBe("validating")
+})
+
+test("skips names taken by native elements and invalid tables", async () => {
+  const bot = await generateBot(
+    {
+      prompt: "x",
+      options: { ...options, runtime: "bun", packageManager: "bun" },
+    },
+    {
+      ai: createFakeClient({
+        plan: {
+          ...fakePlan,
+          database: null,
+          elements: [
+            element({ type: "slash", name: "ping" }),
+            element({ type: "slash", name: "Say Hello!" }),
+            element({ type: "listener", name: "x", event: "nope" }),
+          ],
+        },
+      }),
+    },
+  )
+
+  expect(toMap(bot.files).has("src/slash/say-hello.ts")).toBe(true)
+  expect(bot.warnings).toHaveLength(2)
+})
+
+test("repairs a broken file once, and keeps the skeleton otherwise", async () => {
+  let calls = 0
+  const plan = {
+    ...fakePlan,
+    elements: [
+      element({ type: "command", name: "repaired" }),
+      element({ type: "command", name: "broken" }),
+    ],
+  }
+  const bot = await generateBot(
+    { prompt: "x", options },
+    {
+      ai: createFakeClient({
+        plan,
+        fill: (path, skeleton) => {
+          const good = skeleton.replace("// @botts-fill", "// ok")
+          if (path.includes("broken")) return `${good}\n}}}`
+          return ++calls === 1 ? 'import x from "left-pad"' : good
+        },
+      }),
+    },
+  )
+  const files = toMap(bot.files)
+
+  expect(files.get("src/commands/repaired.ts")).toContain("// ok")
+  expect(files.get("src/commands/broken.ts")).toContain("@botts-fill")
+  expect(bot.warnings).toHaveLength(1)
+})
+
+test("formats the written files in the style of the template", async () => {
+  const bot = await generateBot(
+    { prompt: "x", options },
+    {
+      ai: createFakeClient({
+        plan: {
+          ...fakePlan,
+          elements: [element({ type: "command", name: "messy" })],
+        },
+        fill: (_path, skeleton) =>
+          skeleton.replace(
+            "// @botts-fill",
+            "const    words = ['a','b'];\n\t\t\tawait message.channel.send(words.join(' '));",
+          ),
+      }),
+    },
+  )
+  const content = toMap(bot.files).get("src/commands/messy.ts")
+
+  expect(content).toContain('    const words = ["a", "b"]\n')
+  expect(content).toContain('    await message.channel.send(words.join(" "))\n')
+  expect(content).not.toContain("\t")
+
+  const files = toMap(bot.files)
+
+  expect(files.get("package.json")).toEndWith("}\n")
+  expect(files.get("src/core/database.ts")).not.toContain("\n\n\n")
+  expect(files.get("src/core/database.ts")).not.toMatch(/\{\n\n/)
+})
+
+test("modifies a bot and reports the changed and deleted files", async () => {
+  const bot = await generateBot(
+    { prompt: "x", options },
+    {
+      ai: createFakeClient(),
+    },
+  )
+  const result = await modifyBot(
+    { prompt: "add a leaderboard", files: bot.files, options },
+    {
+      ai: createFakeClient({
+        changes: {
+          summary: "ok",
+          add: [element({ type: "namespace", name: "rank" })],
+          edit: [
+            { path: "src/slash/balance.ts", intent: "reply", uses: [] },
+            { path: "src/core/database.ts", intent: "hack", uses: [] },
+            { path: "../../etc/passwd", intent: "hack", uses: [] },
+          ],
+          delete: ["src/cron/report.ts", "src/slash/ping.native.ts"],
+          dependencies: [{ name: "ms", version: "^2.1.3" }],
+        },
+        fill: (path, skeleton) =>
+          path.includes("balance")
+            ? `${skeleton}\n// edited`
+            : skeleton.replace("// @botts-fill", "// ok"),
+      }),
+    },
+  )
+
+  expect(result.changed.map((file) => file.path).sort()).toEqual([
+    "package.json",
+    "src/namespaces/rank.ts",
+    "src/slash/balance.ts",
+  ])
+  expect(result.deleted).toEqual(["src/cron/report.ts"])
+  expect(result.warnings).toHaveLength(2)
+})
+
+test("imports the sources of a local bot", async () => {
+  const incoming = [
+    { path: "src/commands/mine.ts", content: "export default 1" },
+    {
+      path: "package.json",
+      content: '{"name":"mine","dependencies":{"sqlite3":"latest"}}',
+    },
+  ]
+  const files = toMap(
+    await importFiles([], incoming, {
+      name: "Mine",
+      runtime: "bun",
+      packageManager: "bun",
+    }),
+  )
+
+  expect(files.get("src/commands/mine.ts")).toBe("export default 1")
+  expect(files.has("templates/command.ejs")).toBe(true)
+  expect(files.has("src/slash/ping.native.ts")).toBe(false)
+  expect(files.get("src/core/database.ts")).toContain('"sqlite3"')
+  expect(files.get("package.json")).toBe(incoming[1].content)
+})
+
+test("refuses dangerous imports", () => {
+  const error = (path: string, content = "") =>
+    findImportError([{ path, content }])
+
+  for (const path of [
+    "../a",
+    "/etc/passwd",
+    "src//a",
+    "src\\a",
+    ".env",
+    "src/.env.local",
+    "node_modules/a/index.js",
+    ".botts/saas.json",
+    "data/sqlite3.db",
+  ]) {
+    expect(error(path)).not.toBeNull()
+  }
+
+  expect(error("src/data/a.ts")).toBeNull()
+  expect(
+    error("src/a.ts", `"M${"a".repeat(25)}.bbbbbb.${"c".repeat(38)}"`),
+  ).toContain("token")
+  expect(error("src/a.ts", "a".repeat(2 * 1024 * 1024 + 1))).toContain("2 MB")
+})
+
+describe("jobs", () => {
+  let database: Awaited<ReturnType<typeof createTestDatabase>>
+  let userId: string
+
+  beforeAll(async () => {
+    database = await createTestDatabase()
+    userId = (await createUser(database.db)).id
+    await subscribe(database.db, userId)
+  })
+  afterAll(() => database.close())
+
+  const dependencies = {
+    createCheckout: async (job: { id: string }) => ({
+      sessionId: job.id,
+      url: "https://stripe.test",
+    }),
+  }
+
+  test("creation then modification are stored as revisions", async () => {
+    const { db } = database
+    const { job } = await createJob(
+      db,
+      { userId, type: "create", prompt: "a coin bot", options },
+      dependencies,
+    )
+    const ai = createFakeClient()
+
+    await Promise.all([runJob(db, job.id, ai), runJob(db, job.id, ai)])
+
+    const done = await db.job.findUniqueOrThrow({ where: { id: job.id } })
+    expect(done.status).toBe("done")
+    expect(done.inputTokens).toBe(700)
+    expect(done.outputTokens).toBe(350)
+    const botId = done.botId as string
+    expect(await db.botRevision.count({ where: { botId } })).toBe(1)
+
+    const modification = await createJob(
+      db,
+      { userId, type: "modify", botId, prompt: "add a leaderboard" },
+      dependencies,
+    )
+
+    await expect(
+      createJob(
+        db,
+        { userId, type: "modify", botId, prompt: "again" },
+        dependencies,
+      ),
+    ).rejects.toThrow("already in progress")
+
+    await runJob(db, modification.job.id, ai)
+
+    const view = jobView(
+      await db.job.findUniqueOrThrow({ where: { id: modification.job.id } }),
+    )
+    expect(view.status).toBe("done")
+    expect(view.result?.files?.map((file) => file.path)).toEqual([
+      "src/slash/leaderboard.ts",
+    ])
+    expect(view.result?.deleted).toEqual([])
+    expect(await db.botRevision.count({ where: { botId } })).toBe(2)
+  })
+
+  test("only one job of a bot runs at a time", async () => {
+    const { db } = database
+    const bot = await db.bot.create({ data: { userId, name: "b" } })
+    const [first, second] = await Promise.all(
+      [1, 2].map(() =>
+        db.job.create({
+          data: {
+            userId,
+            botId: bot.id,
+            type: "modify",
+            status: "queued",
+            billing: "payment",
+            prompt: "x",
+          },
+        }),
+      ),
+    )
+
+    expect(await claimJob(db, first.id)).not.toBeNull()
+    expect(await claimJob(db, second.id)).toBeNull()
+  })
+
+  test("a failed paid job can be retried", async () => {
+    const { db } = database
+    const job = await db.job.create({
+      data: {
+        userId,
+        type: "create",
+        status: "queued",
+        billing: "payment",
+        paidAt: new Date(),
+        prompt: "x",
+        options,
+      },
+    })
+
+    await runJob(db, job.id, {
+      structured: async () => {
+        throw new TypeError("secret internals")
+      },
+    })
+
+    const failed = await db.job.findUniqueOrThrow({ where: { id: job.id } })
+    expect(failed.status).toBe("failed")
+    expect(failed.error).toBe("The generation failed, please try again")
+    expect(await retryJob(db, userId, job.id)).toBe(true)
+    expect(await retryJob(db, userId, job.id)).toBe(false)
+  })
+})

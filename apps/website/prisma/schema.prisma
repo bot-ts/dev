@@ -1,10 +1,10 @@
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
 }
 
 model User {
@@ -20,8 +20,14 @@ model User {
   Authenticator Authenticator[]
   accounts      Account[]
   sessions      Session[]
-  reviews       Review[]
-  formStates    FormState[]
+
+  stripeCustomerId String?        @unique
+  bots             Bot[]
+  jobs             Job[]
+  subscriptions    Subscription[]
+  payments         Payment[]
+  oauthCodes       OAuthCode[]
+  oauthTokens      OAuthToken[]
 }
 
 model Account {
@@ -81,30 +87,168 @@ model Authenticator {
   @@id([userId, credentialID])
 }
 
-// APP Specific Models
+model Bot {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  description    String   @default("")
+  prefix         String   @default(".")
+  runtime        String   @default("node")
+  packageManager String   @default("npm")
+  database       String?
+  githubRepo     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-model Review {
-  id     String @id @default(cuid())
-  rating Int
-  text   String
-  userId String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files       BotFile[]
+  revisions   BotRevision[]
+  jobs        Job[]
+  oauthCodes  OAuthCode[]
+  oauthTokens OAuthToken[]
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
-model FormState {
-  id       String @id @default(cuid())
-  userId   String
-  values   String
-  progress Int
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model PreRendered {
-  id      String @id @default(cuid())
+model BotFile {
+  botId   String
+  path    String
   content String
+  bot     Bot    @relation(fields: [botId], references: [id], onDelete: Cascade)
 
-  requirements PreRendered[] @relation("PreRenderedRequirement") @ignore
-  requiredFor  PreRendered[] @relation("PreRenderedRequirement") @ignore
+  @@id([botId, path])
+}
+
+model BotRevision {
+  id           String   @id @default(cuid())
+  botId        String
+  jobId        String   @unique
+  summary      String
+  filesChanged String[]
+  createdAt    DateTime @default(now())
+
+  bot Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([botId, createdAt])
+}
+
+enum JobType {
+  create
+  modify
+}
+
+enum JobStatus {
+  awaiting_payment
+  queued
+  running
+  done
+  failed
+}
+
+enum JobBilling {
+  subscription
+  payment
+}
+
+// Jobs outlive their bot so that deleting a bot does not give quota back
+model Job {
+  id               String     @id @default(cuid())
+  userId           String
+  botId            String?
+  type             JobType
+  status           JobStatus
+  billing          JobBilling
+  prompt           String
+  options          Json?
+  error            String?
+  result           Json?
+  progress         Json?
+  inputTokens      Int        @default(0)
+  outputTokens     Int        @default(0)
+  cacheReadTokens  Int        @default(0)
+  cacheWriteTokens Int        @default(0)
+  stripeSessionId  String?    @unique
+  checkoutUrl      String?
+  paidAt           DateTime?
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot      Bot?         @relation(fields: [botId], references: [id], onDelete: SetNull)
+  revision BotRevision?
+
+  @@index([userId, createdAt])
+  @@index([botId, status])
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String
+  stripeSubscriptionId String   @unique
+  status               String
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean  @default(false)
+  lastEventAt          DateTime
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String
+  amount    Int
+  currency  String
+  reference String   @unique
+  jobId     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model StripeEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model OAuthCode {
+  codeHash      String    @id
+  userId        String
+  botId         String
+  redirectUri   String
+  codeChallenge String
+  expiresAt     DateTime
+  usedAt        DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot  Bot  @relation(fields: [botId], references: [id], onDelete: Cascade)
+}
+
+model OAuthToken {
+  id               String    @id @default(cuid())
+  userId           String
+  botId            String
+  accessHash       String    @unique
+  refreshHash      String    @unique
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime
+  revokedAt        DateTime?
+  lastUsedAt       DateTime?
+  createdAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot  Bot  @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

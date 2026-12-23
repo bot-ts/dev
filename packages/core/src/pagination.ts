@@ -1,10 +1,17 @@
 // system file, please don't modify it
 
 import * as discord from "discord.js"
-import paginationButton from "#buttons/pagination.native"
-import config from "#config"
-import * as logger from "#core/logger"
-import * as util from "#core/util"
+import type { Button } from "./button.js"
+import * as logger from "./logger.js"
+import { importUserFile } from "./user.js"
+import config from "./user-config.js"
+import * as util from "./util.js"
+
+const paginationButton = (
+  await importUserFile<{ default: Button<{ key: PaginatorKey }> }>(
+    "buttons/pagination.native",
+  )
+)?.default
 
 const __filename = util.getCurrentFilename(import.meta)
 
@@ -77,6 +84,13 @@ export interface StaticPaginatorOptions {
   pages: (Page | Promise<Page>)[]
 }
 
+function requirePaginationButton() {
+  if (!paginationButton)
+    throw new Error("Missing src/buttons/pagination.native.ts in your project")
+
+  return paginationButton
+}
+
 export abstract class Paginator {
   static defaults: Partial<PaginatorOptions> = {}
   static instances: Paginator[] = []
@@ -137,7 +151,7 @@ export abstract class Paginator {
       : [
           new discord.ActionRowBuilder<discord.MessageActionRowComponentBuilder>().addComponents(
             Paginator.keys.map((key) => {
-              const button = paginationButton
+              const button = requirePaginationButton()
                 .create({ key })
                 .setStyle(
                   this.options.buttonStyle ??

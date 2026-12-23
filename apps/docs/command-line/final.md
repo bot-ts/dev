@@ -1,7 +1,6 @@
 ---
 description: >-
-  This will build your bot and remove the optional/dev dependencies for
-  production
+  Reinstall only the production dependencies, then build your bot
 ---
 
 # Final
@@ -16,11 +15,24 @@ npm run final
 ```
 
 {% endtab %}
-
-{% tab title="Yarn" %}
+{% tab title="yarn" %}
 
 ```bash
 yarn final
+```
+
+{% endtab %}
+{% tab title="pnpm" %}
+
+```bash
+pnpm final
+```
+
+{% endtab %}
+{% tab title="bun" %}
+
+```bash
+bun run final
 ```
 
 {% endtab %}

@@ -97,9 +97,9 @@ export default new SlashCommand({
       } else {
         await interaction.editReply({ content: response })
       }
-    } catch (error: any) {
+    } catch (error) {
       await interaction.editReply({
-        content: `Error: ${error.message}`,
+        content: `Error: ${error instanceof Error ? error.message : String(error)}`,
       })
     }
   },
@@ -150,7 +150,7 @@ async function handleAskUser(
     }
 
     const collected = await channel.awaitMessages({
-      filter: (m: any) => m.author.id === interaction.user.id,
+      filter: (m: discord.Message) => m.author.id === interaction.user.id,
       max: 1,
       time: 120_000,
     })

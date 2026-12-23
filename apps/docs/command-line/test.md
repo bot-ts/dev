@@ -1,5 +1,5 @@
 ---
-description: TypeScript type checker automaticaly runned on github actions.
+description: Format, type check and boot test.
 ---
 
 # Test
@@ -10,34 +10,35 @@ description: TypeScript type checker automaticaly runned on github actions.
 {% tab title="npm" %}
 
 ```bash
-npm test
+npm run test
 ```
 
 {% endtab %}
-
-{% tab title="Yarn" %}
+{% tab title="yarn" %}
 
 ```bash
 yarn test
 ```
 
 {% endtab %}
-
-{% tab title="Bun" %}
+{% tab title="pnpm" %}
 
 ```bash
-bun test
+pnpm test
 ```
 
 {% endtab %}
-
-{% tab title="Deno" %}
+{% tab title="bun" %}
 
 ```bash
-deno test
+bun run test
 ```
 
 {% endtab %}
 {% endtabs %}
 
-This script will notify you if a framework update is available.
+The script formats your files, checks the TypeScript types, then boots the bot in `test` mode without logging in to Discord (`src/index.test.ts`). It also tells you if a framework update is available.
+
+{% hint style="info" %}
+With Bun, use `bun run test`: `bun test` starts the test runner of Bun instead.
+{% endhint %}

@@ -61,8 +61,10 @@ export default new Listener({
       } else {
         await message.reply(response)
       }
-    } catch (error: any) {
-      await message.reply(`Error: ${error.message}`)
+    } catch (error) {
+      await message.reply(
+        `Error: ${error instanceof Error ? error.message : String(error)}`,
+      )
     }
   },
 })

@@ -24,7 +24,7 @@ Limits the length of data to fit within a specific character count. Handles arra
 ### Example:
 
 ```ts
-const result = await limitDataToShow(
+const result = await util.limitDataToShow(
   ["item1", "item2", "item3"],
   50,
   JSON.stringify,
@@ -34,6 +34,10 @@ const result = await limitDataToShow(
 ---
 
 ## `forceTextSize`
+
+{% hint style="warning" %}
+Deprecated: prefer `String.prototype.padStart` and `String.prototype.padEnd`.
+{% endhint %}
 
 Ensures a string or number has a fixed length by either truncating it or padding it with spaces.
 
@@ -46,7 +50,7 @@ Ensures a string or number has a fixed length by either truncating it or padding
 ### Example:
 
 ```ts
-const paddedText = forceTextSize("hello", 10) // "hello     "
+const paddedText = util.forceTextSize("hello", 10) // "hello     "
 ```
 
 ---
@@ -62,7 +66,7 @@ Retrieves a system emoji based on its type (success, error, loading, or warning)
 ### Example:
 
 ```ts
-const emoji = getSystemEmoji("success") // ✅
+const emoji = util.getSystemEmoji("success") // ✅
 ```
 
 ---
@@ -80,7 +84,7 @@ Generates a system message formatted with optional emojis, embeds, and code bloc
 ### Example:
 
 ```ts
-const message = await getSystemMessage(
+const message = await util.getSystemMessage(
   "error",
   new Error("Something went wrong"),
 )

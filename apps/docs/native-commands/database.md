@@ -105,4 +105,4 @@ The `plan` subcommand shows the database schema, including the table names, colu
 
 ## Annexes
 
-- [Command file](https://github.com/bot-ts/framework/blob/master/src/commands/database.native.ts)
+- [Command file](https://github.com/bot-ts/dev/blob/master/apps/framework/src/commands/database.native.ts)

@@ -1,13 +1,12 @@
 "use client"
 
-import type { User } from "@prisma/client"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 export const UserAvatar = ({
   user,
   className,
 }: {
-  user: User
+  user: { name?: string | null; image?: string | null }
   className: string
 }) => {
   return (

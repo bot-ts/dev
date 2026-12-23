@@ -1,15 +1,62 @@
+---
+description: The bot command and the package.json scripts.
+---
+
 # CLI Overview
 
 ## CLI commands
 
-The following commands are included in [make-bot.ts](https://github.com/GhomKrosmonaute/make-bot.ts). Use these sub commands via the `bot` command to create bot objects or any else.
+The `bot` command comes with the [@ghom/bot.ts-cli](https://www.npmjs.com/package/@ghom/bot.ts-cli) package. Type `bot <command> --help` to get help about a sub command.
 
-Type `bot <command> --help` to get help about the sub command.
+| Command | Description |
+| ------- | ----------- |
+| `bot new` | Generate a new bot |
+| `bot add <type> [name]` | Generate a `command`, `slash`, `listener`, `button`, `cron`, `table` or `namespace` |
+| `bot config database` | Set, change or remove the database |
+| `bot config engine` | Change the runtime and package manager |
+| `bot module <action>` | `install <source>`, `update`, `enable`, `disable` or `remove <name>` a [module](../usage/modules.md#managing-modules) |
 
-<table><thead><tr><th width="211">Command</th><th>Description</th></tr></thead><tbody><tr><td><code>bot new</code></td><td>Generate a new bot</td></tr><tr><td><code>bot config</code></td><td>Update the bot configuration</td></tr><tr><td><code>bot add</code></td><td>Generate a bot component</td></tr></tbody></table>
+Without global installation, run it through your package manager: `npx bot`, `yarn dlx @ghom/bot.ts-cli`, `pnpx @ghom/bot.ts-cli` or `bunx bot`.
 
-## PackageJSON scripts
+## Add elements without prompts
 
-Use these scripts via `yarn`, `npm run` of `bun run` to manage your project.
+Every `bot add <type> [name]` accepts:
 
-<table><thead><tr><th width="121">Command</th><th>Description</th></tr></thead><tbody><tr><td><a href="build.md">build</a></td><td>Compile TypeScript from <code>./src</code> to <code>./dist</code> directory</td></tr><tr><td><a href="start.md">start</a></td><td>Build and run the bot from <code>./dist</code></td></tr><tr><td><a href="format.md">format</a></td><td>Beatify files in <code>./src</code> using a <code>--no-semi</code> config</td></tr><tr><td><a href="lint.md">lint</a></td><td>Run ESLint on source code for code linting</td></tr><tr><td><a href="watch.md">watch</a></td><td>Build, run and watch files</td></tr><tr><td><a href="test.md">test</a></td><td>Check if TypeScript types are valids and if the bot run correctly</td></tr><tr><td><a href="update.md">update</a></td><td>Update core/native files of bot.ts</td></tr><tr><td><a href="./">readme</a></td><td>Generate a readme from your bot files</td></tr><tr><td><a href="final.md">final</a></td><td>Same of the build command, but optimized for production</td></tr></tbody></table>
+| Flag | Description |
+| ---- | ----------- |
+| `-y, --yes` | No prompt: use the flags and default values. The name is then required |
+| `--json` | Print `{"created": [...], "modified": [...]}` |
+| `--force` | Overwrite the file if it already exists |
+| `--description <text>` | Description of the element |
+
+```bash
+bot add command ping --yes --json --description "Replies with pong"
+```
+
+| Type | Specific flags |
+| ---- | -------------- |
+| `command` | `--channel-type <all\|dm\|guild>`, `--owner-only` |
+| `slash` | `--guild-only`, `--owner-only`, `--subcommands` |
+| `listener` | `--event <event>`, `--category <category>`, `--once` |
+| `button` | `--label <label>`, `--param <name:type...>` (`string`, `number`, `boolean`; `name?` if optional) |
+| `cron` | `--schedule <name or JSON>` |
+| `table` | `--priority <number>`, `--column <name[:type][:required][:unique]...>` or `name:primary` |
+| `namespace` | `--import-core` |
+
+The same generation is available as a [programmatic API](programmatic-api.md).
+
+## package.json scripts
+
+Run them with `npm run`, `yarn`, `pnpm` or `bun run`. The CLI generates them for your runtime and package manager.
+
+| Script | Description |
+| ------ | ----------- |
+| [build](build.md) | Compile `src/` to `dist/` |
+| [start](start.md) | Run the bot |
+| [format](format.md) | Format and fix the files with Biome |
+| `check` | Biome check and TypeScript type check |
+| [watch](watch.md) | Run and restart on changes (Bun and Deno) |
+| [test](test.md) | Format, check the types and boot the bot |
+| [update](update.md) | Update the native files of bot.ts |
+| [readme](readme.md) | Generate a readme from your bot files |
+| [final](final.md) | Production build |

@@ -14,13 +14,13 @@ import utc from "dayjs/plugin/utc.js"
 import * as discord from "discord.js"
 import type v10 from "discord-api-types/v10"
 import * as discordEval from "discord-eval.ts"
-import simpleGit from "simple-git"
+import { simpleGit } from "simple-git"
 import type { PackageJson } from "types-package-json"
-
-import config from "#config"
-import client from "#core/client"
-import env from "#core/env"
-import logger from "#core/logger"
+import client from "./client.js"
+import env from "./env.js"
+import logger from "./logger.js"
+import { userSrcPath } from "./user.js"
+import config from "./user-config.js"
 
 export type PermissionsNames = keyof typeof v10.PermissionFlagsBits
 
@@ -48,8 +48,7 @@ export function relativeRootPath(..._path: string[]): string {
  * Make a path from the "src" (or "dist") folder (or dist if compiled) and return it
  */
 export function srcPath(..._path: string[]): string {
-  const isDist = !fs.existsSync(path.join(process.cwd(), "src"))
-  return path.join(process.cwd(), isDist ? "dist" : "src", ..._path)
+  return userSrcPath(..._path)
 }
 
 export function rootPath(..._path: string[]): string {
@@ -64,75 +63,53 @@ export const compatibility = JSON.parse(
   fs.readFileSync(rootPath("compatibility.json"), "utf-8"),
 ) as Compatibility
 
+const CORE_PACKAGE = "@ghom/bot.ts-core"
+
+function isNewer(remote: string, local: string): boolean {
+  const parse = (version: string) =>
+    /(\d+)\.(\d+)\.(\d+)/.exec(version)?.slice(1).map(Number) ?? [0, 0, 0]
+  const remoteParts = parse(remote)
+  const localParts = parse(local)
+  const index = remoteParts.findIndex((part, i) => part !== localParts[i])
+
+  return index !== -1 && remoteParts[index] > localParts[index]
+}
+
+/**
+ * Warn if a newer version of the core is published on npm, silent on failure
+ */
 export async function checkUpdates() {
-  // fetch latest bot.ts version from npm registry
-  const remoteJSON: PackageJson = await fetch(
-    "https://registry.npmjs.org/@ghom/bot.ts/latest",
-  ).then((res) => res.json() as any)
+  if (env.BOT_MODE === "test") return
 
-  const versionValue = (version: string): number => {
-    const match = /(\d+)\.(\d+)\.(\d+)/.exec(version)
-    if (!match) return 0
-    const [, major, minor, patch] = match.map(Number)
-    return (major << 16) + (minor << 8) + patch
-  }
+  try {
+    const response = await fetch(
+      `https://registry.npmjs.org/${CORE_PACKAGE}/latest`,
+      { signal: AbortSignal.timeout(5000) },
+    )
 
-  const isOlder = (localVersion: string, remoteVersion: string) =>
-    localVersion !== remoteVersion &&
-    versionValue(localVersion) <= versionValue(remoteVersion)
+    if (!response.ok) return
 
-  if (isOlder(packageJSON.version, remoteJSON.version)) {
+    const { version: latest } = (await response.json()) as PackageJson
+    const { version: installed } = JSON.parse(
+      fs.readFileSync(new URL("../package.json", import.meta.url), "utf-8"),
+    ) as PackageJson
+    const name = util.styleText("blue", CORE_PACKAGE)
+
+    if (!isNewer(latest, installed)) {
+      logger.log(`you are using the latest version of ${name}`)
+      return
+    }
+
     logger.warn(
-      `a new major version of ${util.styleText(
-        "blue",
-        "@ghom/bot.ts",
-      )} is available: ${util.styleText(
-        "magenta",
-        packageJSON.version,
-      )} => ${util.styleText("magenta", remoteJSON.version)}`,
-    )
-    logger.warn(
-      `you can update ${util.styleText(
-        "blue",
-        "@ghom/bot.ts",
-      )} by running ${util.styleText("bold", `${compatibility.components.run} update`)}`,
-    )
-    logger.warn(util.styleText("bold", "this update may break your bot!"))
-  } else if (
-    packageJSON.devDependencies &&
-    remoteJSON.devDependencies &&
-    isOlder(
-      packageJSON.devDependencies["@ghom/bot.ts-cli"],
-      remoteJSON.devDependencies["@ghom/bot.ts-cli"],
-    )
-  ) {
-    logger.warn(
-      `a new version of ${util.styleText(
-        "blue",
-        "@ghom/bot.ts-cli",
-      )} is available: ${util.styleText(
-        "blue",
-        packageJSON.devDependencies["@ghom/bot.ts-cli"],
-      )} => ${util.styleText(
-        "blue",
-        remoteJSON.devDependencies["@ghom/bot.ts-cli"],
-      )}`,
+      `a new version of ${name} is available: ${util.styleText("magenta", installed)} => ${util.styleText("magenta", latest)}`,
     )
     logger.warn(
-      `you can update ${util.styleText(
-        "blue",
-        "@ghom/bot.ts-cli",
-      )} by running ${util.styleText("bold", `${compatibility.components.run} update`)}`,
+      `you can update ${name} by running ${util.styleText("bold", `${compatibility.components.run?.[env.PACKAGE_MANAGER]} update`)}`,
     )
-    logger.warn(util.styleText("bold", "this update may break your bot!"))
-  } else {
-    logger.log(
-      `you are using the latest version of ${util.styleText(
-        "blue",
-        "@ghom/bot.ts",
-      )} and ${util.styleText("blue", "@ghom/bot.ts-cli")}`,
-    )
-  }
+
+    if (Number.parseInt(latest, 10) > Number.parseInt(installed, 10))
+      logger.warn(util.styleText("bold", "this update may break your bot!"))
+  } catch {}
 }
 
 const locale = env.BOT_LOCALE

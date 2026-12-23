@@ -16,7 +16,7 @@ A module is a self-contained feature folder under `src/modules/<name>/` that can
 {
   "keepDependencies": [],
   "modules": {
-    "example": true,
+    "my-module": true,
     "ai-assistant": true
   }
 }
@@ -113,4 +113,5 @@ import { greet } from "#modules/leveling/namespaces/helpers"
 - Element names must be globally unique (a module command cannot have the same name as a top-level command)
 - Listener files still use `category.event.ts` naming
 - `.native.ts` override pattern works the same way inside modules
-- Built-in modules: `example` (reference), `ai-assistant` (AI-powered bot management)
+- Official module: `ai-assistant` (`bot module install @ghom/bot.ts-module-ai-assistant`)
+- `bot module install <package>` and `bot module remove <name>` run without prompts

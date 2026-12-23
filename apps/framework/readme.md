@@ -1,7 +1,7 @@
 <div align="center">
-  <h1> @ghom/bot.ts </h1><p> A Discord bot in TypeScript made with <a href='https://ghom.gitbook.io/bot-ts/'>bot.ts</a> </p>
+  <h1> @ghom/bot.ts </h1><p> A Discord bot in TypeScript made with <a href='https://bot-ts.ghom.fr/docs'>bot.ts</a> </p>
   <div class="banner">
-    <a href="https://ghom.gitbook.io/bot-ts/">
+    <a href="https://bot-ts.ghom.fr/docs">
       <img src="https://raw.githubusercontent.com/bot-ts/docs/master/.gitbook/assets/bot.ts-banner.png" alt="bot.ts banner"/>
     </a>
   </div>
@@ -29,7 +29,7 @@
 - **Node Aliases**: Simplify module resolution with useful path aliases using [Node.js 'imports'](https://nodejs.org/api/packages.html#packages_imports).
 - **Shell Arguments**: Handle type-safe shell arguments on textual commands using [Yargs](http://yargs.js.org/).
 - **Predefined Commands & Listeners**: Ready-to-use dev-[commands](https://github.com/bot-ts/framework/blob/master/src/commands) and system-[listeners](https://github.com/bot-ts/framework/blob/master/src/listeners).
-- **Advanced Scripts**: Configured advanced dev tools in [package.json's scripts and CLI](https://ghom.gitbook.io/bot-ts/command-line/overview).
+- **Advanced Scripts**: Configured advanced dev tools in [package.json's scripts and CLI](https://bot-ts.ghom.fr/docs/command-line/overview).
 - **ORM Setup**: Preconfigured [Knex](http://knexjs.org/)-based ORM with [sqlite3](https://www.npmjs.com/package/sqlite3) using [@ghom/orm](https://www.npmjs.com/package/@ghom/orm).
 - **Pagination**: Efficient pagination in the [help command](https://github.com/bot-ts/framework/blob/master/src/commands/help.native.ts#L35).
 - **Fast Build**: Builds fast with [Rollup](https://rollupjs.org).
@@ -63,7 +63,7 @@ Modern, intuitive, and easy to use. Choosing **Bot.ts** is choosing control.
 ## Annexes
 
 * [GitHub](https://github.com/bot-ts) - Come contribute 🩵
-* [Documentation](https://ghom.gitbook.io/bot-ts/)
+* [Documentation](https://bot-ts.ghom.fr/docs)
 * [Package](https://www.npmjs.com/package/@ghom/bot.ts-cli) of CLI on NPM
 * [Discord](https://discord.gg/kYxDWWQJ8q) to track the progress of the project.
 * [Community](https://discord.gg/3vC2XWK) - Les Laboratoires JS

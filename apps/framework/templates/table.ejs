@@ -1,13 +1,14 @@
 import { Table } from "@ghom/orm"
 
 /**
- * See the {@link https://ghom.gitbook.io/bot.ts/usage/use-database database guide} for more information.
+ * See the {@link https://bot-ts.ghom.fr/docs/usage/use-database database guide} for more information.
  */
 export default new Table({
   name: "<%= name %>",
   description: "<%- description %>",<% if (priority) { %>
   priority: <%= priority %>,<% } %>
   columns: (col) => ({
+    // @botts-fill
 <%- Object.entries(columns).map(([name, column]) => {
   let line = `    ${name}: col.`
   if (column.category === "primary") {

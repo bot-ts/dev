@@ -18,16 +18,21 @@ npm run update
 ```
 
 {% endtab %}
-
-{% tab title="Yarn" %}
+{% tab title="yarn" %}
 
 ```bash
 yarn update
 ```
 
 {% endtab %}
+{% tab title="pnpm" %}
 
-{% tab title="Bun" %}
+```bash
+pnpm update
+```
+
+{% endtab %}
+{% tab title="bun" %}
 
 ```bash
 bun run update
@@ -36,23 +41,14 @@ bun run update
 {% endtab %}
 {% endtabs %}
 
-## Which files are update?
+{% hint style="info" %}
+The core of the framework is the `@ghom/bot.ts-core` package: you update it like any dependency, through its version in `package.json`. This script updates the files copied in your project.
+{% endhint %}
 
-All files in the `src/app` folder are affected by the update. But also all the files which correspond with the following glob pattern are affected too: `src/**/*.native.ts`
+## Which files are updated?
 
-Here is a list of special files that will always be updated.
+The files matching `src/**/*.native.ts`, `src/index.ts`, `src/index.test.ts`, the templates and scripts, and the project files such as `tsconfig.json`, `compatibility.json`, `biome.json`, `rollup.config.mjs`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, `.gitattributes` and `.template.env`. The `src/core/database.ts` file is regenerated from the database template. `src/config.ts` and `src/types.ts` are only created if they are missing. Dependencies and scripts of `package.json` are updated too.
 
-```bash
-.gitattributes
-.gitignore
-tsconfig.json
-src/index.ts
-```
+## Customize a native file and keep it during an update
 
-## Customize native file and ignore it during an update
-
-If you want to customize a native file (`*.native.ts`), the first step is to **disable updates** on this file. It's easy, **just remove the `native` part of file name**. (e.g. `eval.native.ts` becomes `eval.ts`)
-
-## You get an error while using the command&#x20;
-
-If you get an error telling you that your Gulpfile has been changed, don't worry! You simply have to **rerun the command** in order to use the new Gulpfile to update the framework.
+Remove the `.native` part of the file name before editing it (`eval.native.ts` becomes `eval.ts`): the updater does not replace it.

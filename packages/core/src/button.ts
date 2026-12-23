@@ -1,8 +1,10 @@
 import { styleText } from "node:util"
 import * as discord from "discord.js"
-import env from "#core/env"
-import * as logger from "#core/logger"
-import * as util from "#core/util"
+import env from "./env.js"
+import { flags } from "./flags.js"
+import * as logger from "./logger.js"
+import { usage } from "./usage.js"
+import * as util from "./util.js"
 
 export const buttons =
   new (class ButtonCollection extends util.ElementCollection<IButton> {
@@ -29,7 +31,7 @@ export const buttons =
       logger.log(
         `loaded button ${styleText("blueBright", button.options.name)}${
           button.native ? ` ${styleText("green", "native")}` : ""
-        } ${styleText("grey", button.options.description)}`,
+        } ${styleText("gray", button.options.description)}`,
       )
     }
   })()
@@ -127,6 +129,11 @@ export async function prepareButton(
   interaction: ButtonSystemInteraction,
   button: IButton,
 ): Promise<util.SystemMessage | void> {
+  if (
+    !(await flags.isEnabled("button", button.options.name, interaction.guildId))
+  )
+    return util.getSystemMessage("error", "This command is disabled.")
+
   const error = await util.checkCooldown(
     button.options.cooldown,
     `${button.options.name} button`,
@@ -180,6 +187,7 @@ export const buttonHandler = util.createHandler<Button>({
   directory: "buttons",
   expectedClass: Button,
   onLoad: (_filepath, button) => {
+    usage.instrument(button.options, "button", button.options.name)
     buttons.add(button)
   },
   onRemove: (_filepath, button) => {

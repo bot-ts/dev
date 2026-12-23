@@ -25,10 +25,7 @@
       "./src/types.ts",
       "./dist/types.js"
     ],
-    "#core/*": [
-      "./node_modules/@ghom/bot.ts-core/src/*.ts",
-      "./node_modules/@ghom/bot.ts-core/dist/*.js"
-    ],
+    "#core/*": "@ghom/bot.ts-core/*",
     "#tables/*": [
       "./src/tables/*.ts",
       "./dist/tables/*.js"
@@ -45,10 +42,7 @@
       "./src/modules/*.ts",
       "./dist/modules/*.js"
     ],
-    "#all": [
-      "./node_modules/@ghom/bot.ts-core/src/index.ts",
-      "./node_modules/@ghom/bot.ts-core/dist/index.js"
-    ]
+    "#all": "@ghom/bot.ts-core"
   },
   "scripts": {
     "bot": "bunx @ghom/bot.ts-cli",
@@ -78,44 +72,43 @@
     "@ghom/handler": "workspace:*",
     "@ghom/logger": "workspace:*",
     "@ghom/orm": "workspace:*",
-    "dayjs": "^1.11.13",
+    "dayjs": "^1.11.23",
     "discord-eval.ts": "1.1.4",
     "discord.js": "14.28.1",
-    "dotenv": "^16.5.0",
-    "ejs": "^3.1.10",
-    "node-cron": "^3.0.3",
-    "regex-parser": "^2.3.1",
-    "rimraf": "^6.0.1",
-    "simple-git": "^3.27.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "node-cron": "^4.6.0",
+    "regex-parser": "^2.3.2",
+    "rimraf": "^6.1.6",
+    "simple-git": "^4.3.0",
     "tims": "^2.1.0",
     "types-package-json": "^2.0.39",
-    "yargs-parser": "^21.1.1",
-    "zod": "^3.24.3"
+    "yargs-parser": "^22.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
-    "openai": "^4.80.0",
+    "openai": "^7.82.1",
     "@ghom/bot.ts-cli": "workspace:*",
-    "@rollup/plugin-alias": "^5.1.1",
-    "@rollup/plugin-node-resolve": "^15.3.1",
-    "@rollup/plugin-typescript": "^12.1.2",
-    "@types/bun": "^1.2.10",
-    "@types/deno": "^2.2.0",
-    "@types/node": "^22.15.2",
-    "@types/node-cron": "^3.0.11",
-    "@types/rollup": "^0.51.4",
+    "@rollup/plugin-alias": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-typescript": "^12.4.0",
+    "@types/bun": "^1.5.0",
+    "@types/deno": "^2.7.1",
+    "@types/node": "^26.6.12",
     "@types/yargs-parser": "^21.0.3",
-    "discord-api-types": "^0.38.60",
-    "fast-glob": "3.3.2",
+    "discord-api-types": "^0.38.64",
+    "fast-glob": "3.3.3",
     "git-commit-info": "2.0.2",
-    "rollup": "^4.40.0",
+    "rollup": "^5.2.1",
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
-    "@types/pg": "^8.11.14"
+    "@types/pg": "^8.23.1",
+    "@ghom/bot.ts-dashboard": "workspace:*"
   },
   "engines": {
-    "node": ">=22.x.x",
+    "node": ">=22.22.0",
     "npm": ">=10.x.x",
     "yarn": ">=1.22.22"
   },

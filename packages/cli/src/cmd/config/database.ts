@@ -55,7 +55,7 @@ async function confirmDatabaseRemoval(baseClient: string): Promise<boolean> {
       ),
     )
     for (const table of tables) {
-      console.warn(util.styleText("grey", `   - ${table}.ts`))
+      console.warn(util.styleText("gray", `   - ${table}.ts`))
     }
     console.warn(
       util.styleText(
@@ -199,7 +199,7 @@ export const handler = async (options?: {
 
 export const command = new Command("database")
   .description(
-    "Setup or remove database\nMore info: https://ghom.gitbook.io/bot.ts/usage/use-database",
+    "Setup or remove database\nMore info: https://bot-ts.ghom.fr/docs/usage/use-database",
   )
   .option("--client <client>", "Database client (sqlite3, pg or mysql2)")
   .option("--remove", "Remove the database configuration")

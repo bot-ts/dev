@@ -7,34 +7,32 @@ description: >-
 
 ---
 
+```typescript
+import * as util from "#core/util"
+```
+
 ## `rootPath`
 
-Generates a relative path from the root of your project.
-
-### Parameters:
-
-- **`..._path`**: The segments of the path to join.
-
-### Example:
+Returns an absolute path from the root of your project (the current working directory).
 
 ```ts
-const relativePath = rootPath("src", "index.ts") // Relative path from project root
+const absolutePath = util.rootPath("data", "sqlite3.db")
 ```
 
 ---
 
-## `fullPath`
+## `relativeRootPath`
 
-Generates an absolute path starting from the current working directory of your project.
+Returns the path of a file relative to the root of your project.
 
-### Parameters:
+---
 
-- **`..._path`**: The segments of the path to join.
+## `srcPath`
 
-### Example:
+Returns an absolute path in the `src` folder, or in `dist` when the built project runs.
 
 ```ts
-const absolutePath = fullPath("src", "index.ts") // Absolute path from project root
+const commandsDirectory = util.srcPath("commands")
 ```
 
 ---
@@ -46,24 +44,18 @@ Loads and parses the project's `package.json` file as an object. This can be use
 ### Example:
 
 ```ts
-console.log(packageJSON.version) // Outputs the project version from package.json
+console.log(util.packageJSON.version) // Outputs the project version from package.json
 ```
 
 ---
 
 ## `getDatabaseDriverName`
 
-Determines the database driver in use by inspecting the dependencies in `package.json`. It supports PostgreSQL (`pg`), MySQL (`mysql2`), and SQLite (`sqlite3`).
-
-### Example:
+Returns `"pg"`, `"mysql2"` or `"sqlite3"` according to the dependencies of `package.json`, or `null` if there is no database driver.
 
 ```ts
-const driverName = getDatabaseDriverName() // Outputs the name of the database driver
+const driverName = util.getDatabaseDriverName()
 ```
-
-### Throws:
-
-- If no supported database driver is found in the dependencies.
 
 ---
 
@@ -78,7 +70,7 @@ Converts a file path from the `dist` folder (typically used for compiled JavaScr
 ### Example:
 
 ```ts
-const sourcePath = convertDistPathToSrc("dist/index.js") // Converts to "src/index.ts"
+const sourcePath = util.convertDistPathToSrc("dist/index.js") // Converts to "src/index.ts"
 ```
 
 ---
@@ -94,7 +86,7 @@ Generates a GitHub URL for a specific file, using the current branch and remote.
 ### Example:
 
 ```ts
-const gitURL = await getFileGitURL("src/index.ts")
+const gitURL = await util.getFileGitURL("src/index.ts")
 // Example output: "https://github.com/your-repo/blob/main/src/index.ts"
 ```
 

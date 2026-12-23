@@ -14,8 +14,9 @@ bot add listener
 
 The CLI will prompt you for:
 1. The event name (e.g., `messageCreate`, `guildMemberAdd`)
-2. A category/name for the listener
-3. A description
+2. A category for the listener
+3. Whether it runs only once
+4. A description
 
 ## Listener structure
 
@@ -192,15 +193,15 @@ Native listeners are part of the framework core and handle essential functionali
 | `command.messageCreate.native.ts` | `messageCreate` | Process text commands |
 | `slash.interactionCreate.native.ts` | `interactionCreate` | Process slash commands |
 | `button.interactionCreate.native.ts` | `interactionCreate` | Process button clicks |
-| `slash.ready.native.ts` | `clientReady` | Register slash commands |
-| `slash.guildCreate.native.ts` | `guildCreate` | Register slash commands on new guilds |
-| `cron.ready.native.ts` | `clientReady` | Start cron jobs |
+| `slash.clientReady.native.ts` | `clientReady` | Register slash commands |
+| `slash.guildCreate.native.ts` | `guildCreate` | Register slash commands when the bot joins `BOT_GUILD` |
+| `cron.clientReady.native.ts` | `clientReady` | Start cron jobs |
 | `log.afterReady.native.ts` | `afterReady` | Log bot ready status |
 | `pagination.messageDelete.native.ts` | `messageDelete` | Clean up paginators |
 | `pagination.messageReactionAdd.native.ts` | `messageReactionAdd` | Handle paginator reactions |
 
 {% hint style="warning" %}
-Do not modify native listener files directly. To customize them, copy the file and remove the `.native` suffix.
+Do not modify native listener files directly. To customize one, rename it without the `.native` suffix (do not keep both files, both would run).
 {% endhint %}
 
 ### Custom listeners
@@ -214,6 +215,10 @@ src/listeners/
 ├── modlog.messageDelete.ts           # Custom
 └── stats.voiceStateUpdate.ts         # Custom
 ```
+
+## Disabling a listener
+
+A listener can be disabled per guild or globally with [feature flags](feature-flags.md), using its file name without extension (for example `welcome.guildMemberAdd`).
 
 ## Common Discord.js events
 

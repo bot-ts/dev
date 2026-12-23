@@ -1,8 +1,10 @@
 ---
-description: ESlint for code homogeneity
+description: Check the code with Biome, without modifying it.
 ---
 
 # Lint
+
+Linting is done by [Biome](https://biomejs.dev), through the `check` script, which also verifies the TypeScript types.
 
 ## Usage
 
@@ -10,24 +12,31 @@ description: ESlint for code homogeneity
 {% tab title="npm" %}
 
 ```bash
-npm run lint
+npm run check
 ```
 
 {% endtab %}
-
-{% tab title="Yarn" %}
+{% tab title="yarn" %}
 
 ```bash
-yarn lint
+yarn check
 ```
 
 {% endtab %}
-
-{% tab title="ESLint" %}
+{% tab title="pnpm" %}
 
 ```bash
-eslint src/**/*.ts --fix
+pnpm check
+```
+
+{% endtab %}
+{% tab title="bun" %}
+
+```bash
+bun run check
 ```
 
 {% endtab %}
 {% endtabs %}
+
+To fix what can be fixed automatically, use the [format](format.md) script. The `ci` script runs Biome in continuous integration mode.

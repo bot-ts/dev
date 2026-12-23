@@ -9,14 +9,6 @@ bot.ts uses [Biome](https://biomejs.dev/) for code formatting and linting. Biome
 ## Usage
 
 {% tabs %}
-{% tab title="bun" %}
-
-```bash
-bun run format
-```
-
-{% endtab %}
-
 {% tab title="npm" %}
 
 ```bash
@@ -24,7 +16,6 @@ npm run format
 ```
 
 {% endtab %}
-
 {% tab title="yarn" %}
 
 ```bash
@@ -32,11 +23,24 @@ yarn format
 ```
 
 {% endtab %}
+{% tab title="pnpm" %}
 
+```bash
+pnpm format
+```
+
+{% endtab %}
+{% tab title="bun" %}
+
+```bash
+bun run format
+```
+
+{% endtab %}
 {% tab title="Biome CLI" %}
 
 ```bash
-bunx biome check --write src scripts package.json
+npx biome check --write src scripts package.json
 ```
 
 {% endtab %}
@@ -57,66 +61,34 @@ Biome is configured via the `biome.json` file at the root of your project.
 
 ### Default configuration
 
+The generated project uses 2 spaces, double quotes and no semicolons:
+
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "tab"
-  },
-  "organizeImports": {
-    "enabled": true
-  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2 },
   "linter": {
     "enabled": true,
-    "rules": {
-      "recommended": true
-    }
+    "rules": { "recommended": true }
   },
   "javascript": {
-    "formatter": {
-      "quoteStyle": "double",
-      "semicolons": "asNeeded"
-    }
+    "formatter": { "quoteStyle": "double", "semicolons": "asNeeded" }
   }
 }
 ```
 
-### Formatting options
-
-| Option | Default | Description |
-|--------|---------|-------------|
-| `indentStyle` | `"tab"` | Use tabs for indentation |
-| `quoteStyle` | `"double"` | Use double quotes for strings |
-| `semicolons` | `"asNeeded"` | Only add semicolons where necessary |
-
-### Linter rules
-
-The framework uses Biome's recommended rules with some exceptions to accommodate common Discord bot patterns:
-
-| Rule | Setting | Reason |
-|------|---------|--------|
-| `noExplicitAny` | `off` | Allows `any` type when needed |
-| `noConfusingVoidType` | `off` | Allows `void` in union types |
-| `noAssignInExpressions` | `off` | Allows assignments in expressions |
-| `noNonNullAssertion` | `off` | Allows `!` non-null assertions |
-| `noParameterAssign` | `off` | Allows reassigning function parameters |
-| `noForEach` | `off` | Allows `.forEach()` method |
-| `noDelete` | `off` | Allows `delete` operator |
-| `useImportExtensions` | `off` | No file extensions required in imports |
+The imports are organized automatically. A few rules of the recommended set are turned off to suit Discord bots, such as `noExplicitAny`, `noNonNullAssertion` and `noForEach`: see your `biome.json`.
 
 ## Customization
 
 ### Changing formatting style
 
-To use spaces instead of tabs:
+To use tabs instead of spaces:
 
 ```json
 {
   "formatter": {
     "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2
+    "indentStyle": "tab"
   }
 }
 ```
@@ -208,14 +180,10 @@ Biome has plugins for many editors:
 To check for issues without auto-fixing them:
 
 ```bash
-bunx biome check src
+npx biome check src
 ```
 
-To see what would change without writing:
-
-```bash
-bunx biome check --write --dry-run src
-```
+Without `--write`, Biome only reports what would change.
 
 ## CI Integration
 
@@ -224,7 +192,7 @@ Add Biome to your CI pipeline:
 ```yaml
 # GitHub Actions example
 - name: Check formatting and linting
-  run: bunx biome check src
+  run: npx biome check src
 ```
 
 ## More information

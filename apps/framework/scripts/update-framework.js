@@ -13,8 +13,16 @@ const filename = url.fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const rootDir = path.join(dirname, "..")
 
+// the framework is developed in the "apps/framework" directory of the monorepo
+const repository = "https://github.com/bot-ts/dev.git"
+const rawUpdater =
+  "https://raw.githubusercontent.com/bot-ts/dev/master/apps/framework/scripts/update-framework.js"
+const templatePath = "temp/apps/framework"
+const templateDir = path.join(rootDir, ...templatePath.split("/"))
+
 dotenv.config({
   path: path.join(rootDir, ".env"),
+  quiet: true,
 })
 
 if (!process.env.RUNTIME) process.env.RUNTIME = "node"
@@ -30,9 +38,13 @@ function clearLastLine() {
 async function _checkUpdater() {
   process.stdout.write("Checking for updater updates...")
 
-  const remote = await fetch(
-    "https://raw.githubusercontent.com/bot-ts/framework/master/scripts/update-framework.js",
-  ).then((res) => res.text())
+  const response = await fetch(rawUpdater)
+
+  if (!response.ok) {
+    throw new Error(`Unable to fetch the updater (${response.status})`)
+  }
+
+  const remote = await response.text()
   const local = await fs.promises.readFile(filename, { encoding: "utf8" })
 
   if (remote !== local) {
@@ -73,7 +85,7 @@ async function _cleanTemp() {
 function _downloadTemp() {
   process.stdout.write("Downloading files...")
 
-  execSync("git clone https://github.com/bot-ts/framework.git temp", {
+  execSync(`git clone --depth 1 ${repository} temp`, {
     cwd: rootDir,
     stdio: "ignore",
   })
@@ -84,15 +96,8 @@ function _downloadTemp() {
 
 async function _removeObsoleteNativeFiles() {
   const localNativeFiles = glob.sync("src/**/*.native.ts", { cwd: rootDir })
-  const remoteNativeFiles = glob.sync("temp/src/**/*.native.ts", {
-    cwd: rootDir,
-  })
-
-  // Convertir les chemins distants en chemins locaux équivalents
   const remoteAsLocal = new Set(
-    remoteNativeFiles.map((file) =>
-      file.replace(`temp${path.sep}`, "").replace("temp/", ""),
-    ),
+    glob.sync("src/**/*.native.ts", { cwd: templateDir }),
   )
 
   for (const localFile of localNativeFiles) {
@@ -110,50 +115,69 @@ async function _overrideNativeFiles() {
   process.stdout.write("Installing new files...")
 
   const files = [
-    "temp/src/core/*.ts",
-    "temp/**/*.native.ts",
-    "temp/src/index.ts",
-    "temp/src/index.test.ts",
-    "temp/.gitattributes",
-    "temp/.gitignore",
-    "temp/Dockerfile",
-    "temp/docker-compose.yml",
-    "temp/compatibility.json",
-    "temp/biome.json",
-    "temp/rollup.config.mjs",
-    "temp/.template.env",
-    "temp/tsconfig.json",
-    "temp/scripts/*.js",
-    "temp/templates/*.ejs",
-    "!temp/src/core/database.ts",
+    "**/*.native.ts",
+    "src/index.ts",
+    "src/index.test.ts",
+    ".gitattributes",
+    ".gitignore",
+    "Dockerfile",
+    "docker-compose.yml",
+    "compatibility.json",
+    "biome.json",
+    "rollup.config.mjs",
+    ".template.env",
+    "tsconfig.json",
+    "scripts/*.js",
+    "templates/*.ejs",
   ]
 
-  for (const pattern of files) {
-    const matches = glob.sync(pattern, { cwd: rootDir })
+  for (const relativePath of glob.sync(files, {
+    cwd: templateDir,
+    dot: true,
+  })) {
+    const dest = path.join(rootDir, relativePath)
 
-    for (const relativePath of matches) {
-      const source = path.join(rootDir, relativePath)
-      const dest = source.replace(`${path.sep}temp${path.sep}`, path.sep)
+    await fs.promises.mkdir(path.dirname(dest), { recursive: true })
 
-      await fs.promises.mkdir(path.dirname(dest), { recursive: true })
-
-      await fs.promises.copyFile(source, dest)
-    }
+    await fs.promises.copyFile(path.join(templateDir, relativePath), dest)
   }
 
   clearLastLine()
   console.log("✅ Updated native files")
 }
 
-async function _copyConfig() {
-  const files = glob.sync("temp/src/{config.ts,types.ts}", { cwd: rootDir })
+/**
+ * The core is now the "@ghom/bot.ts-core" package, the former core files are moved aside
+ */
+async function _removeLegacyCore() {
+  const coreDir = path.join(rootDir, "temp", "packages", "core", "src")
+  const backupDir = path.join(rootDir, ".botts", "legacy-core")
 
-  for (const relativePath of files) {
-    const source = path.join(rootDir, relativePath)
-    const dest = source.replace(`${path.sep}temp${path.sep}`, path.sep)
+  for (const file of glob.sync("src/core/*.ts", { cwd: rootDir })) {
+    const name = path.basename(file).replace(".native", "")
+
+    if (name === "database.ts" || !fs.existsSync(path.join(coreDir, name))) {
+      continue
+    }
+
+    await fs.promises.mkdir(backupDir, { recursive: true })
+    await fs.promises.rename(
+      path.join(rootDir, file),
+      path.join(backupDir, path.basename(file)),
+    )
+
+    warnings.push(
+      `'${file}' is now provided by @ghom/bot.ts-core, moved to .botts/legacy-core`,
+    )
+  }
+}
+
+async function _copyConfig() {
+  for (const relativePath of ["src/config.ts", "src/types.ts"]) {
+    const dest = path.join(rootDir, relativePath)
 
     if (!fs.existsSync(dest)) {
-      await fs.promises.copyFile(source, dest)
+      await fs.promises.copyFile(path.join(templateDir, relativePath), dest)
     }
   }
 
@@ -181,7 +205,7 @@ async function _updatePackageJSON() {
     }),
   )
   const remotePackageJSON = JSON.parse(
-    await fs.promises.readFile(path.join(rootDir, "temp", "package.json"), {
+    await fs.promises.readFile(path.join(templateDir, "package.json"), {
       encoding: "utf8",
     }),
   )
@@ -221,9 +245,33 @@ async function _updatePackageJSON() {
     }
   }
 
-  for (const baseKey of ["dependencies", "devDependencies"]) {
+  // the "workspace:" protocol only works inside the monorepo
+  const versions = new Map(
+    glob
+      .sync(["packages/*/package.json", "apps/*/package.json"], {
+        cwd: path.join(rootDir, "temp"),
+        absolute: true,
+      })
+      .map((file) => JSON.parse(fs.readFileSync(file, "utf-8")))
+      .map((json) => [json.name, `^${json.version}`]),
+  )
+
+  for (const baseKey of [
+    "dependencies",
+    "devDependencies",
+    "optionalDependencies",
+  ]) {
+    localPackageJSON[baseKey] ??= {}
+
     const dependencies = localPackageJSON[baseKey]
-    const newDependencies = remotePackageJSON[baseKey]
+    const newDependencies = remotePackageJSON[baseKey] ?? {}
+
+    for (const [key, version] of Object.entries(newDependencies)) {
+      if (version.startsWith("workspace:")) {
+        newDependencies[key] = versions.get(key) ?? "latest"
+      }
+    }
+
     for (const key of Object.keys(newDependencies)) {
       if (/^(?:sqlite3|pg|mysql2)$/.test(key)) continue
       if (
@@ -338,6 +386,7 @@ try {
   await _overrideNativeFiles()
   await _copyConfig()
   await _removeDuplicates()
+  await _removeLegacyCore()
   await _updatePackageJSON()
   await _updateDependencies()
   await _updateDatabaseFile()

@@ -5,6 +5,7 @@ process.env.BOT_MODE = "test"
 const core = await import("#all")
 
 try {
+  await core.setup()
   await core.moduleHandler.init()
   await core.cronHandler.init()
   await core.database.handler?.init()

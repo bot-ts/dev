@@ -1,15 +1,9 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  transpilePackages: [
-    "@ghom/bot.ts-cli",
-    "@ghom/bot.ts-docs",
-    "@ghom/event-emitter",
-    "@ghom/handler",
-    "@ghom/logger",
-    "@ghom/orm",
-    "@ghom/query",
-  ],
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
 }
 
 export default nextConfig

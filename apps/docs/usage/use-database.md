@@ -6,13 +6,15 @@ description: Everything he needs to know about the database
 
 ## Set up the database
 
-To configure the database for your application, it is recommended to use the [CLI](https://www.npmjs.com/package/make-bot.ts) command to set the desired database type. You can do cela by executing the following command:
+To configure the database for your application, it is recommended to use the [CLI](https://www.npmjs.com/package/@ghom/bot.ts-cli) command to set the desired database type. You can do it by running:
 
 ### CLI pattern
 
 ```bash
 bot config database
 ```
+
+SQLite (`sqlite3`), PostgreSQL (`pg`) and MySQL (`mysql2`) are supported. The command installs the driver and writes `src/core/database.ts`, which connects the ORM of the core with your settings. It is loaded by `app.setup()` at boot.
 
 ## Create a table
 
@@ -24,9 +26,11 @@ To create a new table, you can use the following command, which will generate a 
 bot add table
 ```
 
+Without prompts: `bot add table users --yes --column id:primary --column name:string:required`.
+
 ### Example of table configuration
 
-Here’s an example of how to configure a table. Welcome to the `src/tables/users.ts` file:
+Here’s an example of how to configure a table. for the `src/tables/users.ts` file:
 
 ```typescript
 import { Table } from "@ghom/orm"
@@ -154,7 +158,7 @@ The ORM provides a built-in caching system that can be used to optimize slow que
 
 ### Setup the expiration time
 
-You can set up a global cache expiration time in the `src/config.ts` file and independently for each table in the table's `caching` option.
+You can set a global cache lifetime with the `ormCaching` option of `src/config.ts`, and a lifetime for each table with its `caching` option.
 
 ```typescript
 import { Table } from "@ghom/orm"
@@ -193,3 +197,7 @@ export async function setUserName(id: number, name: string) {
   await usersTable.cache.set((query) => query.where("id", id).update({ name }))
 }
 ```
+
+## In the dashboard
+
+With the [dashboard](dashboard.md) enabled, you can browse your tables, sort them, and edit or delete rows by primary key.

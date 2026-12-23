@@ -1,8 +1,11 @@
 import { Logger, logger } from "@ghom/logger"
 
-import config from "#config"
+import { captureLogger } from "./log-buffer.js"
+import config from "./user-config.js"
 
 export const systemLogger = config.logger ? new Logger(config.logger) : logger
+
+captureLogger(systemLogger)
 
 const log = systemLogger.log.bind(systemLogger)
 const warn = systemLogger.warn.bind(systemLogger)

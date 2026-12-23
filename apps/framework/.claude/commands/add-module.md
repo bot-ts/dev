@@ -124,4 +124,4 @@ After creating the module, remind the user that:
 - The module is auto-added to `modules.json` under `modules` as enabled
 - They can run `bun run format` to format all files
 - Use `bot module disable` to disable or `bot module remove` to delete
-- See `src/modules/example/` for a reference module, `src/modules/ai-assistant/` for a full-featured one
+- The official `ai-assistant` module is a full-featured reference (`bot module install @ghom/bot.ts-module-ai-assistant`)

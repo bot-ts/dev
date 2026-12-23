@@ -1,7 +1,5 @@
 import { execSync } from "node:child_process"
 import { promises as fsp } from "node:fs"
-import os from "node:os"
-import path from "node:path"
 import * as util from "node:util"
 import { confirm, input, password, select } from "@inquirer/prompts"
 import { Command } from "commander"
@@ -9,7 +7,6 @@ import type { APIApplication } from "discord-api-types/v10"
 import type { PackageJson } from "types-package-json"
 import {
   cwd,
-  injectEnvLine,
   inputName,
   isNodeLikeProject,
   loader,
@@ -17,10 +14,10 @@ import {
   promptEngine,
   readJSON,
   root,
-  setupDatabase,
-  setupEngine,
-  writeJSON,
 } from "#src/util"
+import { DiskFs } from "../fs.js"
+import { configureProject } from "../project.js"
+import { downloadTemplate, resolveWorkspaceDependencies } from "../template.js"
 
 export const command = new Command("new")
   .description("Generate a typescript bot")
@@ -33,14 +30,14 @@ export const command = new Command("new")
 
     const description = await input({
       message: `Enter a short description for the bot ${util.styleText(
-        "grey",
+        "gray",
         "(one line)",
       )}`,
     })
 
     const location = await input({
       message: `Where will the bot be located? ${util.styleText(
-        "grey",
+        "gray",
         "(here by default)",
       )}`,
       default: ".",
@@ -48,7 +45,7 @@ export const command = new Command("new")
 
     const prefix = await input({
       message: `Enter the bot prefix ${util.styleText(
-        "grey",
+        "gray",
         "(for textual commands)",
       )}`,
       default: ".",
@@ -64,7 +61,7 @@ export const command = new Command("new")
 
     const token = await password({
       message: `Enter the bot token ${util.styleText(
-        "grey",
+        "gray",
         "(needed for configuration)",
       )}`,
       async validate(value) {
@@ -201,67 +198,40 @@ export const command = new Command("new")
 
     await loader(
       "Downloading template",
-      async () => {
-        const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "bot-ts-"))
-        execSync(
-          `npm pack @ghom/bot.ts@${templateVersion} --pack-destination "${tmpDir}" --quiet`,
-          { stdio: ["ignore", "ignore", "pipe"] },
-        )
-        const files = await fsp.readdir(tmpDir)
-        const tarball = files.find((f) => f.endsWith(".tgz"))!
-        await fsp.mkdir(project(), { recursive: true })
-        execSync(
-          `tar -xzf "${path.join(tmpDir, tarball)}" --strip-components=1 -C "${project()}"`,
-          { stdio: ["ignore", "ignore", "pipe"] },
-        )
-        await fsp.rm(tmpDir, { recursive: true })
-      },
+      () => downloadTemplate(templateVersion, project()),
       "Downloaded template",
     )
 
     await loader(
       "Initializing configuration",
-      async () => {
-        await fsp.writeFile(project(".env"), "", "utf8")
+      () => {
+        const files = new DiskFs(project())
 
-        await injectEnvLine("BOT_MODE", "development", project())
-        await injectEnvLine("BOT_PREFIX", prefix, project())
-        await injectEnvLine("BOT_LOCALE", locale, project())
-        await injectEnvLine("BOT_TOKEN", token, project())
-        await injectEnvLine("BOT_NAME", name, project())
+        resolveWorkspaceDependencies(files, project())
 
-        await injectEnvLine("BOT_ID", app.id, project())
-        await injectEnvLine("BOT_OWNER", app.owner!.id, project())
-
-        scripts = await setupEngine(
-          { runtime, packageManager },
-          { setupDocker: true },
-          project(),
-        )
-
-        if (database) {
-          await setupDatabase(
-            { client: database.client, ...database.database },
-            project(),
-          )
-        } else {
-          // Initialize database.ts with no database configured
-          await setupDatabase({ client: null }, project())
-        }
+        scripts = configureProject(files, {
+          name,
+          description,
+          author: app.owner!.username,
+          prefix,
+          locale,
+          engine: { runtime, packageManager },
+          database: database
+            ? { client: database.client, ...database.database }
+            : { client: null },
+          env: {
+            BOT_TOKEN: token,
+            BOT_ID: app.id,
+            BOT_OWNER: app.owner!.id,
+          },
+        })
       },
       "Initialized configuration",
     )
 
-    // TODO: update package.json scripts with base.path:scripts/generate-scripts.js
-
     await loader(
       "Installing dependencies",
-      async () => {
-        await fsp.copyFile(
-          project("lockfiles", scripts.lockfile[packageManager]),
-          project(scripts.lockfile[packageManager]),
-        )
-
+      () => {
         execSync(scripts.install[packageManager], {
           cwd: project(),
           stdio: ["ignore", "ignore", "pipe"],
@@ -270,25 +240,10 @@ export const command = new Command("new")
       "Installed dependencies",
     )
 
-    await loader(
-      "Finishing setup",
-      async () => {
-        try {
-          await fsp.rm(project("lockfiles"), { recursive: true })
-        } catch (_err) {
-          warns.push("failure to clean up some template files")
-        }
-
-        const packageJson = readJSON<PackageJson>(project("package.json"))
-
-        writeJSON(project("package.json"), {
-          ...packageJson,
-          name,
-          description,
-          author: app.owner!.username,
-        })
-
-        if (readme) {
+    if (readme) {
+      await loader(
+        "Generating README.md",
+        () => {
           try {
             execSync(`${scripts.run[packageManager]} readme`, {
               cwd: project(),
@@ -297,10 +252,10 @@ export const command = new Command("new")
           } catch (_error) {
             warns.push("failure to generate README.md")
           }
-        }
-      },
-      "Finished setup",
-    )
+        },
+        "Finished setup",
+      )
+    }
 
     if (warns.length > 0) {
       console.log()

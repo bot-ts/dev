@@ -4,14 +4,14 @@ import url from "node:url"
 import { styleText } from "node:util"
 
 import type * as orm from "@ghom/orm"
-import * as button from "#core/button"
-import * as command from "#core/command"
-import * as cron from "#core/cron"
-import database from "#core/database"
-import * as listener from "#core/listener"
-import * as logger from "#core/logger"
-import * as slash from "#core/slash"
-import * as util from "#core/util"
+import * as button from "./button.js"
+import * as command from "./command.js"
+import * as cron from "./cron.js"
+import database from "./database.js"
+import * as listener from "./listener.js"
+import * as logger from "./logger.js"
+import * as slash from "./slash.js"
+import * as util from "./util.js"
 
 export type ModuleElement =
   | command.Command<any, any, any, any, any, any>
@@ -54,6 +54,13 @@ export class ModuleHandler {
   async init() {
     this._moduleNames = await this._discover()
     this._register()
+    await this._loadRootFiles()
+  }
+
+  /**
+   * Re-inject the elements exported by the root files of the modules
+   */
+  async reloadRootFiles() {
     await this._loadRootFiles()
   }
 

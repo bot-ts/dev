@@ -20,7 +20,7 @@ export const handler = async () => {
   const disabled = getModuleNames("disabled")
 
   if (disabled.length === 0) {
-    console.log(styleText("grey", "All modules are already enabled"))
+    console.log(styleText("gray", "All modules are already enabled"))
     return
   }
 

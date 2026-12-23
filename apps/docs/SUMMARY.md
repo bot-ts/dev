@@ -3,6 +3,7 @@
 - [Introduction](README.md)
 - [Installation](installation.md)
 - [Configuration](configuration.md)
+- [Migrate to v10](migrate-to-v10.md)
 - [Migrate to v9](migrate-to-v9.md)
 - [Troubleshooting](troubleshooting.md)
 
@@ -14,10 +15,12 @@
 - [Start](command-line/start.md)
 - [Format](command-line/format.md)
 - [Lint](command-line/lint.md)
+- [Watch](command-line/watch.md)
 - [Test](command-line/test.md)
 - [Update](command-line/update.md)
 - [Readme](command-line/readme.md)
 - [Final](command-line/final.md)
+- [Programmatic API](command-line/programmatic-api.md)
 
 ## Usage
 
@@ -32,6 +35,9 @@
 - [Database](usage/use-database.md)
 - [Caching](usage/use-caching.md)
 - [Custom types](usage/add-a-custom-type.md)
+- [Dashboard](usage/dashboard.md)
+- [Feature flags](usage/feature-flags.md)
+- [bot.ts cloud](usage/cloud.md)
 
 ## Native commands
 

@@ -2,19 +2,29 @@
   "name": "@ghom/bot.ts-cli",
   "version": "10.0.0",
   "description": "CLI for make Discord bots in TypeScript quickly with discord.js",
-  "main": "bin/index.js",
+  "main": "bin/api.js",
+  "types": "bin/api.d.ts",
+  "exports": {
+    ".": {
+      "types": "./bin/api.d.ts",
+      "default": "./bin/api.js"
+    },
+    "./cli": "./bin/index.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "bot": "./bin/index.js"
   },
   "type": "commonjs",
   "scripts": {
-    "build": "rollup -c",
+    "build": "rollup -c && tsc -p tsconfig.types.json",
     "start": "bun run src/index.ts",
-    "ci": "biome ci src events.json",
-    "check": "biome check src events.json && tsc --noEmit",
-    "format": "biome check --write --unsafe src events.json",
-    "test": "bun run build && node -e \"require('fs').mkdirSync('pack',{recursive:true})\" && npm pack --pack-destination ./pack",
-    "prepublishOnly": "bun run format && bun run build"
+    "ci": "biome ci src tests",
+    "check": "biome check src tests && tsc --noEmit",
+    "format": "biome check --write --unsafe src tests",
+    "test": "bun run test:unit && bun run build && node -e \"require('fs').mkdirSync('pack',{recursive:true})\" && npm pack --pack-destination ./pack",
+    "prepublishOnly": "bun run format && bun run build",
+    "test:unit": "bun test tests"
   },
   "imports": {
     "#src/*": [
@@ -49,14 +59,16 @@
     "ejs": "^3.1.10",
     "figlet": "1.8.0",
     "loading-cli": "^1.1.0",
-    "rimraf": "^6.0.1"
+    "rimraf": "^6.0.1",
+    "types-package-json": "^2.0.39"
   },
   "devDependencies": {
+    "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-typescript": "^12.1.1",
     "@types/ejs": "^3.1.5",
     "@types/figlet": "1.7.0",
+    "@types/node": "^26.6.12",
     "rollup": "^4.27.2",
-    "types-package-json": "^2.0.39",
     "typescript": "^6.0.3"
   },
   "engines": {
