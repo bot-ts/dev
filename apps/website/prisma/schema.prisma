@@ -1,10 +1,10 @@
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
 }
 
 model User {
@@ -20,8 +20,6 @@ model User {
   Authenticator Authenticator[]
   accounts      Account[]
   sessions      Session[]
-  reviews       Review[]
-  formStates    FormState[]
 }
 
 model Account {
@@ -79,32 +77,4 @@ model Authenticator {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, credentialID])
-}
-
-// APP Specific Models
-
-model Review {
-  id     String @id @default(cuid())
-  rating Int
-  text   String
-  userId String
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model FormState {
-  id       String @id @default(cuid())
-  userId   String
-  values   String
-  progress Int
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model PreRendered {
-  id      String @id @default(cuid())
-  content String
-
-  requirements PreRendered[] @relation("PreRenderedRequirement") @ignore
-  requiredFor  PreRendered[] @relation("PreRenderedRequirement") @ignore
 }

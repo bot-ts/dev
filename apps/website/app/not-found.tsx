@@ -1,14 +1,18 @@
-import { Container } from "@/components/layout/Container"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
-    <Container>
-      <h1>404 Not Found</h1>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-4 text-center">
+      <h1 className="text-3xl font-bold">404 - Page not found</h1>
       <img
         src="/svg/not-found.svg"
-        alt="Illustration of a 404 error"
-        className="illustration"
+        alt=""
+        className="max-h-80 max-w-full rounded-full bg-white/90"
       />
-    </Container>
+      <Button asChild>
+        <Link href="/">Back home</Link>
+      </Button>
+    </div>
   )
 }
