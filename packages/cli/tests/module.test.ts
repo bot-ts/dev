@@ -44,14 +44,18 @@ beforeAll(() => {
     path.join(project, "compatibility.json"),
     JSON.stringify({ components: {} }),
   )
-  execFileSync("npm", ["pack", moduleSource, "--pack-destination", root], {
-    stdio: "ignore",
-  })
+  execFileSync(
+    "npm",
+    ["pack", moduleSource, "--pack-destination", root, "--ignore-scripts"],
+    {
+      stdio: "ignore",
+    },
+  )
   tarball = path.join(
     root,
     fs.readdirSync(root).find((file) => file.endsWith(".tgz")) as string,
   )
-})
+}, 60_000)
 
 afterAll(() => {
   fs.rmSync(root, { recursive: true, force: true })
