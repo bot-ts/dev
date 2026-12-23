@@ -2,7 +2,7 @@
   "compilerOptions": {
     "strict": true,
     "outDir": "dist",
-    "rootDir": "../../",
+    "rootDir": "./",
     "module": "esnext",
     "target": "ES2022",
     "lib": ["ES2023"],
@@ -13,12 +13,11 @@
     "incremental": true,
     "tsBuildInfoFile": ".tsbuildinfo",
     "paths": {
-      "#config": ["../../apps/framework/src/config.ts"],
-      "#types": ["../../apps/framework/src/types.ts"],
-      "#core/*": ["./src/*"],
-      "#buttons/*": ["../../apps/framework/src/buttons/*"]
-    }
+      "#config": ["./stubs/config.d.ts"],
+      "#types": ["./stubs/types.d.ts"]
+    },
+    "types": ["node", "bun"]
   },
-  "include": ["src/**/*"],
-  "exclude": ["tests/**/*"]
+  "include": ["src/**/*", "stubs/**/*", "tests/**/*"],
+  "exclude": []
 }

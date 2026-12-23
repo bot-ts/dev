@@ -6,15 +6,21 @@ import * as discord from "discord.js"
 import * as discordEval from "discord-eval.ts"
 import tims from "tims"
 import type yargsParser from "yargs-parser"
-import config from "#config"
-import * as argument from "#core/argument"
-import env from "#core/env"
-import * as logger from "#core/logger"
-import * as util from "#core/util"
+import * as argument from "./argument.js"
+import env from "./env.js"
+import { flags } from "./flags.js"
+import * as logger from "./logger.js"
+import { usage } from "./usage.js"
+import config from "./user-config.js"
+import * as util from "./util.js"
 
 const __filename = util.getCurrentFilename(import.meta)
 
 export let defaultCommand: ICommand | null = null
+
+export function resetDefaultCommand() {
+  defaultCommand = null
+}
 
 export const commands =
   new (class CommandCollection extends util.ElementCollection<ICommand> {
@@ -322,7 +328,8 @@ export function validateCommand(
   }
 
   if (!command.options.flags) command.options.flags = [help]
-  else command.options.flags.push(help)
+  else if (!command.options.flags.some((flag) => flag.name === help.name))
+    command.options.flags.push(help)
 
   for (const flag of command.options.flags)
     if (flag.flag)
@@ -349,7 +356,7 @@ export function validateCommand(
   logger.log(
     `loaded command ${styleText("blueBright", commandBreadcrumb(command))}${
       command.native ? ` ${styleText("green", "native")}` : ""
-    } ${styleText("grey", command.options.description)}`,
+    } ${styleText("gray", command.options.description)}`,
   )
 
   if (command.options.subs)
@@ -379,6 +386,11 @@ export async function prepareCommand(
     key: string
   },
 ): Promise<util.SystemMessage | boolean> {
+  const root = commandParents(cmd).at(-1) ?? cmd
+
+  if (!(await flags.isEnabled("command", root.options.name, message.guildId)))
+    return util.getSystemMessage("error", "This command is disabled.")
+
   const error = await util.checkCooldown(
     cmd.options.cooldown,
     `${cmd.options.name} command`,
@@ -973,10 +985,17 @@ export function isDirectMessage<
   return !!message.channel && message.channel.type === discord.ChannelType.DM
 }
 
+function instrumentCommand(command: ICommand, name: string) {
+  usage.instrument(command.options, "command", name)
+
+  for (const sub of command.options.subs ?? []) instrumentCommand(sub, name)
+}
+
 export const commandHandler = util.createHandler<Command>({
   directory: "commands",
   expectedClass: Command,
   onLoad: (_filepath, command) => {
+    instrumentCommand(command, command.options.name)
     commands.add(command)
   },
   onRemove: (_filepath, command) => {

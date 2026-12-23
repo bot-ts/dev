@@ -1,9 +1,9 @@
-import alias from "@rollup/plugin-alias"
-import { nodeResolve } from "@rollup/plugin-node-resolve"
-import typescript from "@rollup/plugin-typescript"
 import fs from "node:fs"
 import path from "node:path"
 import url from "node:url"
+import alias from "@rollup/plugin-alias"
+import { nodeResolve } from "@rollup/plugin-node-resolve"
+import typescript from "@rollup/plugin-typescript"
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url))
 
@@ -17,7 +17,11 @@ function getFiles(dir) {
     const fullPath = path.join(dir, item.name)
     if (item.isDirectory()) {
       files = files.concat(getFiles(fullPath))
-    } else if (item.isFile() && fullPath.endsWith(".ts") && !fullPath.endsWith(".d.ts")) {
+    } else if (
+      item.isFile() &&
+      fullPath.endsWith(".ts") &&
+      !fullPath.endsWith(".d.ts")
+    ) {
       files.push(fullPath)
     }
   }
@@ -28,6 +32,10 @@ export default {
   input: [
     "src/index.ts",
     "src/index.test.ts",
+    "src/config.ts",
+    "src/types.ts",
+    getFiles("src/core"),
+    getFiles("src/modules"),
     getFiles("src/buttons"),
     getFiles("src/commands"),
     getFiles("src/listeners"),
@@ -43,7 +51,6 @@ export default {
     entryFileNames: "[name].js",
     preserveModules: true,
     preserveModulesRoot: "src",
-    banner: 'process.env.BOT_MODE = "test";',
   },
   plugins: [
     nodeResolve(),
@@ -58,14 +65,6 @@ export default {
           replacement: path.resolve(__dirname, "src/types.ts"),
         },
         {
-          find: "#all",
-          replacement: path.resolve(__dirname, "node_modules/@ghom/bot.ts-core/src/index.ts"),
-        },
-        {
-          find: "#core",
-          replacement: path.resolve(__dirname, "node_modules/@ghom/bot.ts-core/src"),
-        },
-        {
           find: "#tables",
           replacement: path.resolve(__dirname, "src/tables"),
         },
@@ -77,10 +76,17 @@ export default {
           find: "#namespaces",
           replacement: path.resolve(__dirname, "src/namespaces"),
         },
+        {
+          find: "#modules",
+          replacement: path.resolve(__dirname, "src/modules"),
+        },
       ],
     }),
     typescript(),
   ],
   preserveEntrySignatures: "strict",
-  external: [/node_modules/, /^@ghom\//],
+  // packages, and the core behind "#core" and "#all", are resolved at runtime
+  external: (id) =>
+    /^#(core\/|all$)/.test(id) ||
+    (!id.startsWith(".") && !id.startsWith("#") && !path.isAbsolute(id)),
 }

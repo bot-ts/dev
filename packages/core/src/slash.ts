@@ -1,10 +1,12 @@
 import { styleText } from "node:util"
 import * as discord from "discord.js"
-import config from "#config"
-import * as command from "#core/command"
-import env from "#core/env"
-import logger from "#core/logger"
-import * as util from "#core/util"
+import * as command from "./command.js"
+import env from "./env.js"
+import { flags } from "./flags.js"
+import logger from "./logger.js"
+import { usage } from "./usage.js"
+import config from "./user-config.js"
+import * as util from "./util.js"
 
 const __filename = util.getCurrentFilename(import.meta)
 
@@ -129,7 +131,7 @@ export function validateSlashCommand(command: ISlashCommand) {
   logger.log(
     `loaded command ${styleText("blueBright", `/${command.options.name}`)}${
       command.native ? styleText("green", " native") : ""
-    } ${styleText("grey", command.options.description)}`,
+    } ${styleText("gray", command.options.description)}`,
   )
 }
 
@@ -161,6 +163,12 @@ export async function prepareSlashCommand(
   interaction: discord.ChatInputCommandInteraction,
   cmd: ISlashCommand,
 ): Promise<void | never> {
+  if (!(await flags.isEnabled("slash", cmd.options.name, interaction.guildId)))
+    throw {
+      ...(await util.getSystemMessage("error", "This command is disabled.")),
+      flags: discord.MessageFlags.Ephemeral,
+    }
+
   if (cmd.options.botOwnerOnly && interaction.user.id !== env.BOT_OWNER)
     throw new SlashCommandError(
       "This command can only be used by the bot owner",
@@ -325,6 +333,7 @@ export const slashCommandHandler = util.createHandler<ISlashCommand>({
   directory: "slash",
   expectedClass: SlashCommand,
   onLoad: (_filepath, command) => {
+    usage.instrument(command.options, "slash", command.options.name)
     slashCommands.add(command)
   },
   onRemove: (_filepath, command) => {

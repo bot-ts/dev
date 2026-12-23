@@ -15,6 +15,7 @@ const rootDir = path.join(dirname, "..")
 
 dotenv.config({
   path: path.join(rootDir, ".env"),
+  quiet: true,
 })
 
 if (!process.env.RUNTIME) process.env.RUNTIME = "node"

@@ -3,12 +3,12 @@
 import type * as discord from "discord.js"
 import type * as zod from "zod"
 
-import type * as command from "#core/command"
-import type * as logger from "#core/logger"
-import type * as pagination from "#core/pagination"
-import type * as util from "#core/util"
+import type * as command from "./command.js"
+import type * as logger from "./logger.js"
+import type * as pagination from "./pagination.js"
+import type * as util from "./util.js"
 
-export interface ConfigOptions<ZodSchema extends zod.ZodType<any, any, any>> {
+export interface ConfigOptions<ZodSchema extends zod.ZodType> {
   /**
    * Options for the Discord Client constructor
    */
@@ -98,8 +98,39 @@ export interface ConfigOptions<ZodSchema extends zod.ZodType<any, any, any>> {
    * `@ghom/orm`'s default cache expiration time in milliseconds
    */
   ormCaching?: number
+
+  /**
+   * Local web dashboard served by the bot
+   * @default { enabled: false }
+   */
+  dashboard?: DashboardOptions
 }
 
-export class Config<ZodSchema extends zod.ZodType<any, any, any>> {
+export interface DashboardOptions {
+  enabled: boolean
+  /** @default 3170 */
+  port?: number
+  /**
+   * A non loopback host requires `allowRemote`
+   * @default "127.0.0.1"
+   */
+  host?: string
+  /** @default false */
+  allowRemote?: boolean
+  saas?: {
+    enabled: boolean
+    /** @default "https://bot-ts.ghom.fr" */
+    url?: string
+  }
+  modules?: {
+    /**
+     * Allow to install and remove modules from the dashboard
+     * @default true
+     */
+    install: boolean
+  }
+}
+
+export class Config<ZodSchema extends zod.ZodType> {
   constructor(public readonly options: ConfigOptions<ZodSchema>) {}
 }

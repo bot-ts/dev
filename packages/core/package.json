@@ -30,35 +30,37 @@
     "ci": "biome ci .",
     "check": "biome check . && tsc --noEmit",
     "build": "rimraf dist .build.tsbuildinfo && tsc -p tsconfig.build.json --tsBuildInfoFile .build.tsbuildinfo",
-    "prepublishOnly": "bun run check && bun run build"
+    "prepublishOnly": "bun run check && bun run build",
+    "test": "bun test tests"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
-    "@types/bun": "^1.1.0",
-    "rimraf": "^6.0.1",
-    "typescript": "^6.0.3"
+    "@types/bun": "^1.5.0",
+    "rimraf": "^6.1.6",
+    "typescript": "^6.0.3",
+    "sqlite3": "^5.1.7",
+    "@types/node": "^26.6.12"
   },
   "dependencies": {
     "@discordjs/collection": "^1.5.3",
     "@ghom/handler": "workspace:*",
     "@ghom/logger": "workspace:*",
     "@ghom/orm": "workspace:*",
-    "@types/node-cron": "^3.0.11",
     "@types/yargs-parser": "^21.0.3",
-    "dayjs": "^1.11.13",
-    "discord-api-types": "^0.38.60",
+    "dayjs": "^1.11.23",
+    "discord-api-types": "^0.38.64",
     "discord-eval.ts": "1.1.4",
     "discord.js": "14.28.1",
-    "dotenv": "^16.5.0",
-    "node-cron": "^3.0.3",
-    "regex-parser": "^2.3.1",
-    "simple-git": "^3.27.0",
+    "dotenv": "^18.0.10",
+    "node-cron": "^4.6.0",
+    "regex-parser": "^2.3.2",
+    "simple-git": "^4.3.0",
     "tims": "^2.1.0",
     "types-package-json": "^2.0.39",
-    "yargs-parser": "^21.1.1",
-    "zod": "^3.24.1"
+    "yargs-parser": "^22.0.1",
+    "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   }
 }

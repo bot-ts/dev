@@ -14,13 +14,13 @@ import utc from "dayjs/plugin/utc.js"
 import * as discord from "discord.js"
 import type v10 from "discord-api-types/v10"
 import * as discordEval from "discord-eval.ts"
-import simpleGit from "simple-git"
+import { simpleGit } from "simple-git"
 import type { PackageJson } from "types-package-json"
-
-import config from "#config"
-import client from "#core/client"
-import env from "#core/env"
-import logger from "#core/logger"
+import client from "./client.js"
+import env from "./env.js"
+import logger from "./logger.js"
+import { userSrcPath } from "./user.js"
+import config from "./user-config.js"
 
 export type PermissionsNames = keyof typeof v10.PermissionFlagsBits
 
@@ -48,8 +48,7 @@ export function relativeRootPath(..._path: string[]): string {
  * Make a path from the "src" (or "dist") folder (or dist if compiled) and return it
  */
 export function srcPath(..._path: string[]): string {
-  const isDist = !fs.existsSync(path.join(process.cwd(), "src"))
-  return path.join(process.cwd(), isDist ? "dist" : "src", ..._path)
+  return userSrcPath(..._path)
 }
 
 export function rootPath(..._path: string[]): string {
@@ -95,7 +94,7 @@ export async function checkUpdates() {
       `you can update ${util.styleText(
         "blue",
         "@ghom/bot.ts",
-      )} by running ${util.styleText("bold", `${compatibility.components.run} update`)}`,
+      )} by running ${util.styleText("bold", `${compatibility.components.run?.[env.PACKAGE_MANAGER]} update`)}`,
     )
     logger.warn(util.styleText("bold", "this update may break your bot!"))
   } else if (
@@ -122,7 +121,7 @@ export async function checkUpdates() {
       `you can update ${util.styleText(
         "blue",
         "@ghom/bot.ts-cli",
-      )} by running ${util.styleText("bold", `${compatibility.components.run} update`)}`,
+      )} by running ${util.styleText("bold", `${compatibility.components.run?.[env.PACKAGE_MANAGER]} update`)}`,
     )
     logger.warn(util.styleText("bold", "this update may break your bot!"))
   } else {

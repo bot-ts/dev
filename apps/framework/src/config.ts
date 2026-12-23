@@ -7,6 +7,7 @@ export const config = new Config({
   openSource: true,
   envSchema: z.object({}),
   permissions: ["Administrator"],
+  dashboard: { enabled: false },
   client: {
     intents: [
       "Guilds",

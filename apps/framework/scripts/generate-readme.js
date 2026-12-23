@@ -12,6 +12,7 @@ const rootDir = (...segments) => path.join(dirname, "..", ...segments)
 
 dotenv.config({
   path: rootDir(".env"),
+  quiet: true,
 })
 
 const client = new discord.Client({
