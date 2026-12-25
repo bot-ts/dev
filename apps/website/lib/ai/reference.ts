@@ -120,5 +120,6 @@ Custom variables are declared in the envSchema zod object of src/config.ts and r
 - Keep the default export and the "#..." imports of the skeleton, and replace every // @botts-fill marker with real code.
 - Only import project files that are listed, discord.js, node: builtins and packages listed in package.json.
 - Every command that configures the bot, moderates or posts a panel must restrict who can run it: userPermissions: ["ManageGuild"] (or the permission of the action, like "BanMembers") in the options of the command or slash command, with guildOnly: true.
+- Write everything members read (replies, embeds, buttons, forms, descriptions of commands) in the language of the user's description, unless it asks for another one. Names of commands, files and identifiers stay in English unless the user gives them.
 - Handle expected failures (missing permissions, unknown ids) with a clear reply.
 - Comments are rare and in English.`

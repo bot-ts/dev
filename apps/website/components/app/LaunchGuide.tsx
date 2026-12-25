@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { celebrate } from "@/lib/confetti"
 import { inviteUrl, type LaunchInfo } from "@/lib/launch/info"
 import { links } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -625,13 +626,18 @@ export function LaunchGuide({
                   variant={checked ? "ghost" : "outline"}
                   size="sm"
                   aria-label={`${checked ? "Reopen" : "Mark as done"}: ${step.title}`}
-                  onClick={() =>
-                    save({
-                      done: checked
-                        ? done.filter((id) => id !== step.id)
-                        : [...done, step.id],
-                    })
-                  }
+                  onClick={(event) => {
+                    const next = checked
+                      ? done.filter((id) => id !== step.id)
+                      : [...done, step.id]
+                    save({ done: next })
+                    if (checked) return
+                    celebrate(
+                      steps.every(({ id }) => next.includes(id))
+                        ? null
+                        : event.currentTarget,
+                    )
+                  }}
                 >
                   {checked ? "Reopen" : "Done"}
                 </Button>

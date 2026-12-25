@@ -12,9 +12,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { links, navigation } from "@/lib/site"
+import { links } from "@/lib/site"
 
-export const MobileMenu = () => {
+export const MobileMenu = ({
+  navigation,
+  title,
+  create,
+}: {
+  navigation: { href: string; label: string }[]
+  title: string
+  create: string
+}) => {
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const close = () => setOpen(false)
@@ -40,7 +48,7 @@ export const MobileMenu = () => {
         }}
         className="flex w-[min(20rem,85vw)] flex-col gap-6"
       >
-        <SheetTitle>Menu</SheetTitle>
+        <SheetTitle>{title}</SheetTitle>
         <SheetDescription className="sr-only">Site navigation</SheetDescription>
         <nav aria-label="Main" className="-mx-3 flex flex-col">
           {navigation.map((item) => (
@@ -56,7 +64,7 @@ export const MobileMenu = () => {
         </nav>
         <Button asChild size="lg">
           <Link href="/app" prefetch={false} onClick={close}>
-            Create a bot
+            {create}
           </Link>
         </Button>
         <div className="mt-auto flex flex-col gap-1 border-t pt-4 text-sm text-muted-foreground">

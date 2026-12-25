@@ -3,12 +3,13 @@
 import { useQuery } from "@tanstack/react-query"
 import { Check, Circle, Loader2, X } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { postJson } from "@/components/app/useStartJob"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
+import { celebrate } from "@/lib/confetti"
 import type { JobView } from "@/lib/jobs/view"
 import { cn } from "@/lib/utils"
 
@@ -41,6 +42,11 @@ export const JobProgress = ({
       return status === "done" || status === "failed" ? false : 1500
     },
   })
+
+  const finished = job.status === "done" && initial.status !== "done"
+  useEffect(() => {
+    if (finished) celebrate()
+  }, [finished])
 
   const current =
     job.status === "done"

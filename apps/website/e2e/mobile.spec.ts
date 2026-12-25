@@ -50,3 +50,17 @@ test("choose a file in the sheet", async ({ page, account }) => {
     .click()
   await expect(page.getByText("Create a poll")).toBeVisible()
 })
+
+test("the public pages fit the screen", async ({ page }) => {
+  for (const url of [
+    "/",
+    "/fr",
+    "/de",
+    "/pricing",
+    "/bots",
+    "/bots/poll-bot",
+  ]) {
+    await page.goto(url)
+    await expectNoOverflow(page)
+  }
+})

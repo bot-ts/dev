@@ -15,7 +15,8 @@ import { requireUser } from "@/lib/session"
 
 export const metadata: Metadata = { title: "Bots" }
 
-export default async function BotsPage() {
+export default async function BotsPage({ searchParams }: PageProps<"/app">) {
+  const { prompt } = await searchParams
   const user = await requireUser()
   const [bots, pending, quota] = await Promise.all([
     prisma.bot.findMany({
@@ -45,7 +46,10 @@ export default async function BotsPage() {
         >
           What should your bot do?
         </h1>
-        <NewBotForm price={priceLabel(quota, "create")} />
+        <NewBotForm
+          price={priceLabel(quota, "create")}
+          initialPrompt={typeof prompt === "string" ? prompt : undefined}
+        />
       </section>
 
       {pending.length > 0 && (

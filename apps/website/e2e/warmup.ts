@@ -8,6 +8,10 @@ test("compile the routes", async ({ page, account }) => {
 
   for (const url of [
     "/",
+    "/fr",
+    "/pricing",
+    "/bots",
+    "/bots/ticket-bot",
     "/docs/installation",
     "/app",
     "/app/billing",
@@ -22,6 +26,7 @@ test("compile the routes", async ({ page, account }) => {
 
   await Promise.all(
     [
+      "/api/assistant",
       "/app/api/jobs",
       `/app/api/jobs/${job.id}/retry`,
       `/app/api/jobs/${job.id}/run`,

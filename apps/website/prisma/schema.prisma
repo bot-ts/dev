@@ -252,3 +252,13 @@ model OAuthToken {
 
   @@index([userId])
 }
+
+/// Questions asked to the assistant, per day. The visitor is a keyed hash of the
+/// address, or "*" for the whole site.
+model AssistantUsage {
+  day     String
+  visitor String
+  count   Int    @default(0)
+
+  @@id([day, visitor])
+}
