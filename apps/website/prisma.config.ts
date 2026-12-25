@@ -10,6 +10,11 @@ export default defineConfig({
   },
   datasource: {
     // Migrations need the direct (non pooled) connection; empty is enough for `prisma generate`
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "",
+    // (DATABASE_URL_UNPOOLED is the one set by the Neon integration of Vercel)
+    url:
+      process.env.DIRECT_URL ||
+      process.env.DATABASE_URL_UNPOOLED ||
+      process.env.DATABASE_URL ||
+      "",
   },
 })

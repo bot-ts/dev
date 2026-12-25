@@ -121,10 +121,10 @@ bun run db:migrate                    # apply the migrations
 
 ## Deploy on Vercel with Neon
 
-1. Create a [Neon](https://neon.tech) project. Use the pooled connection string for `DATABASE_URL` and the direct one for `DIRECT_URL`.
+1. Create the [Neon](https://neon.tech) database from the Storage tab of the Vercel project, in the region of the functions. It sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). With a database created elsewhere, set `DATABASE_URL` and `DIRECT_URL`.
 2. Import the repository in Vercel and set **Root Directory** to `apps/website`. Keep "Include files outside the root directory" enabled: the build reads `apps/docs`.
-3. `vercel.json` sets the install command (`cd ../.. && bun install`) and the build command (`bun run build`, which builds `@ghom/bot.ts-cli` — its `bin/` is not committed — then runs `prisma generate && next build`).
+3. `vercel.json` sets the install command (`cd ../.. && bun install`) and the build command (`bun run build:vercel`): production deployments first apply the pending migrations, then every deployment builds `@ghom/bot.ts-cli` (its `bin/` is not committed), the Prisma client and the site.
 4. Add the variables of `.env.example` to the project (not `AI_FAKE`). If deployment protection is enabled, the URL of `NEXT_PUBLIC_SITE_URL` must be reachable by the app itself.
-5. Apply the migrations to the Neon database: `bun run db:migrate` (with `DIRECT_URL` set), and again after each new migration.
+5. The functions running the generations last up to 800 s, which requires the Pro plan.
 6. Add the domain `bot-ts.ghom.fr` in the project settings, then create a `CNAME` record `bot-ts` pointing to the target given by Vercel.
 7. Create the OAuth applications with the redirect URLs `https://bot-ts.ghom.fr/api/auth/callback/discord` and `https://bot-ts.ghom.fr/api/auth/callback/github`.

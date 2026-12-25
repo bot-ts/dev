@@ -9,6 +9,7 @@
     "build": "bun run build:cli && prisma generate && next build",
     "start": "next start",
     "db:migrate": "prisma migrate deploy",
+    "build:vercel": "if [ \"$VERCEL_ENV\" = production ]; then bun run db:migrate; fi && bun run build",
     "ci": "biome ci .",
     "check": "bun run build:cli && prisma generate && biome check . && tsc --noEmit",
     "lint": "biome lint --write .",
