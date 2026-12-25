@@ -23,6 +23,7 @@ import {
   toKebabCase,
   toMap,
 } from "@/lib/generation/project"
+import { type CompileError, typecheck } from "@/lib/generation/typecheck"
 import {
   readImports,
   resolveImport,
@@ -32,6 +33,7 @@ import {
 export const MAX_ELEMENTS = 30
 export const MAX_EDITS = 30
 const CONCURRENCY = 3
+const MAX_REPAIRS = 2
 const MAX_CONTEXT_CHARS = 250_000
 
 /** Names of the native elements of the template */
@@ -311,6 +313,108 @@ async function fillAll(
   }
 }
 
+/** The bot is delivered even when the check itself is broken */
+function findTypeErrors(files: Map<string, string>) {
+  try {
+    return typecheck(files)
+  } catch (error) {
+    console.error("Unable to check the types of the bot", error)
+    return []
+  }
+}
+
+/** Errors that the job did not introduce: an imported bot can have some */
+function withoutKnown(errors: CompileError[], known: CompileError[]) {
+  const keys = new Set(known.map(({ path, message }) => `${path}:${message}`))
+  return errors.filter(({ path, message }) => !keys.has(`${path}:${message}`))
+}
+
+async function repairFile(
+  request: string,
+  plan: unknown,
+  files: Map<string, string>,
+  path: string,
+  errors: CompileError[],
+  context: GenerationContext,
+) {
+  const current = files.get(path) ?? ""
+  const prompt = fillPrompt(request, plan, files, {
+    path,
+    intent:
+      "Fix the TypeScript errors listed below without changing the behavior of the file.",
+    uses: errors.flatMap(
+      ({ message }) => message.match(/src\/[\w./-]+/g) ?? [],
+    ),
+  })
+  const lines = errors.map(({ line, message }) => `line ${line}: ${message}`)
+
+  try {
+    const { content } = await context.ai.structured({
+      task: "fill",
+      system: SYSTEM_PROMPT,
+      prompt: `${prompt}\n\n<errors>\n${lines.join("\n")}\n</errors>`,
+      schema: fillSchema,
+      maxTokens: 32_000,
+      onUsage: context.onUsage,
+    })
+
+    if (!validateFile(path, content, current, files).length) return content
+  } catch (error) {
+    // the bot is already written, a failed repair must not lose it
+    console.error(`Unable to repair ${path}`, error)
+  }
+
+  return current
+}
+
+/** Format the written files, compile the bot and let the model fix its errors */
+async function finish(
+  request: string,
+  plan: unknown,
+  files: Map<string, string>,
+  before: Map<string, string>,
+  context: GenerationContext,
+  warnings: string[],
+) {
+  formatChanged(files, before)
+
+  let errors = findTypeErrors(files)
+  const known = errors.some(({ path }) => files.get(path) === before.get(path))
+    ? findTypeErrors(before)
+    : []
+  errors = withoutKnown(errors, known)
+
+  for (let pass = 0; errors.length && pass < MAX_REPAIRS; pass++) {
+    const repaired = new Map(files)
+    const paths = [...new Set(errors.map(({ path }) => path))].filter(
+      isEditable,
+    )
+
+    await mapLimit(paths, CONCURRENCY, async (path) => {
+      const own = errors.filter((error) => error.path === path)
+      repaired.set(
+        path,
+        await repairFile(request, plan, files, path, own, context),
+      )
+    })
+    formatChanged(repaired, files)
+
+    const left = withoutKnown(findTypeErrors(repaired), known)
+    if (left.length >= errors.length) break
+
+    for (const path of paths) files.set(path, repaired.get(path) ?? "")
+    errors = left
+  }
+
+  for (const path of new Set(errors.map((error) => error.path))) {
+    const [first, ...others] = errors.filter((error) => error.path === path)
+    const more = others.length ? ` (and ${others.length} more)` : ""
+    warnings.push(
+      `${path} does not compile, line ${first.line}: ${first.message}${more}`,
+    )
+  }
+}
+
 function toWaves<T extends Target>(targets: T[]) {
   const isDependency = (target: Target) =>
     /^src\/(tables|namespaces|buttons)\/|^src\/(config|types)\.ts$/.test(
@@ -386,7 +490,7 @@ export async function generateBot(
   await fillAll(input.prompt, plan, files, toWaves(targets), context, warnings)
   await context.onProgress?.({ step: "validating" })
   // the files of the template are already formatted
-  await formatChanged(files, toMap(base))
+  await finish(input.prompt, plan, files, toMap(base), context, warnings)
 
   return {
     name,
@@ -497,7 +601,7 @@ export async function modifyBot(
     warnings,
   )
   await context.onProgress?.({ step: "validating" })
-  await formatChanged(files, before)
+  await finish(input.prompt, changes, files, before, context, warnings)
 
   const changed = fromMap(files).filter(
     (file) => before.get(file.path) !== file.content,

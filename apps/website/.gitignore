@@ -45,3 +45,6 @@ prisma/dev.db-journal
 
 # prisma client
 /lib/generated/
+
+# declarations bundled at build time
+/generated

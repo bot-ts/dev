@@ -6,7 +6,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "bun run build:cli && next dev",
-    "build": "bun run build:cli && prisma generate && next build",
+    "build": "bun run build:cli && prisma generate && bun run build:types && next build",
     "start": "next start",
     "db:migrate": "prisma migrate deploy",
     "build:vercel": "if [ \"$VERCEL_ENV\" = production ]; then bun run db:migrate; fi && bun run build",
@@ -15,10 +15,13 @@
     "lint": "biome lint --write .",
     "format": "biome check --write --unsafe .",
     "test": "bun run build:cli && bun test tests",
-    "build:cli": "bun run --cwd ../../packages/cli build"
+    "build:cli": "bun run --cwd ../../packages/cli build",
+    "build:types": "bun scripts/bundle-types.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
+    "@biomejs/js-api": "4.0.0",
+    "@biomejs/wasm-nodejs": "2.4.15",
     "@ghom/bot.ts-cli": "workspace:*",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
@@ -51,7 +54,6 @@
     "next": "^16.5.3",
     "next-auth": "5.0.0-beta.32",
     "next-themes": "^0.4.6",
-    "prettier": "^3.10.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "rehype-raw": "^7.0.0",
