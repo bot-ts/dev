@@ -86,8 +86,8 @@ const API_MISTAKES: [RegExp, string][] = [
     "Columns have no notNullable(), they are NOT NULL unless nullable() is called",
   ],
   [
-    /import\s*\{[^}]*\}\s*from\s*"#core\/(client|env|logger)"/,
-    '"#core/client", "#core/env" and "#core/logger" have a default export only',
+    /import\s*\{[^}]*\}\s*from\s*"#core\/(client|env)"/,
+    '"#core/client" and "#core/env" have a default export only',
   ],
 ]
 
