@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     container_name: ${BOT_NAME}
     restart: always
+    env_file: .env
     volumes:
-      - .:/app
+      - ./data:/app/data
   

@@ -164,9 +164,16 @@ export const JobProgress = ({
               </AlertDescription>
             </Alert>
           ) : null}
-          <Button asChild>
-            <Link href={`/app/bots/${job.botId}`}>Open the bot</Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href={`/app/bots/${job.botId}/launch`}>
+                {job.type === "create" ? "Launch your bot" : "Update your bot"}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/app/bots/${job.botId}`}>See the files</Link>
+            </Button>
+          </div>
         </div>
       )}
     </div>

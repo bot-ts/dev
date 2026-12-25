@@ -3,6 +3,7 @@ import path from "node:path"
 import ts from "typescript"
 import { containsDiscordToken } from "@/lib/files"
 import { readPackageJson } from "@/lib/generation/project"
+import { slashErrors } from "@/lib/generation/slash"
 
 export const FILL_MARKER = "@botts-fill"
 
@@ -97,7 +98,10 @@ export function validateFile(
   previous: string,
   files: Map<string, string>,
 ) {
-  const errors = syntaxErrors(filepath, content)
+  const errors = [
+    ...syntaxErrors(filepath, content),
+    ...slashErrors(filepath, content),
+  ]
 
   if (content.includes(FILL_MARKER)) {
     errors.push(`The ${FILL_MARKER} markers must be replaced by code`)

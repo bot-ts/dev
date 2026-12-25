@@ -54,14 +54,14 @@
   },
   "scripts": {
     "bot": "bunx @ghom/bot.ts-cli",
-    "build": "rimraf dist && bunx rollup -c && bun run scripts/copy-keepers.js",
+    "build": "rimraf dist && rollup -c && bun run scripts/copy-keepers.js",
     "final": "rimraf node_modules && bun install --production && bun run build",
     "watch": "bun run --watch src/index.ts",
     "start": "bun run src/index.ts",
     "start.test": "bun run src/index.test.ts",
-    "ci": "bunx biome ci src scripts package.json",
-    "check": "bunx biome check src scripts package.json && tsc --noEmit",
-    "format": "bunx biome check --write --unsafe src scripts package.json",
+    "ci": "biome ci src scripts package.json",
+    "check": "biome check src scripts package.json && tsc --noEmit",
+    "format": "biome check --write --unsafe src scripts package.json",
     "update": "bun run scripts/update-framework.js",
     "readme": "bun run build && bun run scripts/generate-readme.js",
     "test": "bun run format && tsc --noEmit && bun run start.test"

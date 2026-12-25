@@ -47,6 +47,7 @@ export default new SlashCommand({
   },
 })
 Use flags: MessageFlags.Ephemeral, never the removed "ephemeral" reply option.
+In each command or subcommand, add the required options before the optional ones. Option names are lowercase without spaces (32 characters at most), descriptions have 100 characters at most.
 
 # Listener
 import { Listener } from "#core/listener"

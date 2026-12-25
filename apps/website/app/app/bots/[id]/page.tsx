@@ -1,5 +1,6 @@
-import { Download } from "lucide-react"
+import { Download, Rocket } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { CodeViewer } from "@/components/app/CodeViewer"
 import { DeleteBot } from "@/components/app/DeleteBot"
@@ -76,11 +77,18 @@ export default async function BotPage({
           </div>
         </div>
         {selected && (
-          <Button asChild size="lg" className="shrink-0 gap-2">
-            <a href={`/app/api/bots/${bot.id}/zip`} download>
-              <Download className="size-4" /> Download zip
-            </a>
-          </Button>
+          <div className="grid shrink-0 gap-3 sm:flex">
+            <Button asChild size="lg" variant="outline" className="gap-2">
+              <a href={`/app/api/bots/${bot.id}/zip`} download>
+                <Download className="size-4" /> Download zip
+              </a>
+            </Button>
+            <Button asChild size="lg" className="gap-2">
+              <Link href={`/app/bots/${bot.id}/launch`}>
+                <Rocket className="size-4" /> Launch your bot
+              </Link>
+            </Button>
+          </div>
         )}
       </div>
 
