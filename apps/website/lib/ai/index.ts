@@ -1,6 +1,6 @@
-import { createClaudeClient } from "@/lib/ai/claude"
 import type { AiClient } from "@/lib/ai/client"
 import { createFakeClient } from "@/lib/ai/fake"
+import { createGatewayClient } from "@/lib/ai/gateway"
 
 export function getAiClient(): AiClient {
   if (process.env.AI_FAKE === "1") {
@@ -11,5 +11,5 @@ export function getAiClient(): AiClient {
     return createFakeClient({ delay: 700 })
   }
 
-  return createClaudeClient()
+  return createGatewayClient()
 }

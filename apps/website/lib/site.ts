@@ -11,3 +11,9 @@ export const links = {
   discord: "https://discord.gg/3vC2XWK",
   npm: "https://www.npmjs.com/package/@ghom/bot.ts-cli",
 }
+
+export const navigation = [
+  { href: "/docs", label: "Docs" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
+]

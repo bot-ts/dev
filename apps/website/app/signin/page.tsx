@@ -1,16 +1,9 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
-import { Logo } from "@/components/site/Logo"
+import { Logo, LogoMark } from "@/components/site/Logo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { auth } from "@/lib/auth"
 import { signInAction } from "@/lib/auth.actions"
 import { safeCallbackUrl } from "@/lib/callback-url"
@@ -38,16 +31,22 @@ export default async function SignInPage({
   if (session?.user) redirect(target)
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
-      <Logo />
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Create and manage your bots from a prompt.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
+    <main className="grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
+      <div className="flex flex-col justify-between gap-10 bg-brand p-6 text-white sm:p-10">
+        <Logo />
+        <p className="max-w-md text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+          Describe a bot, get its source code.
+        </p>
+        <LogoMark className="logo-awake hidden size-24 lg:block" />
+      </div>
+      <div className="flex items-start justify-center p-6 py-12 sm:p-10 lg:items-center">
+        <div className="w-full max-w-sm space-y-4">
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold">Sign in</h1>
+            <p className="mt-2 text-muted-foreground">
+              Your account is created on your first visit.
+            </p>
+          </div>
           {error && (
             <Alert variant="destructive">
               <AlertDescription>
@@ -59,13 +58,18 @@ export default async function SignInPage({
           )}
           {providers.map(({ id, label, icon: Icon }) => (
             <form key={id} action={signInAction.bind(null, id, target)}>
-              <Button type="submit" variant="outline" className="w-full gap-2">
-                <Icon className="size-4" /> Continue with {label}
+              <Button
+                type="submit"
+                size="lg"
+                variant="outline"
+                className="w-full gap-3"
+              >
+                <Icon className="size-5" /> Continue with {label}
               </Button>
             </form>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </main>
   )
 }

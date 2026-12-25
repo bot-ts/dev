@@ -16,11 +16,13 @@ export const Sidebar = ({
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Documentation" className="space-y-5 text-sm">
+    <nav aria-label="Documentation" className="space-y-6 text-sm lg:-mx-3">
       {sections.map((section) => (
         <div key={section.title ?? "root"}>
           {section.title && (
-            <p className="mb-1 px-2 font-semibold">{section.title}</p>
+            <p className="mb-1 px-3 font-display text-base font-bold">
+              {section.title}
+            </p>
           )}
           <ul>
             {section.items.map((item) => (
@@ -30,7 +32,7 @@ export const Sidebar = ({
                   onClick={onNavigate}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground",
+                    "flex items-center gap-1.5 rounded-lg px-3 py-2.5 lg:py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground",
                     pathname === item.href &&
                       "bg-primary/10 font-medium text-primary",
                   )}

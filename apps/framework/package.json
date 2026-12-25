@@ -2,7 +2,7 @@
   "name": "@ghom/bot.ts",
   "version": "v10.0.1-Chroma",
   "author": "ghom",
-  "description": "A Discord bot in TypeScript made with [bot.ts](https://ghom.gitbook.io/bot-ts/)",
+  "description": "A Discord bot in TypeScript made with [bot.ts](https://bot-ts.ghom.fr/docs)",
   "main": "dist/index.js",
   "files": [
     "src",

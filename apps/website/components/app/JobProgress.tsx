@@ -92,7 +92,7 @@ export const JobProgress = ({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 rounded-2xl border bg-card p-5 sm:p-6">
       <Progress value={percent} aria-label="Progress" />
       <ol className="space-y-3">
         {steps.map((step, index) => {
@@ -105,7 +105,7 @@ export const JobProgress = ({
               key={step.id}
               aria-current={active ? "step" : undefined}
               className={cn(
-                "flex items-center gap-3 text-sm",
+                "flex items-center gap-3",
                 !complete && !active && !failed && "text-muted-foreground",
               )}
             >

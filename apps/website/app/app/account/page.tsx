@@ -42,11 +42,11 @@ export default async function AccountPage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold">Account</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Account</h1>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Linked providers</CardTitle>
+          <CardTitle>Linked providers</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {providers.map(({ id, label, icon: Icon }) => (
@@ -69,7 +69,7 @@ export default async function AccountPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Connected dashboards</CardTitle>
+          <CardTitle>Connected dashboards</CardTitle>
           <CardDescription>
             Local bot dashboards allowed to send modifications for a bot.
           </CardDescription>
@@ -82,7 +82,7 @@ export default async function AccountPage() {
           ) : (
             <ul className="divide-y">
               {tokens.map((token) => (
-                <li key={token.id} className="flex items-center gap-3 py-2">
+                <li key={token.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{token.bot.name}</p>
                     <p className="text-xs text-muted-foreground">

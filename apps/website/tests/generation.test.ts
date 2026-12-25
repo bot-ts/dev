@@ -4,6 +4,7 @@ import { createFakeClient, element, fakePlan } from "@/lib/ai/fake"
 import { findImportError } from "@/lib/files"
 import { generateBot, modifyBot } from "@/lib/generation/pipeline"
 import { importFiles, toMap } from "@/lib/generation/project"
+import { validateFile } from "@/lib/generation/validate"
 import { createJob } from "@/lib/jobs/create"
 import { claimJob, retryJob, runJob } from "@/lib/jobs/run"
 import { jobView } from "@/lib/jobs/view"
@@ -353,4 +354,14 @@ describe("jobs", () => {
     expect(await retryJob(db, userId, job.id)).toBe(true)
     expect(await retryJob(db, userId, job.id)).toBe(false)
   })
+})
+
+test("rejects the API mistakes that would crash the bot", () => {
+  const files = new Map([["package.json", "{}"]])
+  const check = (content: string) =>
+    validateFile("src/namespaces/x.ts", content, "", files)
+
+  expect(check("export const a = col.string().notNullable()")).toHaveLength(1)
+  expect(check('import { client } from "#core/client"\nclient')).toHaveLength(1)
+  expect(check('import client from "#core/client"\nclient')).toEqual([])
 })

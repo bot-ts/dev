@@ -29,12 +29,12 @@ export const AppHeader = ({
       : pathname.startsWith(href)
 
   return (
-    <header className="border-b">
-      <div className="container flex flex-wrap items-center gap-x-4 py-2">
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="container flex flex-wrap items-center gap-x-6 pt-2 sm:h-16 sm:pt-0">
         <Logo />
         <nav
           aria-label="Application"
-          className="order-last flex w-full gap-1 sm:order-none sm:w-auto"
+          className="order-last -mx-3 flex w-full sm:order-none sm:mx-0 sm:h-full sm:w-auto"
         >
           {items.map((item) => (
             <Link
@@ -42,8 +42,8 @@ export const AppHeader = ({
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
-                isActive(item.href) && "bg-accent text-foreground",
+                "flex items-center border-b-2 border-transparent px-3 py-3 text-sm font-medium text-muted-foreground hover:text-foreground",
+                isActive(item.href) && "border-primary text-foreground",
               )}
             >
               {item.label}

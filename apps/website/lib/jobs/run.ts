@@ -1,4 +1,5 @@
 import { type AiClient, AiError, type Usage } from "@/lib/ai/client"
+import { describeAiFailure } from "@/lib/ai/gateway"
 import type { Job, Prisma, PrismaClient } from "@/lib/generated/prisma/client"
 import {
   generateBot,
@@ -232,9 +233,7 @@ export async function runJob(db: PrismaClient, jobId: string, ai: AiClient) {
     await run(db, job, ai, { onUsage, onProgress })
   } catch (error) {
     // never log the prompt or the files
-    console.error(
-      `Job ${jobId} failed: ${error instanceof Error ? error.name : "unknown"}`,
-    )
+    console.error(`Job ${jobId} failed: ${describeAiFailure(error)}`)
     await db.job.updateMany({
       where: { id: jobId, status: "running" },
       data: {

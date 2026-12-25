@@ -5,47 +5,49 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 226 55% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 226 55% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 226 55% 12%;
     --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 44%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 60% 96%;
+    --secondary-foreground: 226 55% 16%;
+    --muted: 220 60% 97%;
+    --muted-foreground: 224 18% 40%;
+    --accent: 220 70% 95%;
+    --accent-foreground: 226 55% 16%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 36% 89%;
+    --input: 220 30% 82%;
     --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --brand: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 60% 7%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 226 48% 8%;
+    --foreground: 220 50% 96%;
+    --card: 226 42% 11%;
+    --card-foreground: 220 50% 96%;
+    --popover: 226 42% 11%;
+    --popover-foreground: 220 50% 96%;
+    --primary: 217 95% 68%;
+    --primary-foreground: 226 60% 9%;
+    --secondary: 225 34% 18%;
+    --secondary-foreground: 220 50% 96%;
+    --muted: 225 38% 14%;
+    --muted-foreground: 220 22% 70%;
+    --accent: 225 36% 18%;
+    --accent-foreground: 220 50% 96%;
+    --destructive: 0 85% 70%;
+    --destructive-foreground: 226 60% 9%;
+    --border: 225 30% 21%;
+    --input: 225 28% 28%;
+    --ring: 217 95% 68%;
+    --brand: 222 76% 45%;
   }
 
   * {
@@ -53,11 +55,17 @@
   }
 
   html {
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 8rem;
   }
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
 
   code,
@@ -79,21 +87,25 @@
 }
 
 .shiki {
-  @apply overflow-x-auto rounded-lg border bg-muted/50 p-4 font-mono text-[13px] leading-relaxed;
+  @apply overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-[13px] leading-relaxed;
 }
 
 @layer components {
+  .container {
+    @apply sm:px-6 lg:px-8;
+  }
+
   .docs-content {
     @apply break-words;
 
     h1 {
-      @apply mb-4 text-3xl font-bold tracking-tight;
+      @apply mb-4 text-balance text-3xl font-bold tracking-tight sm:text-4xl;
     }
     h2 {
-      @apply mb-3 mt-10 border-b pb-2 text-2xl font-semibold tracking-tight;
+      @apply mb-3 mt-12 text-2xl font-bold tracking-tight;
     }
     h3 {
-      @apply mb-2 mt-8 text-xl font-semibold;
+      @apply mb-2 mt-8 text-xl font-bold;
     }
     h4 {
       @apply mb-2 mt-6 font-semibold;
@@ -157,7 +169,7 @@
   }
 
   .gb-hint {
-    @apply rounded-lg border border-l-4 px-4 py-1;
+    @apply rounded-lg px-4 py-1;
     > :first-child {
       @apply mt-2;
     }
@@ -166,16 +178,16 @@
     }
   }
   .gb-hint-info {
-    @apply border-blue-500/40 border-l-blue-500 bg-blue-500/10;
+    @apply bg-blue-500/10;
   }
   .gb-hint-warning {
-    @apply border-amber-500/40 border-l-amber-500 bg-amber-500/10;
+    @apply bg-amber-500/10;
   }
   .gb-hint-danger {
-    @apply border-red-500/40 border-l-red-500 bg-red-500/10;
+    @apply bg-red-500/10;
   }
   .gb-hint-success {
-    @apply border-green-500/40 border-l-green-500 bg-green-500/10;
+    @apply bg-green-500/10;
   }
 
   /* CSS only tabs: radios, then labels on the first row, the active panel below */
@@ -211,5 +223,34 @@
 
   .gb-ref a {
     @apply block rounded-lg border p-4 font-medium hover:bg-accent hover:no-underline;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+.logo-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .logo-eye,
+  .logo-awake .logo-eye {
+    animation: blink 3.2s infinite;
   }
 }

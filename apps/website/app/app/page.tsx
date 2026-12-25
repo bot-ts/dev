@@ -4,7 +4,6 @@ import { NewBotForm } from "@/components/app/NewBotForm"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -38,29 +37,28 @@ export default async function BotsPage() {
   ])
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-14">
       <section aria-labelledby="new-bot">
-        <h1 id="new-bot" className="mb-4 text-2xl font-bold">
-          New bot
+        <h1
+          id="new-bot"
+          className="mb-6 text-balance text-3xl font-bold tracking-tight sm:text-4xl"
+        >
+          What should your bot do?
         </h1>
-        <Card>
-          <CardContent className="pt-6">
-            <NewBotForm price={priceLabel(quota, "create")} />
-          </CardContent>
-        </Card>
+        <NewBotForm price={priceLabel(quota, "create")} />
       </section>
 
       {pending.length > 0 && (
         <section aria-labelledby="pending">
-          <h2 id="pending" className="mb-3 text-lg font-semibold">
+          <h2 id="pending" className="mb-4 text-xl font-bold">
             In progress
           </h2>
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y overflow-hidden rounded-2xl border">
             {pending.map((job) => (
               <li key={job.id}>
                 <Link
                   href={`/app/jobs/${job.id}`}
-                  className="flex items-center gap-3 p-3 hover:bg-accent"
+                  className="flex items-center gap-3 p-4 hover:bg-accent"
                 >
                   <span className="min-w-0 flex-1 truncate text-sm">
                     {job.prompt}
@@ -76,11 +74,11 @@ export default async function BotsPage() {
       )}
 
       <section aria-labelledby="bots">
-        <h2 id="bots" className="mb-3 text-lg font-semibold">
+        <h2 id="bots" className="mb-4 text-xl font-bold">
           Your bots
         </h2>
         {bots.length === 0 ? (
-          <p className="text-muted-foreground">
+          <p className="rounded-2xl border border-dashed px-5 py-10 text-center text-muted-foreground">
             No bot yet, describe your first one above.
           </p>
         ) : (
@@ -88,18 +86,16 @@ export default async function BotsPage() {
             {bots.map((bot) => (
               <li key={bot.id}>
                 <Link href={`/app/bots/${bot.id}`} className="block h-full">
-                  <Card className="h-full transition-colors hover:bg-accent">
+                  <Card className="h-full transition-colors hover:border-primary">
                     <CardHeader>
-                      <CardTitle className="truncate text-base">
-                        {bot.name}
-                      </CardTitle>
+                      <CardTitle className="truncate">{bot.name}</CardTitle>
                       <CardDescription className="line-clamp-2">
                         {bot.description}
                       </CardDescription>
                       <div className="flex gap-2 pt-2">
-                        <Badge variant="outline">{bot.runtime}</Badge>
+                        <Badge variant="secondary">{bot.runtime}</Badge>
                         {bot.database && (
-                          <Badge variant="outline">{bot.database}</Badge>
+                          <Badge variant="secondary">{bot.database}</Badge>
                         )}
                       </div>
                     </CardHeader>

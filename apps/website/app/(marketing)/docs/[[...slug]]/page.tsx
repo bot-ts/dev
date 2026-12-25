@@ -93,7 +93,7 @@ export default async function DocPage({ params }: Props) {
           {previous && (
             <Link
               href={previous.href}
-              className="rounded-lg border p-4 hover:bg-accent"
+              className="rounded-xl border p-4 hover:border-primary"
             >
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <ArrowLeft className="size-3" /> Previous
@@ -104,7 +104,7 @@ export default async function DocPage({ params }: Props) {
           {next && (
             <Link
               href={next.href}
-              className="rounded-lg border p-4 text-right hover:bg-accent sm:col-start-2"
+              className="rounded-xl border p-4 text-right hover:border-primary sm:col-start-2"
             >
               <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
                 Next <ArrowRight className="size-3" />
@@ -116,16 +116,16 @@ export default async function DocPage({ params }: Props) {
       </article>
 
       {headings.length > 0 && (
-        <aside className="sticky top-20 hidden h-fit max-h-[calc(100svh-6rem)] w-52 shrink-0 overflow-y-auto text-sm xl:block">
+        <aside className="sticky top-24 hidden h-fit max-h-[calc(100svh-6rem)] w-52 shrink-0 overflow-y-auto text-sm xl:block">
           <p className="mb-2 font-semibold">On this page</p>
-          <ul className="space-y-1.5 border-l">
+          <ul className="space-y-2">
             {headings.map((heading) => (
               <li key={heading.id}>
                 <a
                   href={`#${heading.id}`}
                   className={cn(
-                    "block pl-3 text-muted-foreground hover:text-foreground",
-                    heading.depth === 3 && "pl-6",
+                    "block text-muted-foreground hover:text-foreground",
+                    heading.depth === 3 && "pl-4",
                   )}
                 >
                   {heading.text}

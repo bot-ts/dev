@@ -83,7 +83,7 @@ export const NewBotForm = ({ price }: { price: string }) => {
 
   return (
     <form
-      className="space-y-4"
+      className="overflow-hidden rounded-2xl border border-input bg-card focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
       onSubmit={(event) => {
         event.preventDefault()
         start.mutate({
@@ -96,24 +96,21 @@ export const NewBotForm = ({ price }: { price: string }) => {
         })
       }}
     >
-      <div className="space-y-1.5">
-        <Label htmlFor="prompt">Describe your bot</Label>
-        <Textarea
-          id="prompt"
-          value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
-          required
-          minLength={3}
-          maxLength={10_000}
-          rows={4}
-          placeholder="A bot with a coin economy: daily reward, balance, leaderboard and a shop with buttons."
-        />
-        <p className="text-xs text-muted-foreground">
-          Never paste your Discord token here, you will add it to the .env file
-          of your bot.
-        </p>
-      </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <Label htmlFor="prompt" className="sr-only">
+        Describe your bot
+      </Label>
+      <Textarea
+        id="prompt"
+        value={prompt}
+        onChange={(event) => setPrompt(event.target.value)}
+        required
+        minLength={3}
+        maxLength={10_000}
+        rows={5}
+        className="resize-none rounded-none border-0 bg-transparent p-5 text-base focus-visible:ring-0 sm:p-6 sm:text-lg"
+        placeholder="A bot with a coin economy: daily reward, balance, leaderboard and a shop with buttons."
+      />
+      <div className="grid grid-cols-2 gap-3 border-t p-5 sm:px-6 md:grid-cols-4">
         <Choice
           id="runtime"
           label="Runtime"
@@ -147,8 +144,13 @@ export const NewBotForm = ({ price }: { price: string }) => {
           />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={start.isPending} className="gap-2">
+      <div className="flex flex-col gap-3 border-t bg-muted p-5 sm:flex-row sm:items-center sm:px-6">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={start.isPending}
+          className="gap-2"
+        >
           {start.isPending ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
@@ -156,7 +158,10 @@ export const NewBotForm = ({ price }: { price: string }) => {
           )}
           Create the bot
         </Button>
-        <p className="text-sm text-muted-foreground">{price}</p>
+        <div className="text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">{price}</p>
+          <p>Never paste your Discord token, it goes in your .env file.</p>
+        </div>
       </div>
     </form>
   )

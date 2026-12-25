@@ -32,7 +32,7 @@ export async function CodeViewer({
 
   return (
     <div
-      className="[&_pre]:max-h-[70svh] [&_pre]:overflow-auto"
+      className="[&_pre]:max-h-[70svh] [&_pre]:overflow-auto [&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: shiki escapes the file content
       dangerouslySetInnerHTML={{ __html: html }}
     />

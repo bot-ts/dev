@@ -22,6 +22,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import type * as React from "react"
 import { useEffect, useState } from "react"
+import { Logo } from "@/components/logo"
 import { ErrorState } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
@@ -138,7 +139,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-4 overflow-y-auto border-r p-3 md:flex">
-        <p className="px-3 pt-2 font-semibold">bot.ts dashboard</p>
+        <div className="px-3 pt-2">
+          <Logo />
+        </div>
         <Navigation />
       </aside>
       <header className="sticky top-0 z-40 flex items-center gap-3 border-b bg-background px-3 py-2 md:hidden">
@@ -152,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Navigation onNavigate={() => setOpen(false)} />
           </DialogContent>
         </Dialog>
-        <p className="font-semibold">bot.ts dashboard</p>
+        <Logo />
       </header>
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6">
         {children}

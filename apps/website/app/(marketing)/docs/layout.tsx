@@ -8,19 +8,19 @@ export default function DocsLayout({ children }: PropsWithChildren) {
   const sections = getSections()
 
   return (
-    <div className="container flex flex-col gap-4 py-4 lg:flex-row lg:gap-8">
-      <aside className="flex gap-2 lg:sticky lg:top-14 lg:block lg:h-[calc(100svh-3.5rem)] lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:py-4">
+    <div className="container flex flex-col lg:flex-row lg:gap-10">
+      <aside className="sticky top-16 z-30 -mx-4 flex gap-2 border-b bg-background px-4 py-2 sm:-mx-6 sm:px-6 lg:z-auto lg:mx-0 lg:block lg:h-[calc(100svh-4rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:px-0 lg:py-8">
         <div className="lg:hidden">
           <MobileSidebar sections={sections} />
         </div>
-        <div className="flex-1 lg:mb-4">
+        <div className="flex-1 lg:mb-6">
           <Search />
         </div>
         <div className="hidden lg:block">
           <Sidebar sections={sections} />
         </div>
       </aside>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1 pt-6 lg:pt-4">{children}</div>
     </div>
   )
 }
