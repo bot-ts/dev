@@ -364,4 +364,5 @@ test("rejects the API mistakes that would crash the bot", () => {
   expect(check("export const a = col.string().notNullable()")).toHaveLength(1)
   expect(check('import { client } from "#core/client"\nclient')).toHaveLength(1)
   expect(check('import client from "#core/client"\nclient')).toEqual([])
+  expect(check('import { Logger } from "#core/logger"\nLogger')).toEqual([])
 })

@@ -10,7 +10,7 @@ Files ending in .native.ts and everything in src/core/ belong to the framework: 
 Names already taken by native elements: textual commands database, eval, help, info, terminal, turn; slash commands help, ping. Do not plan these names.
 
 # Imports
-Named exports: "#core/command", "#core/slash", "#core/listener", "#core/button", "#core/cron", "#core/util", "#core/pagination". Default exports: import client from "#core/client", import env from "#core/env", import logger from "#core/logger". Use "#tables/<name>", "#buttons/<name>", "#namespaces/<name>" for project files, never relative paths. Table comes from "@ghom/orm". Always import discord.js symbols from "discord.js".
+Named exports: "#core/command", "#core/slash", "#core/listener", "#core/button", "#core/cron", "#core/util", "#core/pagination". Default exports: import client from "#core/client", import env from "#core/env", import logger from "#core/logger" (it also exports the Logger class by name). Use "#tables/<name>", "#buttons/<name>", "#namespaces/<name>" for project files, never relative paths. Table comes from "@ghom/orm". Always import discord.js symbols from "discord.js".
 
 # Textual command
 import { Command } from "#core/command"
