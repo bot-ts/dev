@@ -1,3 +1,4 @@
+import { APIError } from "@anthropic-ai/sdk"
 import { type AiClient, AiError, type Usage } from "@/lib/ai/client"
 import type { Job, Prisma, PrismaClient } from "@/lib/generated/prisma/client"
 import {
@@ -203,6 +204,14 @@ function publicMessage(error: unknown) {
   return "The generation failed, please try again"
 }
 
+function describeFailure(error: unknown) {
+  if (error instanceof APIError) {
+    return `${error.name} status=${error.status} type=${error.type} request=${error.requestID}`
+  }
+
+  return error instanceof Error ? error.name : "unknown"
+}
+
 /**
  * Run a queued job. Returns the id of the next queued job of the same bot.
  */
@@ -232,9 +241,7 @@ export async function runJob(db: PrismaClient, jobId: string, ai: AiClient) {
     await run(db, job, ai, { onUsage, onProgress })
   } catch (error) {
     // never log the prompt or the files
-    console.error(
-      `Job ${jobId} failed: ${error instanceof Error ? error.name : "unknown"}`,
-    )
+    console.error(`Job ${jobId} failed: ${describeFailure(error)}`)
     await db.job.updateMany({
       where: { id: jobId, status: "running" },
       data: {

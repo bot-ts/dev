@@ -190,6 +190,19 @@ describe("Stripe webhooks", () => {
     expect(await database.db.subscription.count()).toBe(1)
   })
 
+  test("a cancellation scheduled from the portal is kept", async () => {
+    await handle(
+      "evt_cancel",
+      "customer.subscription.updated",
+      { ...subscription(), cancel_at: seconds(Date.now() + 86_400_000) },
+      3500,
+    )
+
+    const saved = await database.db.subscription.findFirstOrThrow()
+    expect(saved.cancelAtPeriodEnd).toBe(true)
+    expect((await getQuota(database.db, userId)).plan).toBe("pro")
+  })
+
   test("invoice.paid records the payment and syncs", async () => {
     await handle(
       "evt_8",
