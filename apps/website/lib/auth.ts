@@ -11,7 +11,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/signin",
   },
   providers: [
+    // Discord sends the `iss` callback parameter, rejected without a matching issuer
     Discord({
+      issuer: "https://discord.com",
       clientId: process.env.DISCORD_CLIENT_ID,
       clientSecret: process.env.DISCORD_CLIENT_SECRET,
     }),
