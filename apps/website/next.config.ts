@@ -14,6 +14,8 @@ const templateFiles = [
   "../framework/Dockerfile",
   // versions of the workspace packages used by the template
   "../../packages/*/package.json",
+  // declarations used to compile the bots, see scripts/bundle-types.ts
+  "generated/types.json.gz",
 ]
 
 // The documentation lives outside of the app and is read with fs
@@ -27,7 +29,12 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: monorepoRoot,
   turbopack: { root: monorepoRoot },
   // loaded by node at runtime, with its templates and formatter
-  serverExternalPackages: ["@ghom/bot.ts-cli", "typescript"],
+  serverExternalPackages: [
+    "@ghom/bot.ts-cli",
+    "typescript",
+    "@biomejs/js-api",
+    "@biomejs/wasm-nodejs",
+  ],
   async headers() {
     return [
       {

@@ -1,47 +1,54 @@
-import type { Options } from "prettier"
-import * as babel from "prettier/plugins/babel"
-import * as estree from "prettier/plugins/estree"
-import * as typescript from "prettier/plugins/typescript"
-import { format } from "prettier/standalone"
+import { Biome, type Configuration } from "@biomejs/js-api/nodejs"
+import biomeConfig from "../../../framework/biome.json"
 
-// Biome is not available in the functions: same style as apps/framework/biome.json
-const style: Options = {
-  useTabs: false,
-  tabWidth: 2,
-  semi: false,
-  singleQuote: false,
-  trailingComma: "all",
-  printWidth: 80,
-  plugins: [babel, estree, typescript],
+const ROOT = "/bot"
+
+let shared: { biome: Biome; projectKey: number } | undefined
+
+/** Biome compiled to WebAssembly: its binary is not available in the functions */
+function getBiome() {
+  if (!shared) {
+    const { $schema, ...config } = biomeConfig
+    const biome = new Biome()
+    const { projectKey } = biome.openProject(ROOT)
+
+    biome.applyConfiguration(projectKey, config as Configuration)
+    shared = { biome, projectKey }
+  }
+
+  return shared
 }
 
-function parserOf(path: string) {
-  if (path.endsWith(".ts")) return "typescript"
-  if (path === "package.json") return "json-stringify"
-  if (path.endsWith(".json")) return "json"
-}
-
-export async function formatFile(path: string, content: string) {
-  const parser = parserOf(path)
-
-  if (!parser) return content
+/** Sort the imports, apply the lint fixes and format, like `biome check --write` */
+export function formatFile(path: string, content: string) {
+  if (!/\.(ts|json)$/.test(path)) return content
 
   try {
-    return await format(content, { ...style, parser })
-  } catch {
+    const { biome, projectKey } = getBiome()
+    const filePath = `${ROOT}/${path}`
+    const fixed = path.endsWith(".ts")
+      ? biome.lintContent(projectKey, content, {
+          filePath,
+          fixFileMode: "safeAndUnsafeFixes",
+        }).content
+      : content
+
+    return biome.formatContent(projectKey, fixed, { filePath }).content
+  } catch (error) {
     // a file which does not parse is already reported, it is kept as is
+    console.error(`Unable to format ${path}`, error)
     return content
   }
 }
 
 /** Format in place the files which differ from the reference */
-export async function formatChanged(
+export function formatChanged(
   files: Map<string, string>,
   reference: Map<string, string>,
 ) {
   for (const [path, content] of files) {
     if (reference.get(path) !== content) {
-      files.set(path, await formatFile(path, content))
+      files.set(path, formatFile(path, content))
     }
   }
 }

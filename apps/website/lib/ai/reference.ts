@@ -73,6 +73,7 @@ export default new Button<VoteButtonParams>({
   },
 })
 Send it with: components: [new ActionRowBuilder<ButtonBuilder>().addComponents(voteButton.create({ pollId: 1 }))]
+A button without params is new Button({...}) and is sent with button.create(), never create({}).
 
 # Cron
 import { Cron } from "#core/cron"
@@ -117,5 +118,6 @@ Custom variables are declared in the envSchema zod object of src/config.ts and r
 - Return the whole file, compilable, with tabs, double quotes and no semicolons. No "any", no non-null assertions.
 - Keep the default export and the "#..." imports of the skeleton, and replace every // @botts-fill marker with real code.
 - Only import project files that are listed, discord.js, node: builtins and packages listed in package.json.
+- Every command that configures the bot, moderates or posts a panel must restrict who can run it: userPermissions: ["ManageGuild"] (or the permission of the action, like "BanMembers") in the options of the command or slash command, with guildOnly: true.
 - Handle expected failures (missing permissions, unknown ids) with a clear reply.
 - Comments are rare and in English.`

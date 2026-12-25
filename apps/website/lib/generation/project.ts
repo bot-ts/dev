@@ -52,15 +52,10 @@ export async function createBaseProject(
 
   // the formatter of the CLI is not part of the deployed functions, and these
   // are the files it rewrites
-  return Promise.all(
-    files.map(async (file) =>
-      ["package.json", "src/core/database.ts"].includes(file.path)
-        ? {
-            path: file.path,
-            content: await formatFile(file.path, file.content),
-          }
-        : file,
-    ),
+  return files.map((file) =>
+    ["package.json", "src/core/database.ts"].includes(file.path)
+      ? { path: file.path, content: formatFile(file.path, file.content) }
+      : file,
   )
 }
 

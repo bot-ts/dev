@@ -2,8 +2,10 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import ts from "typescript"
 import { createFakeClient, element, fakePlan } from "@/lib/ai/fake"
 import { findImportError } from "@/lib/files"
+import { formatFile } from "@/lib/generation/format"
 import { generateBot, modifyBot } from "@/lib/generation/pipeline"
 import { importFiles, toMap } from "@/lib/generation/project"
+import { typecheck } from "@/lib/generation/typecheck"
 import { validateFile } from "@/lib/generation/validate"
 import { createJob } from "@/lib/jobs/create"
 import { claimJob, retryJob, runJob } from "@/lib/jobs/run"
@@ -365,4 +367,122 @@ test("rejects the API mistakes that would crash the bot", () => {
   expect(check('import { client } from "#core/client"\nclient')).toHaveLength(1)
   expect(check('import client from "#core/client"\nclient')).toEqual([])
   expect(check('import { Logger } from "#core/logger"\nLogger')).toEqual([])
+})
+
+describe("compilation of the generated bot", () => {
+  const plan = {
+    ...fakePlan,
+    elements: [
+      element({ type: "button", name: "open" }),
+      element({ type: "slash", name: "panel", uses: ["src/buttons/open.ts"] }),
+    ],
+  }
+  const broken = (skeleton: string) =>
+    `import openButton from "#buttons/open"\n${skeleton.replaceAll("// @botts-fill", "console.log(openButton.create({}))")}`
+
+  test("the model fixes the type errors", async () => {
+    const errors: string[] = []
+    const bot = await generateBot(
+      { prompt: "a panel", options },
+      {
+        ai: createFakeClient({
+          plan,
+          fill(path, skeleton, prompt) {
+            const found = /<errors>\n([\s\S]*?)\n<\/errors>/.exec(prompt)
+            if (found) {
+              errors.push(found[1])
+              return skeleton.replaceAll("create({})", "create()")
+            }
+            return path === "src/slash/panel.ts"
+              ? broken(skeleton)
+              : skeleton.replaceAll("// @botts-fill", "// done")
+          },
+        }),
+      },
+    )
+
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain("not assignable to parameter of type 'null'")
+    expect(bot.warnings).toEqual([])
+    expect(toMap(bot.files).get("src/slash/panel.ts")).toContain("create()")
+  })
+
+  test("the errors left are reported with a bounded number of tries", async () => {
+    let calls = 0
+    const bot = await generateBot(
+      { prompt: "a panel", options },
+      {
+        ai: createFakeClient({
+          plan,
+          fill(path, skeleton, prompt) {
+            if (prompt.includes("<errors>")) {
+              calls++
+              return skeleton
+            }
+            return path === "src/slash/panel.ts"
+              ? broken(skeleton)
+              : skeleton.replaceAll("// @botts-fill", "// done")
+          },
+        }),
+      },
+    )
+
+    expect(calls).toBe(1)
+    expect(bot.warnings).toHaveLength(1)
+    expect(bot.warnings[0]).toStartWith("src/slash/panel.ts does not compile")
+  })
+
+  test("a modification ignores the errors which were already there", async () => {
+    const { files } = await generateBot(
+      { prompt: "a coin bot", options },
+      { ai: createFakeClient() },
+    )
+    let repairs = 0
+    const result = await modifyBot(
+      {
+        prompt: "add a leaderboard",
+        options,
+        files: [
+          ...files,
+          {
+            path: "src/namespaces/old.ts",
+            content: 'export const count: number = "1"\n',
+          },
+        ],
+      },
+      {
+        ai: createFakeClient({
+          fill(_path, skeleton, prompt) {
+            if (prompt.includes("<errors>")) repairs++
+            return skeleton.replaceAll("// @botts-fill", "// done")
+          },
+        }),
+      },
+    )
+
+    expect(repairs).toBe(0)
+    expect(result.warnings).toEqual([])
+  })
+
+  test("the packages added by the model are not reported", () => {
+    const files = new Map([
+      [
+        "src/namespaces/http.ts",
+        'import axios from "axios"\nexport const get = () => axios.get("/").then((response) => response.data)\n',
+      ],
+    ])
+
+    expect(typecheck(files).filter((e) => e.path.includes("http"))).toEqual([])
+  })
+})
+
+test("sorts the imports like the template asks", () => {
+  expect(
+    formatFile(
+      "src/namespaces/a.ts",
+      'import { TextChannel, Guild, ChannelType } from "discord.js"\nimport client from "#core/client"\nexport const find = (guild: Guild) => [client, guild, TextChannel]',
+    ),
+  ).toBe(
+    'import { type Guild, TextChannel } from "discord.js"\nimport client from "#core/client"\nexport const find = (guild: Guild) => [client, guild, TextChannel]\n',
+  )
 })
