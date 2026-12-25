@@ -1,31 +1,34 @@
-const axios = require("axios")
 const fs = require("node:fs")
+const path = require("node:path")
 
-axios
-  .get(
-    "https://raw.githubusercontent.com/bot-ts/.github/main/profile/readme.md",
-  )
-  .then((response) => {
-    fs.writeFile(
-      "readme.md",
-      `---
+const profile = "https://raw.githubusercontent.com/bot-ts/.github/main/profile"
+
+async function main() {
+  const response = await fetch(`${profile}/readme.md`)
+
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+  const readme = (await response.text())
+    .replace(/ *<div class="title"><\/div>\n/, "")
+    .replace(/ *<div class="banner">.+?<\/div>\n/s, "")
+
+  fs.writeFileSync(
+    path.join(__dirname, "README.md"),
+    `---
 description: Welcome to the bot.ts official documentation.
 ---
 
 # Introduction
 
-![bot.ts banner](https://raw.githubusercontent.com/bot-ts/docs/master/.gitbook/assets/bot.ts-banner.png)
+![bot.ts banner](${profile}/banner.png)
 
-${response.data.replace(/<div class="banner">.+?<\/div>/s, "")}`,
-      (err) => {
-        if (err) {
-          console.error("Error writing readme.md:", err)
-        } else {
-          console.log("readme.md updated successfully.")
-        }
-      },
-    )
-  })
-  .catch((error) => {
-    console.error("Error downloading readme.md:", error)
-  })
+${readme}`,
+  )
+
+  console.log("README.md updated successfully.")
+}
+
+main().catch((error) => {
+  console.error("Error updating README.md:", error)
+  process.exitCode = 1
+})

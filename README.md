@@ -2,7 +2,7 @@
   <div class="title"></div>
   <div class="banner">
     <a href="https://bot-ts.ghom.fr/docs">
-      <img src="apps/docs/.gitbook/assets/bot.ts-banner.png" alt="bot.ts banner"/>
+      <img src="https://raw.githubusercontent.com/bot-ts/.github/main/profile/banner.png" alt="bot.ts banner"/>
     </a>
   </div>
   <div>

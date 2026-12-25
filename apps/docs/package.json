@@ -10,7 +10,6 @@
     "format": "biome check --write --unsafe ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.15",
-    "axios": "^1.6.0"
+    "@biomejs/biome": "2.4.15"
   }
 }
