@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { CodeViewer } from "@/components/app/CodeViewer"
 import { DeleteBot } from "@/components/app/DeleteBot"
-import { FileTree } from "@/components/app/FileTree"
+import { FileBrowser } from "@/components/app/FileBrowser"
 import { GitHubPush } from "@/components/app/GitHubPush"
 import { ModifyForm } from "@/components/app/ModifyForm"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -60,15 +60,28 @@ export default async function BotPage({
     visible[0]
 
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{bot.name}</h1>
-          <Badge variant="outline">{bot.runtime}</Badge>
-          <Badge variant="outline">{bot.packageManager}</Badge>
-          {bot.database && <Badge variant="outline">{bot.database}</Badge>}
+    <div className="space-y-8">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="break-words text-3xl font-bold tracking-tight sm:text-4xl">
+            {bot.name}
+          </h1>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            {bot.description}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Badge variant="secondary">{bot.runtime}</Badge>
+            <Badge variant="secondary">{bot.packageManager}</Badge>
+            {bot.database && <Badge variant="secondary">{bot.database}</Badge>}
+          </div>
         </div>
-        <p className="mt-1 text-muted-foreground">{bot.description}</p>
+        {selected && (
+          <Button asChild size="lg" className="shrink-0 gap-2">
+            <a href={`/app/api/bots/${bot.id}/zip`} download>
+              <Download className="size-4" /> Download zip
+            </a>
+          </Button>
+        )}
       </div>
 
       {error === "busy" && (
@@ -79,7 +92,7 @@ export default async function BotPage({
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-6">
           {selected ? (
             <>
@@ -96,23 +109,13 @@ export default async function BotPage({
                   />
                 </CardContent>
               </Card>
-              <div className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-                <div className="max-h-[75svh] overflow-auto rounded-lg border p-2">
-                  <FileTree
-                    paths={paths}
-                    selected={selected.path}
-                    href={(path) =>
-                      `/app/bots/${bot.id}?file=${encodeURIComponent(path)}`
-                    }
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="mb-2 truncate font-mono text-sm text-muted-foreground">
-                    {selected.path}
-                  </p>
-                  <CodeViewer path={selected.path} content={selected.content} />
-                </div>
-              </div>
+              <FileBrowser
+                botId={bot.id}
+                paths={paths}
+                selected={selected.path}
+              >
+                <CodeViewer path={selected.path} content={selected.content} />
+              </FileBrowser>
             </>
           ) : (
             <Alert>
@@ -128,14 +131,9 @@ export default async function BotPage({
           {selected && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Get the code</CardTitle>
+                <CardTitle className="text-base">Push to GitHub</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <Button asChild className="w-full gap-2">
-                  <a href={`/app/api/bots/${bot.id}/zip`} download>
-                    <Download className="size-4" /> Download zip
-                  </a>
-                </Button>
+              <CardContent>
                 <GitHubPush
                   botId={bot.id}
                   linked={Boolean(github?.access_token)}
@@ -155,7 +153,10 @@ export default async function BotPage({
               ) : (
                 <ol className="space-y-3 text-sm">
                   {bot.revisions.map((revision) => (
-                    <li key={revision.id} className="border-l-2 pl-3">
+                    <li
+                      key={revision.id}
+                      className="border-b pb-3 last:border-0 last:pb-0"
+                    >
                       <p>{revision.summary}</p>
                       <p className="text-xs text-muted-foreground">
                         {revision.createdAt

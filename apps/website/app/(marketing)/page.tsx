@@ -161,7 +161,7 @@ export default async function HomePage() {
           className="absolute inset-x-0 bottom-40 top-0 bg-brand"
         />
         <div className="container relative pt-14 text-white sm:pt-20">
-          <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div>
               <h1 className="text-balance text-[2.75rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
                 Build Discord bots, not boilerplate
@@ -280,7 +280,7 @@ export default async function HomePage() {
               <h3 className="text-xl font-bold">{plan.name}</h3>
               <p
                 className={cn(
-                  "mt-1",
+                  "mt-1 lg:min-h-12",
                   plan.highlighted ? "text-white/90" : "text-muted-foreground",
                 )}
               >

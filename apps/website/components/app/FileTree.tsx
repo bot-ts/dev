@@ -36,11 +36,13 @@ function Level({
   prefix,
   selected,
   href,
+  onNavigate,
 }: {
   node: Node
   prefix: string
   selected: string
   href: (path: string) => string
+  onNavigate?: () => unknown
 }) {
   return (
     <ul className={cn(prefix && "ml-3 border-l pl-2")}>
@@ -54,7 +56,7 @@ function Level({
               <details
                 open={path.startsWith("src/") || selected.startsWith(path)}
               >
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded px-1.5 py-1 hover:bg-accent">
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md px-2 py-2.5 hover:bg-accent md:py-1">
                   <Folder className="size-3.5 shrink-0 text-muted-foreground" />
                   {name}
                 </summary>
@@ -63,6 +65,7 @@ function Level({
                   prefix={path}
                   selected={selected}
                   href={href}
+                  onNavigate={onNavigate}
                 />
               </details>
             </li>
@@ -75,10 +78,12 @@ function Level({
             <Link
               href={href(file.path)}
               scroll={false}
+              onClick={onNavigate}
               aria-current={file.path === selected ? "page" : undefined}
               className={cn(
-                "flex items-center gap-1.5 rounded px-1.5 py-1 hover:bg-accent",
-                file.path === selected && "bg-accent font-medium",
+                "flex items-center gap-1.5 rounded-md px-2 py-2.5 hover:bg-accent md:py-1",
+                file.path === selected &&
+                  "bg-primary/10 font-medium text-primary",
               )}
             >
               <File className="size-3.5 shrink-0 text-muted-foreground" />
@@ -96,12 +101,20 @@ export const FileTree = ({
   paths,
   selected,
   href,
+  onNavigate,
 }: {
   paths: string[]
   selected: string
   href: (path: string) => string
+  onNavigate?: () => unknown
 }) => (
   <nav aria-label="Files" className="text-sm">
-    <Level node={buildTree(paths)} prefix="" selected={selected} href={href} />
+    <Level
+      node={buildTree(paths)}
+      prefix=""
+      selected={selected}
+      href={href}
+      onNavigate={onNavigate}
+    />
   </nav>
 )

@@ -95,6 +95,7 @@ export default new Table({
     coins: col.integer().defaultTo(0),
   }),
 })
+Column types: increments, integer, bigInteger, float, decimal, string, text, boolean, date, datetime, timestamp, json, uuid, enum([...]). Modifiers: primary(), unique(), index(), defaultTo(value), nullable(), references("column").inTable("table"). Columns are NOT NULL unless .nullable() is called: there is no .notNullable(). Column callbacks receive no knex instance. Keep the column calls of the skeleton.
 Queries: await userTable.query.where("id", id).first(); .insert({...}); .insert({...}).onConflict("id").merge(); .where("id", id).increment("coins", 5); .update({...}); .delete().
 
 # Namespace
@@ -102,6 +103,15 @@ Plain named exports. Middlewares: new Middleware("name", async (context, data) =
 
 # Env
 Custom variables are declared in the envSchema zod object of src/config.ts and read with env.NAME from "#core/env". Never write a token or secret in a file.
+
+# Typing pitfalls (the project is compiled with tsc --strict)
+- In a catch block the error is unknown: logger.error(error as Error). logger.error takes one string or Error.
+- With guildOnly: true, use interaction.guild.id, not interaction.guildId which is nullable.
+- An interaction option channel is partial: const option = interaction.options.getChannel("channel", true, [ChannelType.GuildText]), then const channel = await interaction.guild.channels.fetch(option.id) and check channel?.isTextBased() or channel instanceof TextChannel before using its methods.
+- interaction.options.getMember() can be partial: use await interaction.guild.members.fetch(user.id).
+- Pass reply options inline: an object stored in a variable widens flags to MessageFlags, which is refused.
+- In a button, interaction.guild and interaction.member are nullable: check them first. interaction.update() edits the message of the button.
+- first() returns undefined when there is no row.
 
 # Rules for written files
 - Return the whole file, compilable, with tabs, double quotes and no semicolons. No "any", no non-null assertions.

@@ -19,7 +19,7 @@ export const MobileSidebar = ({ sections }: { sections: DocSection[] }) => {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
+        <Button variant="outline" className="h-10 gap-2">
           <Menu className="size-4" /> Menu
         </Button>
       </SheetTrigger>

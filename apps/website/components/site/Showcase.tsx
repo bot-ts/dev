@@ -92,7 +92,7 @@ export const Showcase = ({
       <TabsContent
         key={item.id}
         value={item.id}
-        className="mt-0 grid lg:min-h-[31rem] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
+        className="mt-0 grid grid-cols-1 data-[state=inactive]:hidden lg:min-h-[31rem] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
       >
         <div className="flex min-w-0 flex-col">
           <p className="flex flex-wrap items-center justify-between gap-x-4 px-4 pt-4 font-mono text-xs text-muted-foreground sm:px-6">

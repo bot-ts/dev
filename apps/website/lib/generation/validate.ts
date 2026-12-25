@@ -79,6 +79,18 @@ function syntaxErrors(filepath: string, content: string) {
   })
 }
 
+/** Mistakes that crash at runtime but are invisible without type checking */
+const API_MISTAKES: [RegExp, string][] = [
+  [
+    /\.notNullable\(\)/,
+    "Columns have no notNullable(), they are NOT NULL unless nullable() is called",
+  ],
+  [
+    /import\s*\{[^}]*\}\s*from\s*"#core\/(client|env|logger)"/,
+    '"#core/client", "#core/env" and "#core/logger" have a default export only',
+  ],
+]
+
 export function validateFile(
   filepath: string,
   content: string,
@@ -97,6 +109,10 @@ export function validateFile(
 
   if (/^export default/m.test(previous) && !/^export default/m.test(content)) {
     errors.push("The default export is missing")
+  }
+
+  for (const [pattern, message] of API_MISTAKES) {
+    if (pattern.test(content)) errors.push(message)
   }
 
   const imports = readImports(content)

@@ -14,9 +14,9 @@ export default async function AppLayout({ children }: PropsWithChildren) {
   const { name, image } = await requireUser()
 
   return (
-    <div className="min-h-svh">
+    <div className="flex min-h-svh flex-col">
       <AppHeader user={{ name, image }} />
-      <main className="container py-8">{children}</main>
+      <main className="container flex-1 py-8 sm:py-12">{children}</main>
     </div>
   )
 }

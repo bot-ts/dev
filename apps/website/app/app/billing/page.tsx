@@ -93,7 +93,7 @@ export default async function BillingPage({
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Billing</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Billing</h1>
 
       {checkout === "success" && (
         <Alert>
@@ -111,10 +111,10 @@ export default async function BillingPage({
         </Alert>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex flex-wrap items-center gap-2">
               {subscription ? "Pro" : "Pay as you go"}
               <Badge>{subscription ? "5 € / month" : "1 € / action"}</Badge>
             </CardTitle>
@@ -171,7 +171,7 @@ export default async function BillingPage({
       </div>
 
       <section aria-labelledby="payments">
-        <h2 id="payments" className="mb-3 text-lg font-semibold">
+        <h2 id="payments" className="mb-3 text-xl font-bold">
           Payment history
         </h2>
         {payments.length === 0 ? (

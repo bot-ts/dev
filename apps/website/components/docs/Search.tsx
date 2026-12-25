@@ -53,7 +53,7 @@ export const Search = () => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="flex h-9 w-full items-center gap-2 rounded-md border bg-muted/40 px-3 text-sm text-muted-foreground hover:bg-accent">
+      <DialogTrigger className="flex h-10 w-full items-center gap-2 rounded-lg border border-input bg-background px-3 text-sm text-muted-foreground hover:bg-accent">
         <SearchIcon className="size-4" />
         Search docs…
         <kbd className="ml-auto hidden rounded border bg-background px-1.5 text-xs sm:inline">
