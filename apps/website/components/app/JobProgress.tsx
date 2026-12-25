@@ -6,20 +6,64 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { postJson } from "@/components/app/useStartJob"
+import { useTranslate } from "@/components/i18n/I18nProvider"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { celebrate } from "@/lib/confetti"
+import type { Message, Translate } from "@/lib/i18n/translate"
 import type { JobView } from "@/lib/jobs/view"
 import { cn } from "@/lib/utils"
 
-const steps = [
+const steps: { id: string; label: Message }[] = [
   { id: "planning", label: "Planning" },
   { id: "scaffolding", label: "Scaffolding" },
   { id: "filling", label: "Writing the files" },
   { id: "validating", label: "Validating" },
   { id: "done", label: "Done" },
 ]
+
+/** Stored messages with a variable part, matched to translate the sentence around it */
+const templates: [RegExp, Message, string[]][] = [
+  [
+    /^(\S+) "(.*)" was skipped: it already exists natively$/,
+    '{type} "{name}" was skipped: it already exists natively',
+    ["type", "name"],
+  ],
+  [
+    /^(\S+) "(.*?)" was skipped: (.*)$/,
+    '{type} "{name}" was skipped: {reason}',
+    ["type", "name", "reason"],
+  ],
+  [
+    /^(\S+) could not be written: ([\s\S]*)$/,
+    "{path} could not be written: {reason}",
+    ["path", "reason"],
+  ],
+  [
+    /^(\S+) does not compile, line (\d+): ([\s\S]*)$/,
+    "{path} does not compile, line {line}: {reason}",
+    ["path", "line", "reason"],
+  ],
+  [/^(\S+) cannot be edited$/, "{path} cannot be edited", ["path"]],
+  [
+    /^The model did not finish \((.*)\)$/,
+    "The model did not finish ({reason})",
+    ["reason"],
+  ],
+]
+
+const translateStored = (t: Translate, text: string) => {
+  for (const [pattern, message, names] of templates) {
+    const match = pattern.exec(text)
+    if (!match) continue
+    return t(
+      message,
+      Object.fromEntries(names.map((name, index) => [name, match[index + 1]])),
+    )
+  }
+  return t.dynamic(text)
+}
 
 export const JobProgress = ({
   initial,
@@ -28,6 +72,7 @@ export const JobProgress = ({
   initial: JobView
   checkout?: string
 }) => {
+  const t = useTranslate()
   const [retrying, setRetrying] = useState(false)
   const { data: job, refetch } = useQuery({
     queryKey: ["job", initial.id],
@@ -68,7 +113,7 @@ export const JobProgress = ({
   const retry = async () => {
     setRetrying(true)
     const { status, data } = await postJson(`/app/api/jobs/${job.id}/retry`)
-    if (status !== 202) toast.error(data.error ?? "Unable to retry")
+    if (status !== 202) toast.error(t.dynamic(data.error ?? "Unable to retry"))
     await refetch()
     setRetrying(false)
   }
@@ -79,18 +124,20 @@ export const JobProgress = ({
         <Alert>
           <AlertTitle>
             {checkout === "success"
-              ? "Waiting for the payment confirmation"
-              : "Payment required"}
+              ? t("Waiting for the payment confirmation")
+              : t("Payment required")}
           </AlertTitle>
           <AlertDescription>
             {checkout === "success"
-              ? "The generation starts as soon as Stripe confirms your payment."
-              : "The generation starts once the 1 € payment is made."}
+              ? t(
+                  "The generation starts as soon as Stripe confirms your payment.",
+                )
+              : t("The generation starts once the 1 € payment is made.")}
           </AlertDescription>
         </Alert>
         {checkout !== "success" && job.checkoutUrl && (
           <Button asChild>
-            <a href={job.checkoutUrl}>Pay 1 €</a>
+            <a href={job.checkoutUrl}>{t("Pay 1 €")}</a>
           </Button>
         )}
       </div>
@@ -99,7 +146,7 @@ export const JobProgress = ({
 
   return (
     <div className="space-y-6 rounded-2xl border bg-card p-5 sm:p-6">
-      <Progress value={percent} aria-label="Progress" />
+      <Progress value={percent} aria-label={t("Progress")} />
       <ol className="space-y-3">
         {steps.map((step, index) => {
           const complete = index < current
@@ -124,7 +171,7 @@ export const JobProgress = ({
               ) : (
                 <Circle className="size-4" />
               )}
-              {step.label}
+              {t(step.label)}
               {step.id === "filling" && total > 0 && ` (${done}/${total})`}
             </li>
           )
@@ -132,24 +179,26 @@ export const JobProgress = ({
       </ol>
       {job.status === "queued" && (
         <p className="text-sm text-muted-foreground">
-          Waiting for the generation to start…
+          {t("Waiting for the generation to start…")}
         </p>
       )}
       {job.status === "failed" && (
         <>
           <Alert variant="destructive">
-            <AlertTitle>The generation failed</AlertTitle>
-            <AlertDescription>{job.error}</AlertDescription>
+            <AlertTitle>{t("The generation failed")}</AlertTitle>
+            <AlertDescription>
+              {job.error && translateStored(t, job.error)}
+            </AlertDescription>
           </Alert>
           <div className="flex gap-2">
             {job.retryable && (
               <Button onClick={retry} disabled={retrying}>
-                Retry, already paid
+                {t("Retry, already paid")}
               </Button>
             )}
             <Button asChild variant="outline">
               <Link href={job.botId ? `/app/bots/${job.botId}` : "/app"}>
-                Back
+                {t("Back")}
               </Link>
             </Button>
           </div>
@@ -160,11 +209,11 @@ export const JobProgress = ({
           <p>{job.result?.summary}</p>
           {job.result?.warnings.length ? (
             <Alert>
-              <AlertTitle>Warnings</AlertTitle>
+              <AlertTitle>{t("Warnings")}</AlertTitle>
               <AlertDescription>
                 <ul className="list-disc pl-4">
                   {job.result.warnings.map((warning) => (
-                    <li key={warning}>{warning}</li>
+                    <li key={warning}>{translateStored(t, warning)}</li>
                   ))}
                 </ul>
               </AlertDescription>
@@ -173,11 +222,13 @@ export const JobProgress = ({
           <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link href={`/app/bots/${job.botId}/launch`}>
-                {job.type === "create" ? "Launch your bot" : "Update your bot"}
+                {job.type === "create"
+                  ? t("Launch your bot")
+                  : t("Update your bot")}
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href={`/app/bots/${job.botId}`}>See the files</Link>
+              <Link href={`/app/bots/${job.botId}`}>{t("See the files")}</Link>
             </Button>
           </div>
         </div>

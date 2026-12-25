@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { parseBlocks, parseInline } from "@/lib/assistant/markdown"
 
-const Inlines = ({ text }: { text: string }) =>
+/** Inline markdown: `code`, **strong** and [links](/docs) */
+export const Inlines = ({ text }: { text: string }) =>
   parseInline(text).map((part, index) => {
     const key = `${index}${part.type}`
 

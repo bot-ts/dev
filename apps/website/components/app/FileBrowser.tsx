@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react"
 import type { PropsWithChildren } from "react"
 import { useState } from "react"
 import { FileTree } from "@/components/app/FileTree"
+import { useTranslate } from "@/components/i18n/I18nProvider"
 import {
   Sheet,
   SheetContent,
@@ -19,6 +20,7 @@ export const FileBrowser = ({
   selected,
   children,
 }: PropsWithChildren<{ botId: string; paths: string[]; selected: string }>) => {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const tree = (
     <FileTree
@@ -39,12 +41,12 @@ export const FileBrowser = ({
           <SheetTrigger className="flex h-12 items-center gap-2 border-b px-4 font-mono text-sm md:hidden">
             <span className="min-w-0 truncate">{selected}</span>
             <ChevronDown className="ml-auto size-4 shrink-0" />
-            <span className="sr-only">Choose a file</span>
+            <span className="sr-only">{t("Choose a file")}</span>
           </SheetTrigger>
           <SheetContent side="left" className="w-[85vw] overflow-y-auto p-4">
-            <SheetTitle className="mb-3">Files</SheetTitle>
+            <SheetTitle className="mb-3">{t("Files")}</SheetTitle>
             <SheetDescription className="sr-only">
-              Files of the bot
+              {t("Files of the bot")}
             </SheetDescription>
             {tree}
           </SheetContent>

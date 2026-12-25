@@ -1,25 +1,7 @@
-import type { ChatLine, Question } from "@/lib/marketing/types"
+import type { UseCases } from "@/lib/marketing/useCases/types"
 
-export interface UseCase {
-  slug: string
-  label: string
-  title: string
-  description: string
-  heading: string
-  lead: string
-  /** Fills the composer, ready to be edited */
-  prompt: string
-  channel: string
-  lines: ChatLine[]
-  /** What is worth telling in the description */
-  details: { title: string; text: string }[]
-  /** Changes to ask for later */
-  next: string[]
-  faq: Question[]
-}
-
-export const useCases: UseCase[] = [
-  {
+export const en: UseCases = {
+  ticket: {
     slug: "ticket-bot",
     label: "Ticket bot",
     title: "Custom Discord ticket bot for 1 €",
@@ -76,7 +58,7 @@ export const useCases: UseCase[] = [
       },
     ],
   },
-  {
+  leveling: {
     slug: "leveling-bot",
     label: "Leveling bot",
     title: "Custom Discord leveling bot for 1 €",
@@ -133,7 +115,7 @@ export const useCases: UseCase[] = [
       },
     ],
   },
-  {
+  economy: {
     slug: "economy-bot",
     label: "Economy bot",
     title: "Custom Discord economy bot for 1 €",
@@ -190,7 +172,7 @@ export const useCases: UseCase[] = [
       },
     ],
   },
-  {
+  poll: {
     slug: "poll-bot",
     label: "Poll bot",
     title: "Custom Discord poll bot for 1 €",
@@ -247,7 +229,7 @@ export const useCases: UseCase[] = [
       },
     ],
   },
-  {
+  application: {
     slug: "application-bot",
     label: "Application bot",
     title: "Custom Discord application bot for 1 €",
@@ -304,4 +286,4 @@ export const useCases: UseCase[] = [
       },
     ],
   },
-]
+}

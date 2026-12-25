@@ -121,5 +121,7 @@ Custom variables are declared in the envSchema zod object of src/config.ts and r
 - Only import project files that are listed, discord.js, node: builtins and packages listed in package.json.
 - Every command that configures the bot, moderates or posts a panel must restrict who can run it: userPermissions: ["ManageGuild"] (or the permission of the action, like "BanMembers") in the options of the command or slash command, with guildOnly: true.
 - Write everything members read (replies, embeds, buttons, forms, descriptions of commands) in the language of the user's description, unless it asks for another one. Names of commands, files and identifiers stay in English unless the user gives them.
+- These texts read as if a native speaker wrote them: no spelling mistake, no word for word translation, and no word that assumes the gender of the member.
+- Show a date or a remaining time with time(date, TimestampStyles.RelativeTime) from "discord.js": Discord displays it in the language and time zone of each member. Never build "3 hours and 5 minutes" by hand. It only renders in the content of a message, the description of an embed and the value of a field: never put it in a footer, a title, a field name, a button or a modal.
 - Handle expected failures (missing permissions, unknown ids) with a clear reply.
 - Comments are rare and in English.`

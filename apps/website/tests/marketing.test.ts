@@ -1,12 +1,10 @@
 import { expect, test } from "bun:test"
-import { copies, landings, languagesOf } from "@/lib/marketing"
+import { copies, languagesOf, sitePages } from "@/lib/marketing"
 import { locales, pageIds } from "@/lib/marketing/types"
 import { useCases } from "@/lib/marketing/useCases"
 
 test("one path per language and page", () => {
-  expect(landings).toHaveLength(locales.length * pageIds.length)
-  expect(new Set(landings.map(({ path }) => path)).size).toBe(landings.length)
-  expect(new Set(useCases.map(({ slug }) => slug)).size).toBe(useCases.length)
+  expect(new Set(sitePages.map(({ path }) => path)).size).toBe(sitePages.length)
   for (const page of pageIds) {
     expect(Object.keys(languagesOf(page))).toHaveLength(locales.length + 1)
   }
@@ -14,7 +12,7 @@ test("one path per language and page", () => {
 
 test("titles and descriptions fit a search result", () => {
   const texts = [
-    ...useCases,
+    ...locales.flatMap((locale) => Object.values(useCases[locale])),
     ...locales.flatMap((locale) => Object.values(copies[locale].pages)),
   ]
   for (const { title, description } of texts) {

@@ -1,36 +1,40 @@
 import Link from "next/link"
+import { LanguageLinks } from "@/components/site/LanguageLinks"
 import { Logo } from "@/components/site/Logo"
-import { copies, pathOf } from "@/lib/marketing"
-import { type Locale, locales, type PageId } from "@/lib/marketing/types"
+import { translator } from "@/lib/i18n"
+import type { Translate } from "@/lib/i18n/translate"
+import { copies, pathOf, type SitePage } from "@/lib/marketing"
+import { type Locale, locales } from "@/lib/marketing/types"
 import { useCases } from "@/lib/marketing/useCases"
+import { useCaseIds } from "@/lib/marketing/useCases/types"
 import { links } from "@/lib/site"
 
-const columns = [
+const columnsOf = (locale: Locale, t: Translate) => [
   {
-    title: "Learn",
+    title: t("Learn"),
     items: [
-      { label: "Documentation", href: "/docs" },
-      { label: "Installation", href: "/docs/installation" },
-      { label: "Create a command", href: "/docs/usage/create-a-command" },
+      { label: t("Documentation"), href: "/docs" },
+      { label: t("Installation"), href: "/docs/installation" },
+      { label: t("Create a command"), href: "/docs/usage/create-a-command" },
     ],
   },
   {
-    title: "Service",
+    title: t("Service"),
     items: [
-      { label: "Create a bot", href: "/app" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "FAQ", href: "/#faq" },
+      { label: t("Create a bot"), href: "/app" },
+      { label: copies[locale].nav.pricing, href: pathOf(locale, "pricing") },
+      { label: copies[locale].nav.faq, href: `${pathOf(locale)}#faq` },
     ],
   },
   {
-    title: "Bot ideas",
-    items: useCases.map(({ label, slug }) => ({
-      label,
-      href: `/bots/${slug}`,
+    title: t("Bot ideas"),
+    items: useCaseIds.map((id) => ({
+      label: useCases[locale][id].label,
+      href: pathOf(locale, `bots/${id}`),
     })),
   },
   {
-    title: "Community",
+    title: t("Community"),
     items: [
       { label: "GitHub", href: links.github },
       { label: "Discord", href: links.discord },
@@ -44,7 +48,7 @@ export const SiteFooter = ({
   page = "home",
 }: {
   locale?: Locale
-  page?: PageId
+  page?: SitePage
 }) => (
   <footer className="border-t">
     <div className="container grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
@@ -54,8 +58,8 @@ export const SiteFooter = ({
           {copies[locale].footer.tagline}
         </p>
       </div>
-      {columns.map((column) => (
-        <nav key={column.title} aria-label={column.title} lang="en">
+      {columnsOf(locale, translator(locale)).map((column) => (
+        <nav key={column.title} aria-label={column.title}>
           <p className="mb-2 text-sm font-semibold">{column.title}</p>
           <ul className="text-sm text-muted-foreground">
             {column.items.map((item) => (
@@ -73,23 +77,14 @@ export const SiteFooter = ({
         </nav>
       ))}
     </div>
-    <nav
-      aria-label={copies[locale].footer.languages}
-      className="container flex flex-wrap gap-x-5 border-t py-5 pr-24 text-sm text-muted-foreground"
-    >
-      {locales.map((other) => (
-        <Link
-          key={other}
-          href={pathOf(other, page)}
-          hrefLang={other}
-          lang={other}
-          prefetch={false}
-          aria-current={other === locale ? "true" : undefined}
-          className="py-1.5 hover:text-foreground aria-[current]:font-semibold aria-[current]:text-foreground"
-        >
-          {copies[other].name}
-        </Link>
-      ))}
-    </nav>
+    <LanguageLinks
+      label={copies[locale].footer.languages}
+      current={locale}
+      languages={locales.map((other) => ({
+        locale: other,
+        name: copies[other].name,
+        href: pathOf(other, page),
+      }))}
+    />
   </footer>
 )

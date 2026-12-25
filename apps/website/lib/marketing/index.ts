@@ -11,20 +11,52 @@ import {
   type PageId,
   pageIds,
 } from "@/lib/marketing/types"
+import { useCases } from "@/lib/marketing/useCases"
+import { type UseCaseId, useCaseIds } from "@/lib/marketing/useCases/types"
 import { siteName } from "@/lib/site"
 
 export const copies: Record<Locale, Copy> = { en, fr, es, de, pt }
 
-export const pathOf = (locale: Locale, page: PageId = "home") =>
-  `/${[locale === "en" ? "" : locale, copies[locale].pages[page].slug]
+export type SitePage = PageId | "pricing" | "bots" | `bots/${UseCaseId}`
+
+const pricingSlugs: Record<Locale, string> = {
+  en: "pricing",
+  fr: "tarifs",
+  es: "precios",
+  de: "preise",
+  pt: "precos",
+}
+
+const slugOf = (locale: Locale, page: SitePage) => {
+  if (page === "pricing") return pricingSlugs[locale]
+  if (page === "bots") return "bots"
+
+  const useCase = useCaseIds.find((id) => page === `bots/${id}`)
+  return useCase
+    ? `bots/${useCases[locale][useCase].slug}`
+    : copies[locale].pages[page as PageId].slug
+}
+
+export const pathOf = (locale: Locale, page: SitePage = "home") =>
+  `/${[locale === "en" ? "" : locale, slugOf(locale, page)]
     .filter(Boolean)
     .join("/")}`
 
-export const landings = locales.flatMap((locale) =>
-  pageIds.map((page) => ({ locale, page, path: pathOf(locale, page) })),
-)
+const pagesOf = <Page extends SitePage>(pages: readonly Page[]) =>
+  locales.flatMap((locale) =>
+    pages.map((page) => ({ locale, page, path: pathOf(locale, page) })),
+  )
 
-export const languagesOf = (page: PageId): Record<string, string> => ({
+export const landings = pagesOf(pageIds)
+
+export const sitePages = pagesOf<SitePage>([
+  ...pageIds,
+  "pricing",
+  "bots",
+  ...useCaseIds.map((id) => `bots/${id}` as const),
+])
+
+export const languagesOf = (page: SitePage): Record<string, string> => ({
   ...Object.fromEntries(
     locales.map((locale) => [locale, pathOf(locale, page)]),
   ),
@@ -34,34 +66,32 @@ export const languagesOf = (page: PageId): Record<string, string> => ({
 export const pageMetadata = ({
   title,
   description,
-  path,
-  locale = "en",
-  languages,
+  page,
+  locale,
 }: {
   title: string
   description: string
-  path: string
-  locale?: Locale
-  languages?: Record<string, string>
+  page: SitePage
+  locale: Locale
 }): Metadata => ({
   title,
   description,
-  alternates: { canonical: path, languages },
+  alternates: {
+    canonical: pathOf(locale, page),
+    languages: languagesOf(page),
+  },
   openGraph: {
     type: "website",
     siteName,
     title,
     description,
-    url: path,
+    url: pathOf(locale, page),
     locale: copies[locale].openGraphLocale,
     images: "/opengraph-image",
   },
 })
 
-export const landingMetadata = (locale: Locale, page: PageId) =>
-  pageMetadata({
-    ...copies[locale].pages[page],
-    path: pathOf(locale, page),
-    locale,
-    languages: languagesOf(page),
-  })
+export const landingMetadata = (locale: Locale, page: PageId) => {
+  const { title, description } = copies[locale].pages[page]
+  return pageMetadata({ title, description, page, locale })
+}

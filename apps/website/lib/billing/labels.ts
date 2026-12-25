@@ -1,13 +1,17 @@
 import type { JobType, Quota } from "@/lib/billing/quota"
+import type { Translate } from "@/lib/i18n/translate"
 
-export function priceLabel(quota: Quota, type: JobType) {
+export function priceLabel(t: Translate, quota: Quota, type: JobType) {
   const { used, included } =
     type === "create" ? quota.creations : quota.modifications
   const left = included - used
 
   if (left > 0) {
-    return `Included in Pro, ${left} of ${included} left this month.`
+    return t("Included in Pro, {left} of {included} left this month.", {
+      left,
+      included,
+    })
   }
 
-  return "1 €, paid with Stripe."
+  return t("1 €, paid with Stripe.")
 }

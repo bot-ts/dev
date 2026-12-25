@@ -1,16 +1,23 @@
 import type { PropsWithChildren } from "react"
+import { I18nProvider } from "@/components/i18n/I18nProvider"
+import { RememberLocale } from "@/components/i18n/RememberLocale"
 import { SiteFooter } from "@/components/site/SiteFooter"
 import { SiteHeader } from "@/components/site/SiteHeader"
-import type { Locale, PageId } from "@/lib/marketing/types"
+import { messagesOf } from "@/lib/i18n"
+import type { SitePage } from "@/lib/marketing"
+import type { Locale } from "@/lib/marketing/types"
 
 export const SiteShell = ({
   locale = "en",
   page = "home",
   children,
-}: PropsWithChildren<{ locale?: Locale; page?: PageId }>) => (
-  <div lang={locale} className="flex min-h-svh flex-col">
-    <SiteHeader locale={locale} />
-    <main className="flex-1">{children}</main>
-    <SiteFooter locale={locale} page={page} />
-  </div>
+}: PropsWithChildren<{ locale?: Locale; page?: SitePage }>) => (
+  <I18nProvider locale={locale} messages={messagesOf(locale, ["chrome"])}>
+    {locale !== "en" && <RememberLocale locale={locale} />}
+    <div lang={locale} className="flex min-h-svh flex-col">
+      <SiteHeader locale={locale} />
+      <main className="flex-1">{children}</main>
+      <SiteFooter locale={locale} page={page} />
+    </div>
+  </I18nProvider>
 )

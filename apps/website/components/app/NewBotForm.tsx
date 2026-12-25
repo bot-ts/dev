@@ -3,6 +3,7 @@
 import { Loader2, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useStartJob } from "@/components/app/useStartJob"
+import { useTranslate } from "@/components/i18n/I18nProvider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -76,6 +77,7 @@ export const NewBotForm = ({
   const [database, setDatabase] = useState("auto")
   const [prefix, setPrefix] = useState("")
   const start = useStartJob("/app/api/jobs")
+  const t = useTranslate()
 
   useEffect(() => {
     const saved = draft.read()
@@ -110,7 +112,7 @@ export const NewBotForm = ({
       }}
     >
       <Label htmlFor="prompt" className="sr-only">
-        Describe your bot
+        {t("Describe your bot")}
       </Label>
       <Textarea
         id="prompt"
@@ -121,19 +123,21 @@ export const NewBotForm = ({
         maxLength={10_000}
         rows={5}
         className="resize-none rounded-none border-0 bg-transparent p-5 text-base focus-visible:ring-0 sm:p-6 sm:text-lg"
-        placeholder="A bot with a coin economy: daily reward, balance, leaderboard and a shop with buttons."
+        placeholder={t(
+          "A bot with a coin economy: daily reward, balance, leaderboard and a shop with buttons.",
+        )}
       />
       <div className="grid grid-cols-2 gap-3 border-t p-5 sm:px-6 md:grid-cols-4">
         <Choice
           id="runtime"
-          label="Runtime"
+          label={t("Runtime")}
           value={runtime}
           onChange={selectRuntime}
           options={runtimes}
         />
         <Choice
           id="package-manager"
-          label="Package manager"
+          label={t("Package manager")}
           value={packageManager}
           onChange={setPackageManager}
           options={packageManagers}
@@ -141,19 +145,23 @@ export const NewBotForm = ({
         />
         <Choice
           id="database"
-          label="Database"
+          label={t("Database")}
           value={database}
           onChange={setDatabase}
-          options={databases}
+          options={databases.map((option) =>
+            option.value === "auto"
+              ? { ...option, label: t("Automatic") }
+              : option,
+          )}
         />
         <div className="space-y-1.5">
-          <Label htmlFor="prefix">Prefix</Label>
+          <Label htmlFor="prefix">{t("Prefix")}</Label>
           <Input
             id="prefix"
             value={prefix}
             onChange={(event) => setPrefix(event.target.value)}
             maxLength={5}
-            placeholder="Automatic"
+            placeholder={t("Automatic")}
           />
         </div>
       </div>
@@ -169,11 +177,13 @@ export const NewBotForm = ({
           ) : (
             <Sparkles className="size-4" />
           )}
-          Create the bot
+          {t("Create the bot")}
         </Button>
         <div className="text-sm text-muted-foreground">
           <p className="font-medium text-foreground">{price}</p>
-          <p>Never paste your Discord token, it goes in your .env file.</p>
+          <p>
+            {t("Never paste your Discord token, it goes in your .env file.")}
+          </p>
         </div>
       </div>
     </form>

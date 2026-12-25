@@ -1,5 +1,5 @@
 import { assistantCopies } from "@/lib/assistant/copy"
-import { copies, landings } from "@/lib/marketing"
+import { copies, sitePages } from "@/lib/marketing"
 import { useCases } from "@/lib/marketing/useCases"
 import { expect, test } from "./fixtures"
 
@@ -24,7 +24,7 @@ test("every localized page has its own title, canonical and languages", async ({
 }) => {
   const titles = new Set<string>()
 
-  for (const { path, locale, page } of landings) {
+  for (const { path, locale, page } of sitePages) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     const html = await response.text()
@@ -35,24 +35,21 @@ test("every localized page has its own title, canonical and languages", async ({
     )
     expect(html.match(/<h1/g), path).toHaveLength(1)
     expect(html).toContain(`lang="${locale}"`)
-    expect(html).toContain("application/ld+json")
-    expect(copies[locale].pages[page].title).toBeTruthy()
+    if (page !== "bots") expect(html).toContain("application/ld+json")
     titles.add(html.match(/<title>([^<]+)/)?.[1] ?? "")
   }
 
-  expect(titles.size).toBe(landings.length)
+  expect(titles.size).toBe(sitePages.length)
 })
 
 test("the public files list the new pages", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text()
   const llms = await (await request.get("/llms.txt")).text()
 
-  for (const { slug } of useCases) {
-    expect(sitemap).toContain(`/bots/${slug}<`)
+  for (const { slug } of Object.values(useCases.en)) {
     expect(llms).toContain(`/bots/${slug})`)
   }
-  for (const { path } of landings) expect(sitemap).toContain(`${path}<`)
-  expect(sitemap).toContain("/pricing<")
+  for (const { path } of sitePages) expect(sitemap).toContain(`${path}<`)
 })
 
 test("the visitor changes the language", async ({ page }) => {
@@ -74,7 +71,7 @@ test("a bot idea is edited and followed to the app", async ({
   await account.subscribe()
   await page.goto("/bots/ticket-bot")
   const composer = page.getByRole("main").getByRole("textbox").first()
-  await expect(composer).toHaveValue(useCases[0].prompt)
+  await expect(composer).toHaveValue(useCases.en.ticket.prompt)
 
   const idea = "A ticket bot for my bakery, with a croissant on each button."
   await expect(async () => {

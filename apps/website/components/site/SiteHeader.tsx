@@ -4,6 +4,7 @@ import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
 import { Logo } from "@/components/site/Logo"
 import { MobileMenu } from "@/components/site/MobileMenu"
 import { Button } from "@/components/ui/button"
+import { translator } from "@/lib/i18n"
 import { copies, pathOf } from "@/lib/marketing"
 import type { Locale } from "@/lib/marketing/types"
 import { links } from "@/lib/site"
@@ -14,10 +15,7 @@ const navigationOf = (locale: Locale) => {
 
   return [
     { href: "/docs", label: nav.docs },
-    {
-      href: locale === "en" ? "/pricing" : `${home}#pricing`,
-      label: nav.pricing,
-    },
+    { href: pathOf(locale, "pricing"), label: nav.pricing },
     { href: `${home}#faq`, label: nav.faq },
   ]
 }
@@ -30,7 +28,10 @@ export const SiteHeader = ({ locale = "en" }: { locale?: Locale }) => {
     <header className="sticky top-0 z-40 border-b bg-background">
       <div className="container flex h-16 items-center gap-2">
         <Logo href={pathOf(locale)} />
-        <nav aria-label="Main" className="ml-6 hidden items-center md:flex">
+        <nav
+          aria-label={translator(locale)("Main")}
+          className="ml-6 hidden items-center md:flex"
+        >
           {navigation.map((item) => (
             <Link
               key={item.href}

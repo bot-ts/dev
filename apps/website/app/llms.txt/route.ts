@@ -25,7 +25,7 @@ export function GET() {
       link(pages[id].title, pathOf("en", id), pages[id].description),
     ),
     link("Pricing", "/pricing"),
-    ...useCases.map(({ title, slug, description }) =>
+    ...Object.values(useCases.en).map(({ title, slug, description }) =>
       link(title, `/bots/${slug}`, description),
     ),
     "",

@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react"
 import Link from "next/link"
 import { useRef, useState } from "react"
+import { useTranslate } from "@/components/i18n/I18nProvider"
 import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,6 +24,7 @@ export const MobileMenu = ({
   title: string
   create: string
 }) => {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const close = () => setOpen(false)
@@ -34,7 +36,7 @@ export const MobileMenu = ({
           ref={trigger}
           variant="ghost"
           size="icon"
-          aria-label="Open the menu"
+          aria-label={t("Open the menu")}
         >
           <Menu className="size-5" />
         </Button>
@@ -49,8 +51,10 @@ export const MobileMenu = ({
         className="flex w-[min(20rem,85vw)] flex-col gap-6"
       >
         <SheetTitle>{title}</SheetTitle>
-        <SheetDescription className="sr-only">Site navigation</SheetDescription>
-        <nav aria-label="Main" className="-mx-3 flex flex-col">
+        <SheetDescription className="sr-only">
+          {t("Site navigation")}
+        </SheetDescription>
+        <nav aria-label={t("Main")} className="-mx-3 flex flex-col">
           {navigation.map((item) => (
             <Link
               key={item.href}
@@ -72,7 +76,7 @@ export const MobileMenu = ({
             <GitHubIcon className="size-5" /> GitHub
           </a>
           <a href={links.discord} className="flex items-center gap-3 py-2.5">
-            <DiscordIcon className="size-5" /> Discord server
+            <DiscordIcon className="size-5" /> {t("Discord server")}
           </a>
         </div>
       </SheetContent>

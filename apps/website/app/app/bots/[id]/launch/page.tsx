@@ -3,12 +3,16 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { LaunchGuide } from "@/components/app/LaunchGuide"
+import { getTranslate } from "@/lib/i18n/server"
 import { launchInfo } from "@/lib/launch/info"
 import { RUNTIMES } from "@/lib/launch/kit"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
-export const metadata: Metadata = { title: "Launch your bot" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslate()
+  return { title: t("Launch your bot") }
+}
 
 export default async function LaunchPage({
   params,
@@ -16,6 +20,7 @@ export default async function LaunchPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  const t = await getTranslate()
   const user = await requireUser(`/app/bots/${encodeURIComponent(id)}/launch`)
   const bot = await prisma.bot.findFirst({
     where: { id, userId: user.id },
@@ -34,11 +39,12 @@ export default async function LaunchPage({
           <ArrowLeft className="size-4" /> {bot.name}
         </Link>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Launch your bot
+          {t("Launch your bot")}
         </h1>
         <p className="mt-2 text-muted-foreground">
-          From the zip to a bot online on your server. No code to write: allow
-          about 15 minutes for the first three steps.
+          {t(
+            "From the zip to a bot online on your server. No code to write: allow about 15 minutes for the first three steps.",
+          )}
         </p>
       </div>
       <LaunchGuide
