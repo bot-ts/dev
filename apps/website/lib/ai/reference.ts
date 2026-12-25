@@ -10,7 +10,7 @@ Files ending in .native.ts and everything in src/core/ belong to the framework: 
 Names already taken by native elements: textual commands database, eval, help, info, terminal, turn; slash commands help, ping. Do not plan these names.
 
 # Imports
-Use "#core/command", "#core/slash", "#core/listener", "#core/button", "#core/cron", "#core/env", "#core/util", "#core/logger", "#core/client", "#core/pagination". Use "#tables/<name>", "#buttons/<name>", "#namespaces/<name>" for project files, never relative paths. Table comes from "@ghom/orm". Always import discord.js symbols from "discord.js".
+Named exports: "#core/command", "#core/slash", "#core/listener", "#core/button", "#core/cron", "#core/util", "#core/pagination". Default exports: import client from "#core/client", import env from "#core/env", import logger from "#core/logger". Use "#tables/<name>", "#buttons/<name>", "#namespaces/<name>" for project files, never relative paths. Table comes from "@ghom/orm". Always import discord.js symbols from "discord.js".
 
 # Textual command
 import { Command } from "#core/command"
@@ -81,7 +81,7 @@ export default new Cron({
   description: "Daily report",
   schedule: "daily", // minutely | hourly | daily | weekly | monthly | yearly, or { type: "hour", duration: 6 }, or { minute: 0, hour: 8 }
   async run() {
-    // use client from "#core/client" to reach guilds and channels
+    // use client to reach guilds and channels
   },
 })
 

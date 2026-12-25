@@ -1,15 +1,17 @@
 /**
- * Generate a bot with the real model and print what was written, without
- * touching the database. Needs AI_GATEWAY_API_KEY or VERCEL_OIDC_TOKEN.
- * Usage: bun scripts/generate.ts "a bot which..."
+ * Generate a bot with the real model in a directory, without touching the
+ * database. Needs AI_GATEWAY_API_KEY or VERCEL_OIDC_TOKEN.
+ * Usage: bun scripts/generate.ts "a bot which..." ./my-bot
  */
+import { mkdir, writeFile } from "node:fs/promises"
+import path from "node:path"
 import { createGatewayClient } from "@/lib/ai/gateway"
 import { generateBot } from "@/lib/generation/pipeline"
 
-const prompt = process.argv[2]
+const [prompt, directory] = process.argv.slice(2)
 
-if (!prompt) {
-  console.error("A prompt is required")
+if (!prompt || !directory) {
+  console.error("A prompt and a directory are required")
   process.exit(1)
 }
 
@@ -38,8 +40,8 @@ console.log(
   `${Math.round((Date.now() - startedAt) / 1000)} s, ${JSON.stringify(total)}`,
 )
 
-for (const { path, content } of bot.files) {
-  if (!/^src\/(?!core\/).*(?<!\.native)\.ts$/.test(path)) continue
-  if (/^src\/(index|index\.test|types)\.ts$/.test(path)) continue
-  console.log(`\n=== ${path}\n${content}`)
+for (const file of bot.files) {
+  const target = path.join(directory, file.path)
+  await mkdir(path.dirname(target), { recursive: true })
+  await writeFile(target, file.content)
 }

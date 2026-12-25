@@ -1,92 +1,74 @@
-import {
-  Boxes,
-  Check,
-  Container,
-  Database,
-  FileCode,
-  Gauge,
-  LayoutDashboard,
-  RefreshCw,
-  Sparkles,
-  SquareTerminal,
-  Zap,
-} from "lucide-react"
+import { Check, Plus } from "lucide-react"
 import Link from "next/link"
+import { codeToHtml } from "shiki"
 import { InstallCommand } from "@/components/site/InstallCommand"
-import { GitHubIcon } from "@/components/site/icons"
+import { LogoMark } from "@/components/site/Logo"
+import { Showcase } from "@/components/site/Showcase"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { renderMarkdown } from "@/lib/docs/render"
-import { links } from "@/lib/site"
+import { showcase } from "@/lib/showcase"
 import { cn } from "@/lib/utils"
 
 const features = [
   {
-    icon: Zap,
-    title: "Multi-runtime",
-    text: "Runs on Node.js, Bun and Deno, with npm, yarn, pnpm or bun as package manager.",
+    title: "Write",
+    items: [
+      {
+        title: "File-based",
+        text: "Drop a file in the right folder and it is loaded, with hot reload in development.",
+      },
+      {
+        title: "Typed arguments",
+        text: "Positionals, options, flags and rest for text commands, typed up to your code.",
+      },
+      {
+        title: "Built-in ORM",
+        text: "Typed tables with caching and migrations, on SQLite, PostgreSQL or MySQL.",
+      },
+    ],
   },
   {
-    icon: SquareTerminal,
-    title: "CLI generation",
-    text: "Create projects, commands, listeners, buttons, crons and tables with one command.",
+    title: "Run",
+    items: [
+      {
+        title: "Any runtime",
+        text: "Node.js, Bun or Deno, with npm, yarn, pnpm or bun.",
+      },
+      {
+        title: "Local dashboard",
+        text: "An optional secured page to watch your bot and switch its features per server.",
+      },
+      {
+        title: "Batteries included",
+        text: "Help command, owner commands, pagination and logs are already there.",
+      },
+    ],
   },
   {
-    icon: FileCode,
-    title: "File-based architecture",
-    text: "Drop a file in the right folder and it is loaded. Path aliases keep imports clean.",
-  },
-  {
-    icon: Gauge,
-    title: "Typed arguments",
-    text: "Type-safe shell-like arguments for textual commands: positionals, options, flags and rest.",
-  },
-  {
-    icon: Database,
-    title: "Built-in ORM",
-    text: "Knex-based typed ORM with caching, for SQLite, PostgreSQL and MySQL.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Local dashboard",
-    text: "Optional secured web dashboard to monitor and manage your running bot.",
-  },
-  {
-    icon: Boxes,
-    title: "Ready to use",
-    text: "Owner commands, system listeners, pagination, help command and logging included.",
-  },
-  {
-    icon: RefreshCw,
-    title: "Framework updates",
-    text: "Stay up to date with the integrated updater, while every file remains editable.",
-  },
-  {
-    icon: Container,
-    title: "Deploy anywhere",
-    text: "Dockerfile, compose file and GitHub Actions type checks are generated for you.",
+    title: "Ship",
+    items: [
+      {
+        title: "Generators",
+        text: "The CLI creates projects, commands, listeners, buttons, crons and tables.",
+      },
+      {
+        title: "Updates",
+        text: "Update the framework with one command and keep the files you changed.",
+      },
+      {
+        title: "Docker and CI",
+        text: "A Dockerfile, a compose file and type checks on GitHub come with each project.",
+      },
+    ],
   },
 ]
 
-const sample = `\`\`\`typescript
-// src/commands/hello.ts
-import { Command } from "#core/command"
-
-export default new Command({
-  name: "hello",
-  description: "Greets the author",
-  channelType: "all",
-  async run(message) {
-    await message.channel.send(\`Hello \${message.author}!\`)
-  },
-})
-\`\`\``
+const written = [
+  "src/tables/wallet.ts",
+  "src/listeners/coins.messageCreate.ts",
+  "src/slash/balance.ts",
+  "src/slash/shop.ts",
+  "src/buttons/buy.ts",
+]
 
 const plans = [
   {
@@ -159,159 +141,206 @@ const faq = [
   },
 ]
 
-const Heading = ({ title, text }: { title: string; text?: string }) => (
-  <div className="mx-auto mb-10 max-w-2xl text-center">
-    <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
-    {text && <p className="mt-3 text-muted-foreground">{text}</p>}
-  </div>
-)
-
 export default async function HomePage() {
-  const sampleHtml = await renderMarkdown(sample, "README.md")
+  const items = await Promise.all(
+    showcase.map(async (item) => ({
+      ...item,
+      html: await codeToHtml(item.code, {
+        lang: "typescript",
+        themes: { light: "github-light", dark: "github-dark" },
+        defaultColor: false,
+      }),
+    })),
+  )
 
   return (
     <>
-      <section className="relative overflow-hidden border-b">
+      <section className="relative">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-40 h-[32rem] bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.18),transparent_65%)]"
+          className="absolute inset-x-0 bottom-40 top-0 bg-brand"
         />
-        <div className="container relative flex flex-col items-center py-16 text-center sm:py-24">
-          <p className="mb-5 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-            TypeScript framework for discord.js
-          </p>
-          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
-            Build Discord bots,{" "}
-            <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
-              not boilerplate
-            </span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            bot.ts gives you a file-based architecture, a CLI, a typed ORM and a
-            local dashboard, on Node.js, Bun or Deno.
-          </p>
-          <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="gap-2">
-              <Link href="/app" prefetch={false}>
-                <Sparkles className="size-4" /> Create a bot from a prompt
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/docs/installation">Get started</Link>
-            </Button>
-          </div>
-          <div className="mt-10 flex w-full justify-center">
-            <InstallCommand />
-          </div>
-        </div>
-      </section>
-
-      <section className="container py-16 sm:py-20">
-        <Heading
-          title="Everything a bot needs"
-          text="Configured from the first minute, editable down to the last file."
-        />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
-              <Card className="h-full">
-                <CardHeader>
-                  <Icon className="mb-2 size-6 text-primary" />
-                  <CardTitle>{title}</CardTitle>
-                  <CardDescription>{text}</CardDescription>
-                </CardHeader>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="border-y bg-muted/30">
-        <div className="container grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2">
-          <div className="min-w-0">
-            <h2 className="text-3xl font-bold tracking-tight">
-              One file, one command
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Generate a command with <code className="font-mono">bot add</code>
-              , write its logic, and it is loaded. Slash commands, listeners,
-              buttons and crons work the same way.
-            </p>
-            <Button asChild variant="outline" className="mt-6">
-              <Link href="/docs/usage/create-a-command">Command guide</Link>
-            </Button>
-          </div>
-          <div
-            className="min-w-0 [&_.shiki]:bg-background"
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: highlighted from a constant
-            dangerouslySetInnerHTML={{ __html: sampleHtml }}
-          />
-        </div>
-      </section>
-
-      <section id="pricing" className="container py-16 sm:py-20">
-        <Heading
-          title="Pricing"
-          text="The framework is free. Pay only for bots generated from a prompt."
-        />
-        <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-3">
-          {plans.map((plan) => (
-            <Card
-              key={plan.name}
-              className={cn(
-                "flex flex-col",
-                plan.highlighted && "border-primary ring-1 ring-primary",
-              )}
-            >
-              <CardHeader>
-                <CardTitle>{plan.name}</CardTitle>
-                <CardDescription>{plan.text}</CardDescription>
-                <p className="pt-3">
-                  <span className="text-4xl font-bold">{plan.price}</span>{" "}
-                  <span className="text-muted-foreground">{plan.unit}</span>
-                </p>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col justify-between gap-6">
-                <ul className="space-y-2 text-sm">
-                  {plan.perks.map((perk) => (
-                    <li key={perk} className="flex gap-2">
-                      <Check className="size-4 shrink-0 text-primary" />
-                      {perk}
-                    </li>
-                  ))}
-                </ul>
+        <div className="container relative pt-14 text-white sm:pt-20">
+          <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div>
+              <h1 className="text-balance text-[2.75rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+                Build Discord bots, not boilerplate
+              </h1>
+              <p className="mt-6 max-w-xl text-lg text-white/90">
+                bot.ts is a TypeScript framework for discord.js. One file is one
+                feature, and the CLI writes the first draft.
+              </p>
+            </div>
+            <div className="space-y-6">
+              <InstallCommand />
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <Button
                   asChild
-                  variant={plan.highlighted ? "default" : "outline"}
+                  size="lg"
+                  className="bg-white text-blue-700 hover:bg-white/90"
                 >
-                  <Link href={plan.cta.href} prefetch={false}>
-                    {plan.cta.label}
+                  <Link href="/docs/installation">Get started</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  className="bg-white/15 text-white hover:bg-white/25"
+                >
+                  <Link href="/app" prefetch={false}>
+                    Create from a prompt
                   </Link>
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+          </div>
+          <div className="mt-12 sm:mt-16">
+            <Showcase items={items} />
+          </div>
+        </div>
+      </section>
+
+      <section className="container py-20 sm:py-28">
+        <h2 className="max-w-2xl text-balance text-3xl font-bold tracking-tight sm:text-5xl">
+          Everything a bot needs, and every file is yours
+        </h2>
+        <div className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8 lg:gap-12">
+          {features.map((group) => (
+            <div key={group.title}>
+              <h3 className="border-b-2 border-primary pb-3 text-xl font-bold text-primary">
+                {group.title}
+              </h3>
+              <dl className="divide-y">
+                {group.items.map((item) => (
+                  <div key={item.title} className="py-5">
+                    <dt className="font-semibold">{item.title}</dt>
+                    <dd className="mt-1 text-muted-foreground">{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="container max-w-3xl pb-16 sm:pb-20">
-        <Heading title="Frequently asked questions" />
-        <div className="divide-y rounded-xl border">
-          {faq.map(({ question, answer }) => (
-            <details key={question} className="group px-5 py-4">
-              <summary className="cursor-pointer font-medium">
-                {question}
-              </summary>
-              <p className="mt-2 text-muted-foreground">{answer}</p>
-            </details>
+      <section className="bg-muted">
+        <div className="container grid items-center gap-10 py-20 sm:py-28 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">
+              Or describe it, and get the project
+            </h2>
+            <p className="mt-5 max-w-lg text-lg text-muted-foreground">
+              Write what your bot should do. You get a complete bot.ts project,
+              to download or push to GitHub, then to change by hand or with
+              another prompt.
+            </p>
+            <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
+              <Link href="/app" prefetch={false}>
+                Create a bot for 1 €
+              </Link>
+            </Button>
+          </div>
+          <div className="space-y-4">
+            <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-brand px-5 py-4 text-white">
+              Members earn coins when they talk. Add /balance, and a shop where
+              they buy roles with buttons.
+            </p>
+            <div className="flex items-end gap-3">
+              <LogoMark className="logo-awake size-10 shrink-0" />
+              <ul className="min-w-0 flex-1 rounded-2xl rounded-bl-md border bg-card px-5 py-4 font-mono text-[13px] leading-7">
+                {written.map((path) => (
+                  <li key={path} className="flex items-center gap-2.5">
+                    <Check className="size-4 shrink-0 text-primary" />
+                    <span className="truncate">{path}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" className="container py-20 sm:py-28">
+        <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">
+          The framework is free
+        </h2>
+        <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+          You only pay for the bots generated from a prompt.
+        </p>
+        <div className="mt-12 grid overflow-hidden rounded-2xl border lg:grid-cols-3">
+          {plans.map((plan) => (
+            <div
+              key={plan.name}
+              className={cn(
+                "flex flex-col p-6 sm:p-8",
+                plan.highlighted
+                  ? "bg-brand text-white"
+                  : "border-b lg:border-b-0 lg:border-r",
+              )}
+            >
+              <h3 className="text-xl font-bold">{plan.name}</h3>
+              <p
+                className={cn(
+                  "mt-1",
+                  plan.highlighted ? "text-white/90" : "text-muted-foreground",
+                )}
+              >
+                {plan.text}
+              </p>
+              <p className="mt-6 flex items-baseline gap-2">
+                <span className="font-display text-5xl font-extrabold">
+                  {plan.price}
+                </span>
+                {plan.unit}
+              </p>
+              <ul className="mb-8 mt-6 space-y-2.5">
+                {plan.perks.map((perk) => (
+                  <li key={perk} className="flex gap-2.5">
+                    <Check
+                      className={cn(
+                        "mt-1 size-4 shrink-0",
+                        !plan.highlighted && "text-primary",
+                      )}
+                    />
+                    {perk}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                asChild
+                size="lg"
+                variant={plan.highlighted ? "default" : "outline"}
+                className={cn(
+                  "mt-auto",
+                  plan.highlighted &&
+                    "bg-white text-blue-700 hover:bg-white/90",
+                )}
+              >
+                <Link href={plan.cta.href} prefetch={false}>
+                  {plan.cta.label}
+                </Link>
+              </Button>
+            </div>
           ))}
         </div>
-        <div className="mt-12 flex justify-center">
-          <Button asChild variant="outline" size="lg" className="gap-2">
-            <a href={links.github}>
-              <GitHubIcon className="size-4" /> Contribute on GitHub
-            </a>
-          </Button>
+      </section>
+
+      <section
+        id="faq"
+        className="container grid gap-8 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16"
+      >
+        <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">
+          Questions
+        </h2>
+        <div className="divide-y border-y">
+          {faq.map(({ question, answer }) => (
+            <details key={question} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                {question}
+                <Plus className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" />
+              </summary>
+              <p className="max-w-prose pb-6 text-muted-foreground">{answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </>

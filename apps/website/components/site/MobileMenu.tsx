@@ -1,0 +1,62 @@
+"use client"
+
+import { Menu } from "lucide-react"
+import Link from "next/link"
+import { useState } from "react"
+import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { links, navigation } from "@/lib/site"
+
+export const MobileMenu = () => {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Open the menu">
+          <Menu className="size-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="right"
+        className="flex w-[min(20rem,85vw)] flex-col gap-6"
+      >
+        <SheetTitle>Menu</SheetTitle>
+        <SheetDescription className="sr-only">Site navigation</SheetDescription>
+        <nav aria-label="Main" className="-mx-3 flex flex-col">
+          {navigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={close}
+              className="rounded-lg px-3 py-3 font-display text-xl font-semibold hover:bg-accent"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <Button asChild size="lg">
+          <Link href="/app" prefetch={false} onClick={close}>
+            Create a bot
+          </Link>
+        </Button>
+        <div className="mt-auto flex flex-col gap-1 border-t pt-4 text-sm text-muted-foreground">
+          <a href={links.github} className="flex items-center gap-3 py-2.5">
+            <GitHubIcon className="size-5" /> GitHub
+          </a>
+          <a href={links.discord} className="flex items-center gap-3 py-2.5">
+            <DiscordIcon className="size-5" /> Discord server
+          </a>
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
