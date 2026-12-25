@@ -1,6 +1,6 @@
 {
   "name": "@ghom/bot.ts",
-  "version": "v10.0.0-Chroma",
+  "version": "v10.0.1-Chroma",
   "author": "ghom",
   "description": "A Discord bot in TypeScript made with [bot.ts](https://ghom.gitbook.io/bot-ts/)",
   "main": "dist/index.js",
@@ -97,7 +97,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
-    "openai": "^7.82.1",
+    "openai": "^7.80.0",
     "@ghom/bot.ts-cli": "workspace:*",
     "@rollup/plugin-alias": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
@@ -109,7 +109,7 @@
     "discord-api-types": "^0.38.64",
     "fast-glob": "3.3.3",
     "git-commit-info": "2.0.2",
-    "rollup": "^5.2.1",
+    "rollup": "^5.2.0",
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {

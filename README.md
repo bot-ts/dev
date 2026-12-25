@@ -66,7 +66,13 @@ bun run release:list
 bun run release --dry-run
 ```
 
-In the monorepo, packages expose `src` as types, so nothing has to be built during development. The release script points the types to `dist` in the published packages only. To test the packages outside the monorepo, write them to `pack/`:
+In the monorepo, packages expose `src` as types, so nothing has to be built during development. The release script points the types to `dist` in the published packages only. When the dependencies of `apps/framework` or the version of a `@ghom/*` package change, regenerate the lockfiles shipped with the template. The `@ghom/*` versions must already be on npm, and every package manager of `compatibility.json` must be installed (`bun lockfiles deno` runs a single one):
+
+```bash
+bun lockfiles
+```
+
+To test the packages outside the monorepo, write them to `pack/`:
 
 ```bash
 bun run release --pack
