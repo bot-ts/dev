@@ -2,7 +2,7 @@
 
 import { Menu } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
 import { Button } from "@/components/ui/button"
 import {
@@ -16,17 +16,28 @@ import { links, navigation } from "@/lib/site"
 
 export const MobileMenu = () => {
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   const close = () => setOpen(false)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Open the menu">
+        <Button
+          ref={trigger}
+          variant="ghost"
+          size="icon"
+          aria-label="Open the menu"
+        >
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
       <SheetContent
         side="right"
+        onCloseAutoFocus={(event) => {
+          // the default focus scrolls the page away from the anchor
+          event.preventDefault()
+          trigger.current?.focus({ preventScroll: true })
+        }}
         className="flex w-[min(20rem,85vw)] flex-col gap-6"
       >
         <SheetTitle>Menu</SheetTitle>

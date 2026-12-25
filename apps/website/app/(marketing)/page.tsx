@@ -164,11 +164,12 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div>
               <h1 className="text-balance text-[2.75rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-                Build Discord bots, not boilerplate
+                Every file teaches your bot a new trick
               </h1>
               <p className="mt-6 max-w-xl text-lg text-white/90">
-                bot.ts is a TypeScript framework for discord.js. One file is one
-                feature, and the CLI writes the first draft.
+                bot.ts is the TypeScript framework for discord.js where a
+                command, a button or a scheduled task is just one file. The CLI
+                writes the first draft.
               </p>
             </div>
             <div className="space-y-6">
@@ -223,7 +224,7 @@ export default async function HomePage() {
       </section>
 
       <section className="bg-muted">
-        <div className="container grid items-center gap-10 py-20 sm:py-28 lg:grid-cols-2 lg:gap-16">
+        <div className="container grid grid-cols-1 items-center gap-10 py-20 sm:py-28 lg:grid-cols-2 lg:gap-16">
           <div>
             <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">
               Or describe it, and get the project
@@ -326,7 +327,7 @@ export default async function HomePage() {
 
       <section
         id="faq"
-        className="container grid gap-8 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16"
+        className="container grid grid-cols-1 gap-8 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">
           Questions

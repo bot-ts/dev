@@ -91,6 +91,10 @@
 }
 
 @layer components {
+  .container {
+    @apply sm:px-6 lg:px-8;
+  }
+
   .docs-content {
     @apply break-words;
 
