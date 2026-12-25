@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/form"
@@ -28,7 +29,9 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm p-6">
-        <h1 className="text-xl font-semibold">bot.ts dashboard</h1>
+        <h1 className="text-xl">
+          <Logo />
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Paste the access token printed in your bot logs, or your{" "}
           <code>DASHBOARD_SECRET</code>.

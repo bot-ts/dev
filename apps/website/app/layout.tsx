@@ -16,7 +16,10 @@ export const metadata: Metadata = {
     template: `%s - ${siteName}`,
   },
   description: siteDescription,
-  icons: { icon: "/favicon.png", apple: "/icon.png" },
+  icons: {
+    icon: { url: "/icon.svg", type: "image/svg+xml" },
+    apple: "/apple-icon.png",
+  },
   openGraph: {
     type: "website",
     siteName,
