@@ -32,10 +32,10 @@ Without subscription, creating a bot costs 1 € and each modification 1 €. **
 
 1. A job is created, `queued` when covered, else `awaiting_payment` with a Stripe Checkout session which the webhook turns into `queued`.
 2. `POST /app/api/jobs/[id]/run` (header `x-jobs-secret`) answers at once and runs the job after the response, for up to 800 s (`maxDuration`, check the limit of your Vercel plan). Polling the job triggers it again if the first call was lost.
-3. Claude plans the bot (structured output), `@ghom/bot.ts-cli` scaffolds it from `apps/framework`, Claude fills each file (3 at a time), and every file is parsed and its imports checked, with one repair round (`lib/generation`). The files written are then formatted with Prettier in the style of the template, Biome not being available in the functions.
+3. The model plans the bot (structured output), `@ghom/bot.ts-cli` scaffolds it from `apps/framework`, the model fills each file (3 at a time), and every file is parsed and its imports checked, with one repair round (`lib/generation`). The files written are then formatted with Prettier in the style of the template, Biome not being available in the functions.
 4. Files are stored in Postgres with one revision per job. Token usage is recorded on the job.
 
-`lib/ai/client.ts` is the interface of the model. `lib/ai/claude.ts` implements it, `lib/ai/fake.ts` is used by the tests and by `AI_FAKE=1`, which runs the whole flow locally without an API key (refused when `NODE_ENV=production`).
+`lib/ai/client.ts` is the interface of the model. `lib/ai/gateway.ts` implements it with the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which deployments reach with their OIDC token. The default model (`AI_MODEL`) and its fallback are covered by the Vercel Token Pass: once its allowance is used up, requests are billed to the AI Gateway credits, or fail when there are none. `lib/ai/fake.ts` is used by the tests and by `AI_FAKE=1`, which runs the whole flow locally without an API key (refused when `NODE_ENV=production`).
 
 The function bundle of these routes includes the template, listed in `next.config.ts`. Keep these globs narrow: a broad one follows the `node_modules` links of the monorepo and traces hundreds of megabytes.
 
