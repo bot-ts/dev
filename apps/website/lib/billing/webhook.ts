@@ -42,7 +42,10 @@ async function syncSubscription(
     status: subscription.status,
     currentPeriodStart: new Date(item.current_period_start * 1000),
     currentPeriodEnd: new Date(item.current_period_end * 1000),
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    // the customer portal schedules the end with `cancel_at` only
+    cancelAtPeriodEnd: Boolean(
+      subscription.cancel_at_period_end || subscription.cancel_at,
+    ),
     lastEventAt: eventDate,
   }
 
