@@ -1,8 +1,9 @@
 "use client"
 
 import { Loader2, Sparkles } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useStartJob } from "@/components/app/useStartJob"
+import { useTranslate } from "@/components/i18n/I18nProvider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { draft } from "@/lib/draft"
 
 const runtimes = [
   { value: "node", label: "Node.js" },
@@ -62,13 +64,25 @@ function Choice({
   )
 }
 
-export const NewBotForm = ({ price }: { price: string }) => {
-  const [prompt, setPrompt] = useState("")
+export const NewBotForm = ({
+  price,
+  initialPrompt = "",
+}: {
+  price: string
+  initialPrompt?: string
+}) => {
+  const [prompt, setPrompt] = useState(initialPrompt)
   const [runtime, setRuntime] = useState("node")
   const [packageManager, setPackageManager] = useState("npm")
   const [database, setDatabase] = useState("auto")
   const [prefix, setPrefix] = useState("")
   const start = useStartJob("/app/api/jobs")
+  const t = useTranslate()
+
+  useEffect(() => {
+    const saved = draft.read()
+    if (saved) setPrompt((current) => current || saved)
+  }, [])
 
   const selectRuntime = (value: string) => {
     setRuntime(value)
@@ -86,6 +100,7 @@ export const NewBotForm = ({ price }: { price: string }) => {
       className="overflow-hidden rounded-2xl border border-input bg-card focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
       onSubmit={(event) => {
         event.preventDefault()
+        draft.clear()
         start.mutate({
           type: "create",
           prompt,
@@ -97,7 +112,7 @@ export const NewBotForm = ({ price }: { price: string }) => {
       }}
     >
       <Label htmlFor="prompt" className="sr-only">
-        Describe your bot
+        {t("Describe your bot")}
       </Label>
       <Textarea
         id="prompt"
@@ -108,19 +123,21 @@ export const NewBotForm = ({ price }: { price: string }) => {
         maxLength={10_000}
         rows={5}
         className="resize-none rounded-none border-0 bg-transparent p-5 text-base focus-visible:ring-0 sm:p-6 sm:text-lg"
-        placeholder="A bot with a coin economy: daily reward, balance, leaderboard and a shop with buttons."
+        placeholder={t(
+          "A bot with a coin economy: daily reward, balance, leaderboard and a shop with buttons.",
+        )}
       />
       <div className="grid grid-cols-2 gap-3 border-t p-5 sm:px-6 md:grid-cols-4">
         <Choice
           id="runtime"
-          label="Runtime"
+          label={t("Runtime")}
           value={runtime}
           onChange={selectRuntime}
           options={runtimes}
         />
         <Choice
           id="package-manager"
-          label="Package manager"
+          label={t("Package manager")}
           value={packageManager}
           onChange={setPackageManager}
           options={packageManagers}
@@ -128,19 +145,23 @@ export const NewBotForm = ({ price }: { price: string }) => {
         />
         <Choice
           id="database"
-          label="Database"
+          label={t("Database")}
           value={database}
           onChange={setDatabase}
-          options={databases}
+          options={databases.map((option) =>
+            option.value === "auto"
+              ? { ...option, label: t("Automatic") }
+              : option,
+          )}
         />
         <div className="space-y-1.5">
-          <Label htmlFor="prefix">Prefix</Label>
+          <Label htmlFor="prefix">{t("Prefix")}</Label>
           <Input
             id="prefix"
             value={prefix}
             onChange={(event) => setPrefix(event.target.value)}
             maxLength={5}
-            placeholder="Automatic"
+            placeholder={t("Automatic")}
           />
         </div>
       </div>
@@ -156,11 +177,13 @@ export const NewBotForm = ({ price }: { price: string }) => {
           ) : (
             <Sparkles className="size-4" />
           )}
-          Create the bot
+          {t("Create the bot")}
         </Button>
         <div className="text-sm text-muted-foreground">
           <p className="font-medium text-foreground">{price}</p>
-          <p>Never paste your Discord token, it goes in your .env file.</p>
+          <p>
+            {t("Never paste your Discord token, it goes in your .env file.")}
+          </p>
         </div>
       </div>
     </form>

@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { ImageResponse } from "next/og"
-import { siteDescription } from "@/lib/site"
 
-export const alt = "bot.ts - TypeScript framework for Discord bots"
+export const alt = "bot.ts - Your own Discord bot for 1 €"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -19,7 +18,7 @@ export default async function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "center",
         padding: 80,
-        background: "#020817",
+        background: "#2563eb",
         color: "#f8fafc",
       }}
     >
@@ -32,7 +31,10 @@ export default async function OpenGraphImage() {
         />
         <div style={{ fontSize: 120 }}>bot.ts</div>
       </div>
-      <div style={{ fontSize: 40, marginTop: 20 }}>{siteDescription}</div>
+      <div style={{ fontSize: 68, marginTop: 40 }}>
+        Your own Discord bot for 1 €.
+      </div>
+      <div style={{ fontSize: 68, color: "#fbbf24" }}>Not 20 € a month.</div>
     </div>,
     size,
   )

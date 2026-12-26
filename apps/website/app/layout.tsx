@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} - TypeScript framework for Discord bots`,
+    default: `${siteName} - Custom Discord bots from a description`,
     template: `%s - ${siteName}`,
   },
   description: siteDescription,

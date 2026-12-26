@@ -201,9 +201,10 @@ model Subscription {
   @@index([userId])
 }
 
+/// Kept 10 years for the accounts, without user once the account is deleted
 model Payment {
   id        String   @id @default(cuid())
-  userId    String
+  userId    String?
   kind      String
   amount    Int
   currency  String
@@ -211,7 +212,7 @@ model Payment {
   jobId     String?
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
 }
@@ -251,4 +252,14 @@ model OAuthToken {
   bot  Bot  @relation(fields: [botId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// Questions asked to the assistant, per day. The visitor is a keyed hash of the
+/// address, or "*" for the whole site.
+model AssistantUsage {
+  day     String
+  visitor String
+  count   Int    @default(0)
+
+  @@id([day, visitor])
 }

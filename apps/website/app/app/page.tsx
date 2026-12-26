@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { NewBotForm } from "@/components/app/NewBotForm"
+import { LegalConsent } from "@/components/site/LegalConsent"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -10,12 +11,23 @@ import {
 } from "@/components/ui/card"
 import { priceLabel } from "@/lib/billing/labels"
 import { getQuota } from "@/lib/billing/quota"
+import { getLocale, getTranslate } from "@/lib/i18n/server"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
-export const metadata: Metadata = { title: "Bots" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslate()
+  return { title: t("Bots") }
+}
 
-export default async function BotsPage() {
+export default async function BotsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const { prompt } = await searchParams
+  const t = await getTranslate()
+  const locale = await getLocale()
   const user = await requireUser()
   const [bots, pending, quota] = await Promise.all([
     prisma.bot.findMany({
@@ -43,15 +55,21 @@ export default async function BotsPage() {
           id="new-bot"
           className="mb-6 text-balance text-3xl font-bold tracking-tight sm:text-4xl"
         >
-          What should your bot do?
+          {t("What should your bot do?")}
         </h1>
-        <NewBotForm price={priceLabel(quota, "create")} />
+        <NewBotForm
+          price={priceLabel(t, quota, "create")}
+          initialPrompt={typeof prompt === "string" ? prompt : undefined}
+        />
+        <div className="mt-4">
+          <LegalConsent locale={locale} />
+        </div>
       </section>
 
       {pending.length > 0 && (
         <section aria-labelledby="pending">
           <h2 id="pending" className="mb-4 text-xl font-bold">
-            In progress
+            {t("In progress")}
           </h2>
           <ul className="divide-y overflow-hidden rounded-2xl border">
             {pending.map((job) => (
@@ -64,7 +82,7 @@ export default async function BotsPage() {
                     {job.prompt}
                   </span>
                   <Badge variant="secondary">
-                    {job.status.replace("_", " ")}
+                    {t.dynamic(job.status.replace("_", " "))}
                   </Badge>
                 </Link>
               </li>
@@ -75,11 +93,11 @@ export default async function BotsPage() {
 
       <section aria-labelledby="bots">
         <h2 id="bots" className="mb-4 text-xl font-bold">
-          Your bots
+          {t("Your bots")}
         </h2>
         {bots.length === 0 ? (
           <p className="rounded-2xl border border-dashed px-5 py-10 text-center text-muted-foreground">
-            No bot yet, describe your first one above.
+            {t("No bot yet, describe your first one above.")}
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -90,7 +108,7 @@ export default async function BotsPage() {
                     <CardHeader>
                       <CardTitle className="truncate">{bot.name}</CardTitle>
                       <CardDescription className="line-clamp-2">
-                        {bot.description}
+                        {t.dynamic(bot.description)}
                       </CardDescription>
                       <div className="flex gap-2 pt-2">
                         <Badge variant="secondary">{bot.runtime}</Badge>

@@ -1,7 +1,7 @@
 {
 	"templates": {
 		"bot": "{exec} @ghom/bot.ts-cli",
-		"build": "rimraf dist && {exec} rollup -c && {start} scripts/copy-keepers.js",
+		"build": "rimraf dist && rollup -c && {start} scripts/copy-keepers.js",
 		"final": "rimraf node_modules && {production} && {run} build",
 		"start": {
 			"default": "{run} build && node dist/index.js",
@@ -18,9 +18,9 @@
 			"bun": "bun run --watch src/index.ts",
 			"deno": "deno -A --watch src/index.ts"
 		},
-		"ci": "{exec} biome ci src scripts package.json",
-		"check": "{exec} biome check src scripts package.json && tsc --noEmit",
-		"format": "{exec} biome check --write src scripts package.json",
+		"ci": "biome ci src scripts package.json",
+		"check": "biome check src scripts package.json && tsc --noEmit",
+		"format": "biome check --write src scripts package.json",
 		"update": "{start} scripts/update-framework.js",
 		"readme": "{run} build && {start} scripts/generate-readme.js",
 		"test": "{run} format && tsc --noEmit && {run} start.test"

@@ -1,11 +1,25 @@
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import NextAuth from "next-auth"
+import type { Adapter } from "next-auth/adapters"
 import Discord from "next-auth/providers/discord"
 import GitHub from "next-auth/providers/github"
+import { GITHUB_IDENTITY_SCOPE, saveGitHubAccess } from "@/lib/github-access"
 import { prisma } from "@/lib/prisma"
 
+const prismaAdapter = PrismaAdapter(prisma)
+
+// The tokens given at the sign in are useless afterwards
+const adapter: Adapter = {
+  ...prismaAdapter,
+  async linkAccount({ userId, type, provider, providerAccountId }) {
+    await prisma.account.create({
+      data: { userId, type, provider, providerAccountId },
+    })
+  },
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
+  adapter,
   pages: {
     signIn: "/signin",
     error: "/signin",
@@ -20,7 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     GitHub({
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
-      authorization: { params: { scope: "read:user user:email repo" } },
+      authorization: { params: { scope: GITHUB_IDENTITY_SCOPE } },
     }),
   ],
   callbacks: {
@@ -30,23 +44,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
-    // The adapter only stores tokens when the account is first linked
     async signIn({ account }) {
-      if (!account?.access_token) return
-
-      await prisma.account.updateMany({
-        where: {
-          provider: account.provider,
-          providerAccountId: account.providerAccountId,
-        },
-        data: {
-          access_token: account.access_token,
-          refresh_token: account.refresh_token,
-          expires_at: account.expires_at,
-          scope: account.scope,
-          token_type: account.token_type,
-        },
-      })
+      if (account) await saveGitHubAccess(prisma, account)
     },
   },
 })

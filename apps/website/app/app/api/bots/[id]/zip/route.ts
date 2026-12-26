@@ -1,5 +1,6 @@
 import { assertBotScope, requireCaller, route } from "@/lib/api"
 import { AppError } from "@/lib/errors"
+import { launchKit } from "@/lib/launch/kit"
 import { prisma } from "@/lib/prisma"
 import { zipProject } from "@/lib/zip"
 
@@ -18,7 +19,10 @@ export const GET = route(
     if (!bot?.files.length) throw new AppError(404, "Bot not found")
 
     const name = bot.name.replace(/[^\w.-]/g, "-")
-    const zip = await zipProject(name, bot.files)
+    const zip = await zipProject(name, [
+      ...bot.files,
+      ...launchKit(bot, bot.files),
+    ])
 
     return new Response(new Uint8Array(zip), {
       headers: {

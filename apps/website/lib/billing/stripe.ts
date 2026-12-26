@@ -92,6 +92,18 @@ export async function expireCheckout(sessionId: string) {
   }
 }
 
+/** Also stops the subscriptions at once, the past payments stay in Stripe */
+export async function deleteCustomer(customerId: string) {
+  try {
+    await getStripe().customers.del(customerId)
+  } catch (error) {
+    const isGone =
+      error instanceof Stripe.errors.StripeError &&
+      error.code === "resource_missing"
+    if (!isGone) throw error
+  }
+}
+
 export async function createSubscriptionCheckout(userId: string) {
   const price = priceId("pro")
   const session = await getStripe().checkout.sessions.create({

@@ -117,7 +117,18 @@ bun run db:migrate                    # apply the migrations
 | `bun run start` | Serve the build |
 | `bun run check` | Biome and TypeScript |
 | `bun run test` | Unit tests, with an in memory Postgres (PGlite) |
+| `bun run test:e2e` | End-to-end tests with Playwright, see below |
 | `bun run format` | Format with Biome |
+
+## End-to-end tests
+
+```bash
+bunx playwright install chromium
+bun run test:e2e
+bun run test:e2e launch --headed
+```
+
+`e2e/run.ts` starts a throwaway Postgres with Docker, or uses the empty local database of `E2E_DATABASE_URL`. Discord, GitHub and Stripe are replaced by local servers (`e2e/support`) and the model by `AI_FAKE=1`: no account nor key is needed and nothing leaves the machine. The HTML report is in `e2e/report`.
 
 ## Deploy on Vercel with Neon
 

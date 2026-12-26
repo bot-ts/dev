@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { portalAction, subscribeAction } from "@/app/app/actions"
+import { LegalConsent } from "@/components/site/LegalConsent"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,19 +21,27 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { findActiveSubscription, getQuota } from "@/lib/billing/quota"
+import { getLocale, getTranslate } from "@/lib/i18n/server"
+import type { Message } from "@/lib/i18n/translate"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
-export const metadata: Metadata = { title: "Billing" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslate()
+  return { title: t("Billing") }
+}
 
-const date = (value: Date) => value.toISOString().slice(0, 10)
+const date = (value: Date, locale: string) =>
+  locale === "en"
+    ? value.toISOString().slice(0, 10)
+    : new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(value)
 
-const money = (cents: number, currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).format(
+const money = (cents: number, currency: string, locale: string) =>
+  new Intl.NumberFormat(locale, { style: "currency", currency }).format(
     cents / 100,
   )
 
-const kinds: Record<string, string> = {
+const kinds: Record<string, Message> = {
   bot: "Bot creation",
   modification: "Bot modification",
   subscription: "Pro subscription",
@@ -66,6 +75,8 @@ export default async function BillingPage({
   searchParams: Promise<{ checkout?: string; error?: string }>
 }) {
   const { checkout, error } = await searchParams
+  const t = await getTranslate()
+  const locale = await getLocale()
   const user = await requireUser("/app/billing")
   const [subscription, quota, bots, payments, account] = await Promise.all([
     findActiveSubscription(prisma, user.id),
@@ -93,20 +104,23 @@ export default async function BillingPage({
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Billing</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        {t("Billing")}
+      </h1>
 
       {checkout === "success" && (
         <Alert>
           <AlertDescription>
-            Thank you! Your subscription is active as soon as Stripe confirms
-            it.
+            {t(
+              "Thank you! Your subscription is active as soon as Stripe confirms it.",
+            )}
           </AlertDescription>
         </Alert>
       )}
       {error === "unavailable" && (
         <Alert variant="destructive">
           <AlertDescription>
-            Payments are unavailable at the moment, try again later.
+            {t("Payments are unavailable at the moment, try again later.")}
           </AlertDescription>
         </Alert>
       )}
@@ -115,53 +129,63 @@ export default async function BillingPage({
         <Card>
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2">
-              {subscription ? "Pro" : "Pay as you go"}
-              <Badge>{subscription ? "5 € / month" : "1 € / action"}</Badge>
+              {subscription ? "Pro" : t("Pay as you go")}
+              <Badge>
+                {subscription ? t("5 € / month") : t("1 € / action")}
+              </Badge>
             </CardTitle>
             <CardDescription>
               {subscription
-                ? `10 bots and 10 modifications per bot each month, then 1 € each. ${
-                    subscription.cancelAtPeriodEnd ? "Ends" : "Renews"
-                  } on ${date(subscription.currentPeriodEnd)}.`
-                : "1 € per bot and 1 € per modification. Pro, at 5 € per month, includes 10 bots and 10 modifications per bot each month."}
+                ? t(
+                    subscription.cancelAtPeriodEnd
+                      ? "10 bots and 10 modifications per bot each month, then 1 € each. Ends on {date}."
+                      : "10 bots and 10 modifications per bot each month, then 1 € each. Renews on {date}.",
+                    { date: date(subscription.currentPeriodEnd, locale) },
+                  )
+                : t(
+                    "1 € per bot and 1 € per modification. Pro, at 5 € per month, includes 10 bots and 10 modifications per bot each month.",
+                  )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {!subscription && (
               <form action={subscribeAction}>
-                <Button type="submit">Subscribe to Pro</Button>
+                <Button type="submit">{t("Subscribe to Pro")}</Button>
               </form>
             )}
             {account.stripeCustomerId && (
               <form action={portalAction}>
                 <Button type="submit" variant="outline">
-                  Manage payments
+                  {t("Manage payments")}
                 </Button>
               </form>
             )}
+            {!subscription && <LegalConsent locale={locale} />}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Usage this period</CardTitle>
+            <CardTitle>{t("Usage this period")}</CardTitle>
             {subscription ? (
               <CardDescription>
-                Since {date(subscription.currentPeriodStart)}
+                {t("Since {date}", {
+                  date: date(subscription.currentPeriodStart, locale),
+                })}
               </CardDescription>
             ) : (
               <CardDescription>
-                Nothing is included without a subscription.
+                {t("Nothing is included without a subscription.")}
               </CardDescription>
             )}
           </CardHeader>
           {subscription && (
             <CardContent className="space-y-4">
-              <Usage label="Bots created" {...quota.creations} />
+              <Usage label={t("Bots created")} {...quota.creations} />
               {modifications.map(({ bot, quota }) => (
                 <Usage
                   key={bot.id}
-                  label={`Modifications of ${bot.name}`}
+                  label={t("Modifications of {name}", { name: bot.name })}
                   {...quota.modifications}
                 />
               ))}
@@ -172,26 +196,30 @@ export default async function BillingPage({
 
       <section aria-labelledby="payments">
         <h2 id="payments" className="mb-3 text-xl font-bold">
-          Payment history
+          {t("Payment history")}
         </h2>
         {payments.length === 0 ? (
-          <p className="text-muted-foreground">No payment yet.</p>
+          <p className="text-muted-foreground">{t("No payment yet.")}</p>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>{t("Date")}</TableHead>
+                <TableHead>{t("Description")}</TableHead>
+                <TableHead className="text-right">{t("Amount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {payments.map((payment) => (
                 <TableRow key={payment.id}>
-                  <TableCell>{date(payment.createdAt)}</TableCell>
-                  <TableCell>{kinds[payment.kind] ?? payment.kind}</TableCell>
+                  <TableCell>{date(payment.createdAt, locale)}</TableCell>
+                  <TableCell>
+                    {kinds[payment.kind]
+                      ? t(kinds[payment.kind])
+                      : payment.kind}
+                  </TableCell>
                   <TableCell className="text-right">
-                    {money(payment.amount, payment.currency)}
+                    {money(payment.amount, payment.currency, locale)}
                   </TableCell>
                 </TableRow>
               ))}

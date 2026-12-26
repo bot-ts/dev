@@ -1,21 +1,36 @@
-import { Download } from "lucide-react"
+import { Download, Rocket } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { CodeViewer } from "@/components/app/CodeViewer"
 import { DeleteBot } from "@/components/app/DeleteBot"
 import { FileBrowser } from "@/components/app/FileBrowser"
 import { GitHubPush } from "@/components/app/GitHubPush"
 import { ModifyForm } from "@/components/app/ModifyForm"
+import { LegalConsent } from "@/components/site/LegalConsent"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { priceLabel } from "@/lib/billing/labels"
 import { getQuota } from "@/lib/billing/quota"
+import { getLocale, getTranslate } from "@/lib/i18n/server"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
-export const metadata: Metadata = { title: "Bot" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslate()
+  return { title: t("Bot") }
+}
+
+const dateTime = (value: Date, locale: string) =>
+  locale === "en"
+    ? value.toISOString().slice(0, 16).replace("T", " ")
+    : new Intl.DateTimeFormat(locale, {
+        dateStyle: "short",
+        timeStyle: "short",
+        timeZone: "UTC",
+      }).format(value)
 
 /** Template internals, noise in the file tree */
 const isHidden = (path: string) =>
@@ -30,6 +45,8 @@ export default async function BotPage({
 }) {
   const { id } = await params
   const { file, error } = await searchParams
+  const t = await getTranslate()
+  const locale = await getLocale()
   const user = await requireUser(`/app/bots/${encodeURIComponent(id)}`)
   const bot = await prisma.bot.findFirst({
     where: { id, userId: user.id },
@@ -44,8 +61,12 @@ export default async function BotPage({
   const [quota, github] = await Promise.all([
     getQuota(prisma, user.id, bot.id),
     prisma.account.findFirst({
-      where: { userId: user.id, provider: "github" },
-      select: { access_token: true },
+      where: {
+        userId: user.id,
+        provider: "github",
+        access_token: { not: null },
+      },
+      select: { id: true },
     }),
   ])
 
@@ -67,7 +88,7 @@ export default async function BotPage({
             {bot.name}
           </h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            {bot.description}
+            {t.dynamic(bot.description)}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Badge variant="secondary">{bot.runtime}</Badge>
@@ -76,18 +97,25 @@ export default async function BotPage({
           </div>
         </div>
         {selected && (
-          <Button asChild size="lg" className="shrink-0 gap-2">
-            <a href={`/app/api/bots/${bot.id}/zip`} download>
-              <Download className="size-4" /> Download zip
-            </a>
-          </Button>
+          <div className="grid shrink-0 gap-3 sm:flex">
+            <Button asChild size="lg" variant="outline" className="gap-2">
+              <a href={`/app/api/bots/${bot.id}/zip`} download>
+                <Download className="size-4" /> {t("Download zip")}
+              </a>
+            </Button>
+            <Button asChild size="lg" className="gap-2">
+              <Link href={`/app/bots/${bot.id}/launch`}>
+                <Rocket className="size-4" /> {t("Launch your bot")}
+              </Link>
+            </Button>
+          </div>
         )}
       </div>
 
       {error === "busy" && (
         <Alert variant="destructive">
           <AlertDescription>
-            Wait for the running modification before deleting this bot.
+            {t("Wait for the running modification before deleting this bot.")}
           </AlertDescription>
         </Alert>
       )}
@@ -99,14 +127,17 @@ export default async function BotPage({
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">
-                    Modify with a prompt
+                    {t("Modify with a prompt")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ModifyForm
                     botId={bot.id}
-                    price={priceLabel(quota, "modify")}
+                    price={priceLabel(t, quota, "modify")}
                   />
+                  <div className="mt-4">
+                    <LegalConsent locale={locale} />
+                  </div>
                 </CardContent>
               </Card>
               <FileBrowser
@@ -120,8 +151,9 @@ export default async function BotPage({
           ) : (
             <Alert>
               <AlertDescription>
-                This bot has no files yet. Send your first modification from its
-                local dashboard.
+                {t(
+                  "This bot has no files yet. Send your first modification from its local dashboard.",
+                )}
               </AlertDescription>
             </Alert>
           )}
@@ -131,12 +163,14 @@ export default async function BotPage({
           {selected && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Push to GitHub</CardTitle>
+                <CardTitle className="text-base">
+                  {t("Push to GitHub")}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <GitHubPush
                   botId={bot.id}
-                  linked={Boolean(github?.access_token)}
+                  linked={Boolean(github)}
                   repo={bot.githubRepo}
                   defaultName={bot.name}
                 />
@@ -145,11 +179,13 @@ export default async function BotPage({
           )}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">History</CardTitle>
+              <CardTitle className="text-base">{t("History")}</CardTitle>
             </CardHeader>
             <CardContent>
               {bot.revisions.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No revision.</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("No revision.")}
+                </p>
               ) : (
                 <ol className="space-y-3 text-sm">
                   {bot.revisions.map((revision) => (
@@ -157,14 +193,17 @@ export default async function BotPage({
                       key={revision.id}
                       className="border-b pb-3 last:border-0 last:pb-0"
                     >
-                      <p>{revision.summary}</p>
+                      <p>{t.dynamic(revision.summary)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {revision.createdAt
-                          .toISOString()
-                          .slice(0, 16)
-                          .replace("T", " ")}{" "}
-                        UTC · {revision.filesChanged.length}{" "}
-                        {revision.filesChanged.length === 1 ? "file" : "files"}
+                        {t(
+                          revision.filesChanged.length === 1
+                            ? "{date} UTC · {count} file"
+                            : "{date} UTC · {count} files",
+                          {
+                            date: dateTime(revision.createdAt, locale),
+                            count: revision.filesChanged.length,
+                          },
+                        )}
                       </p>
                     </li>
                   ))}

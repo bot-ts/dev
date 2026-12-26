@@ -1,5 +1,6 @@
 import { File, Folder } from "lucide-react"
 import Link from "next/link"
+import { useTranslate } from "@/components/i18n/I18nProvider"
 import { cn } from "@/lib/utils"
 
 interface Node {
@@ -107,14 +108,18 @@ export const FileTree = ({
   selected: string
   href: (path: string) => string
   onNavigate?: () => unknown
-}) => (
-  <nav aria-label="Files" className="text-sm">
-    <Level
-      node={buildTree(paths)}
-      prefix=""
-      selected={selected}
-      href={href}
-      onNavigate={onNavigate}
-    />
-  </nav>
-)
+}) => {
+  const t = useTranslate()
+
+  return (
+    <nav aria-label={t("Files")} className="text-sm">
+      <Level
+        node={buildTree(paths)}
+        prefix=""
+        selected={selected}
+        href={href}
+        onNavigate={onNavigate}
+      />
+    </nav>
+  )
+}

@@ -1,16 +1,20 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { signIn } from "@/lib/auth"
 import { findActiveSubscription } from "@/lib/billing/quota"
 import {
   createPortalSession,
   createSubscriptionCheckout,
+  deleteCustomer,
   expireCheckout,
 } from "@/lib/billing/stripe"
 import { safeCallbackUrl } from "@/lib/callback-url"
+import { deleteAccount, deleteBot } from "@/lib/deletion"
 import { AppError } from "@/lib/errors"
+import { GITHUB_PUSH_SCOPE } from "@/lib/github-access"
 import { isAllowedRedirectUri } from "@/lib/oauth/redirect"
 import { issueCode } from "@/lib/oauth/service"
 import { prisma } from "@/lib/prisma"
@@ -26,6 +30,16 @@ export async function linkAccountAction(
 ) {
   await requireUser()
   await signIn(provider, { redirectTo: safeCallbackUrl(callbackUrl) })
+}
+
+/** The access to the repositories is not asked before the first push */
+export async function authorizeGitHubAction(callbackUrl: string) {
+  await requireUser()
+  await signIn(
+    "github",
+    { redirectTo: safeCallbackUrl(callbackUrl) },
+    { scope: GITHUB_PUSH_SCOPE },
+  )
 }
 
 async function billingRedirect(create: (userId: string) => Promise<string>) {
@@ -76,20 +90,33 @@ export async function deleteBotAction(botId: string) {
 
   if (busy) redirect(`/app/bots/${botId}?error=busy`)
 
-  const unpaid = await prisma.job.findMany({
-    where: { botId, status: "awaiting_payment" },
-  })
+  await deleteBot(prisma, botId, { expireCheckout })
+  redirect("/app")
+}
 
-  for (const job of unpaid) {
-    if (job.stripeSessionId) await expireCheckout(job.stripeSessionId)
+export async function deleteAccountAction() {
+  const { id } = await requireUser("/app/account")
+
+  try {
+    await deleteAccount(prisma, id, { expireCheckout, deleteCustomer })
+  } catch (error) {
+    console.error(
+      `Account not deleted: ${error instanceof Error ? error.name : "unknown"}`,
+    )
+    redirect("/app/account?error=delete")
   }
 
-  await prisma.job.updateMany({
-    where: { botId, status: "awaiting_payment" },
-    data: { status: "failed", error: "The bot has been deleted" },
-  })
-  await prisma.bot.delete({ where: { id: botId } })
-  redirect("/app")
+  const store = await cookies()
+  for (const { name } of store.getAll()) {
+    if (name.includes("authjs.session-token")) {
+      store.set(name, "", {
+        maxAge: 0,
+        path: "/",
+        secure: name.startsWith("__Secure-"),
+      })
+    }
+  }
+  redirect("/")
 }
 
 export async function connectAction(data: FormData) {

@@ -42,7 +42,7 @@ database.connect({
       password: env.DB_PASSWORD,
       database: env.DB_DATABASE ?? <% if (client === "pg") { %>"postgres"<% } else { %>"database"<% } %>,
       <% } %>
-      timezone: env.BOT_TIMEZONE || "UTC",
+      timezone: env.BOT_TIMEZONE || <% if (client === "mysql2") { %>"Z"<% } else { %>"UTC"<% } %>,
     },
   },
   logger,

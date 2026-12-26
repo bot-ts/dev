@@ -21,6 +21,13 @@ import {
 export const DEFAULT_MODEL = "zai/glm-5.4"
 export const FALLBACK_MODEL = "moonshotai/kimi-k3.1-pro"
 
+/** The fallback providers may keep or train on the prompts unless told otherwise */
+export const gatewayOptions = {
+  models: [FALLBACK_MODEL],
+  zeroDataRetention: true,
+  disallowPromptTraining: true,
+}
+
 /** The gateway authenticates with the OIDC token of the deployment */
 export function createGatewayClient(
   model: LanguageModel = process.env.AI_MODEL || DEFAULT_MODEL,
@@ -35,7 +42,7 @@ export function createGatewayClient(
           output: Output.object({ schema: input.schema }),
           maxOutputTokens: input.maxTokens,
           maxRetries: 3,
-          providerOptions: { gateway: { models: [FALLBACK_MODEL] } },
+          providerOptions: { gateway: gatewayOptions },
         })
 
         await input.onUsage?.(toUsage(result.usage))
