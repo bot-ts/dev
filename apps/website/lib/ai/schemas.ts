@@ -77,7 +77,12 @@ const dependency = z.object({
   version: z.string().describe("semver range"),
 })
 
+const isForbidden = z
+  .boolean()
+  .describe("true only when the request breaks the rules of <safety>")
+
 export const planSchema = z.object({
+  isForbidden,
   name: z.string().describe("kebab-case bot name"),
   description: z.string(),
   prefix: z.string().describe("textual command prefix"),
@@ -99,6 +104,7 @@ export const planSchema = z.object({
 })
 
 export const changesSchema = z.object({
+  isForbidden,
   summary: z.string().describe("what changes, for the user"),
   add: z.array(elementSchema).describe("new files to scaffold"),
   edit: z

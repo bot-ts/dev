@@ -1,4 +1,53 @@
 export const app = {
+  "This generation cannot be started again. Contact us to be refunded.":
+    "Cette génération ne peut plus être relancée. Contacte-nous pour être remboursé.",
+  "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
+    "Je demande que Pro commence tout de suite. Si je me rétracte dans les 14 jours, chaque création ou modification utilisée est déduite du remboursement à son prix normal, 1 €.",
+  "Each creation or modification used is due at its normal price, €1.":
+    "Chaque création ou modification utilisée reste due à son prix normal, 1 €.",
+  "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
+    "Je demande que la génération commence tout de suite, et j’accepte de perdre mon droit de rétractation : pas de remboursement si je change d’avis.",
+  "Confirmation of your order": "Confirmation de ta commande",
+  Confirmation: "Confirmation",
+  "Accepted before the payment, on {date}":
+    "Accepté avant le paiement, le {date}",
+  "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "{amount} sont remboursés avec le moyen de paiement de la commande, au plus tard 14 jours après cette date.",
+  "{amount} will be refunded with the payment method of the order.":
+    "{amount} seront remboursés avec le moyen de paiement de la commande.",
+  "The Pro subscription ends at once.": "L’abonnement Pro s’arrête aussitôt.",
+  "You then stop using the code of this order.":
+    "Tu cesses alors d’utiliser le code de cette commande.",
+  "Refunded: {amount}": "Remboursé : {amount}",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.":
+    "Tu peux te rétracter de Pro pendant 14 jours après l’abonnement, sans donner de raison. Chaque création ou modification utilisée est déduite du remboursement à son prix normal, 1 €. Un code livré tout de suite, avec ton accord, n’est pas remboursable.",
+  "Withdraw from a contract": "Renoncer à un contrat",
+  "Withdraw from contract here": "Renoncer au contrat ici",
+  "Confirm withdrawal": "Confirmer la rétractation",
+  "We received your withdrawal": "Nous avons reçu ta rétractation",
+  "I withdraw from the contract for the order below.":
+    "Je me rétracte du contrat portant sur la commande ci-dessous.",
+  Order: "Commande",
+  "Ordered on": "Commandé le",
+  Reference: "Référence",
+  "Full name": "Nom et prénom",
+  Email: "E-mail",
+  "Withdrawal sent on": "Rétractation envoyée le",
+  "Pro renewal": "Renouvellement Pro",
+  "You have no order to withdraw from.": "Tu n’as aucune commande à annuler.",
+  "See the receipt": "Voir l’accusé de réception",
+  "The refund is on its way. Your bank can take a few days to show it.":
+    "Le remboursement est lancé. Ta banque peut mettre quelques jours à l’afficher.",
+  "The refund could not start yet. You have nothing to do: it is made within 14 days.":
+    "Le remboursement n’a pas encore pu être lancé. Tu n’as rien à faire : il est fait sous 14 jours.",
+  "A copy of this receipt was sent to {email}.":
+    "Une copie de cet accusé a été envoyée à {email}.",
+  "Download this receipt and keep it.":
+    "Télécharge cet accusé de réception et garde-le.",
+  "Download the receipt": "Télécharger l’accusé de réception",
+  "Check your name and your email.": "Vérifie ton nom et ton e-mail.",
+  "Email for the receipt": "E-mail pour l’accusé de réception",
+  "Refund in progress": "Remboursement en cours",
   "Delete my account": "Supprimer mon compte",
   "Delete your account?": "Supprimer ton compte ?",
   "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":

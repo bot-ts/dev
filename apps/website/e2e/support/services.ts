@@ -2,7 +2,7 @@ import { createHash, createHmac, randomUUID } from "node:crypto"
 import { APP_URL, SERVICES_PORT, SERVICES_URL, WEBHOOK_SECRET } from "./env"
 import { decodeIdentity } from "./identity"
 
-/** Fake Stripe, GitHub and Discord, see redirect-services.mjs */
+/** Fake Stripe, Brevo, GitHub and Discord, see redirect-services.mjs */
 
 interface Checkout {
   id: string
@@ -26,6 +26,9 @@ const customers = new Map<string, string>()
 const failingUsers = new Set<string>()
 const checkouts = new Map<string, Checkout>()
 const subscriptions = new Map<string, Record<string, unknown>>()
+const refunds = new Map<string, number>()
+const invoices = new Map<string, string>()
+const emails: { to: { email: string }[]; textContent: string }[] = []
 const repositories = new Map<string, Repository>()
 const blobs = new Map<string, string>()
 const trees = new Map<string, Record<string, string>>()
@@ -119,9 +122,12 @@ async function pay(checkout: Checkout) {
 
   const subscription = newSubscription(checkout)
 
+  const invoice = `in_${randomUUID()}`
+  invoices.set(invoice, subscription.id)
+
   await sendEvent("customer.subscription.created", subscription)
   await sendEvent("invoice.paid", {
-    id: `in_${randomUUID()}`,
+    id: invoice,
     customer: checkout.customer,
     amount_paid: 500,
     currency: "eur",
@@ -138,6 +144,58 @@ async function stripe(method: string, path: string, body: string) {
       },
       400,
     )
+
+  const [pathname, search] = path.split("?")
+  const [, , resource, id] = pathname.split("/")
+
+  if (method === "POST" && resource === "refunds") {
+    const intent = form.get("payment_intent") ?? ""
+    const order = intent.replace("pi_", "")
+    const customer =
+      checkouts.get(order)?.customer ??
+      subscriptions.get(invoices.get(order) ?? "")?.customer
+    if (failingUsers.has(customers.get(String(customer)) ?? "")) {
+      return refused()
+    }
+
+    refunds.set(order, (refunds.get(order) ?? 0) + 1)
+    return json({ id: `re_${randomUUID()}`, object: "refund" })
+  }
+
+  if (method === "GET" && resource === "checkout") {
+    const session = pathname.split("/")[4]
+    if (search?.includes("expand")) {
+      const amount_refunded = session.startsWith("cs_refunded") ? 100 : 0
+      const latest_charge = { amount_refunded, disputed: false }
+      return json({ id: session, payment_intent: { latest_charge } })
+    }
+    return json({ id: session, payment_intent: `pi_${session}` })
+  }
+
+  if (method === "GET" && resource === "invoices") {
+    const subscription = invoices.get(id)
+    return json({ id, parent: { subscription_details: { subscription } } })
+  }
+
+  if (method === "GET" && resource === "invoice_payments") {
+    const invoice = new URLSearchParams(search).get("invoice")
+    return json({
+      object: "list",
+      data: [
+        {
+          payment: { type: "payment_intent", payment_intent: `pi_${invoice}` },
+        },
+      ],
+    })
+  }
+
+  if (method === "DELETE" && resource === "subscriptions") {
+    const subscription = subscriptions.get(id)
+    if (!subscription) return refused()
+    subscription.status = "canceled"
+    await sendEvent("customer.subscription.deleted", subscription)
+    return json(subscription)
+  }
 
   if (method === "POST" && path === "/v1/customers") {
     const userId = form.get("metadata[userId]") ?? ""
@@ -407,8 +465,19 @@ function control(method: string, path: string, body: string) {
   const data = body ? JSON.parse(body) : {}
 
   if (path === "/stripe/failing") {
-    failingUsers.add(data.userId)
+    if (data.recovered) failingUsers.delete(data.userId)
+    else failingUsers.add(data.userId)
     return json({})
+  }
+
+  if (path.startsWith("/stripe/refunds/")) {
+    const count = refunds.get(path.replace("/stripe/refunds/", "")) ?? 0
+    return json({ count })
+  }
+
+  if (path.startsWith("/emails/")) {
+    const to = path.replace("/emails/", "")
+    return json(emails.filter((email) => email.to[0].email === to))
   }
 
   if (path.startsWith("/stripe/checkouts/")) {
@@ -442,8 +511,11 @@ export async function handleRequest(request: Request) {
       return new Response("ok")
     case "control":
       return control(request.method, path, body)
+    case "api.brevo.com":
+      emails.push(JSON.parse(body))
+      return json({ messageId: randomUUID() }, 201)
     case "api.stripe.com":
-      return stripe(request.method, path, body)
+      return stripe(request.method, path + url.search, body)
     case "api.github.com":
       return github(request.method, path, body, token)
     case "github.com":

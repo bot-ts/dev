@@ -1,4 +1,4 @@
-import { mediator, publisher } from "@/lib/legal/company"
+import { emailProvider, mediator, publisher } from "@/lib/legal/company"
 import type { LegalDocument, LegalId } from "@/lib/legal/types"
 import { links, siteUrl } from "@/lib/site"
 
@@ -111,19 +111,19 @@ La connexion se fait avec Discord ou GitHub. Vous devez avoir 18 ans, ou l’acc
 | Modification d’un bot | 1 € |
 | Abonnement Pro | 5 € par mois |
 
-L’abonnement Pro inclut, par mois, 10 créations de bots et 10 modifications par bot. Au-delà, chaque action coûte 1 €. Ce qui n’est pas utilisé n’est pas reporté au mois suivant.
+L’abonnement Pro inclut, par mois, 10 créations de bots et 10 modifications par bot. Au-delà, chaque action coûte 1 €. Ce qui n’est pas utilisé n’est pas reporté au mois suivant. Une génération qui échoue n’est pas décomptée, dans la limite de 10 échecs par mois : chaque échec suivant est décompté des créations et des modifications incluses.
 
 Les prix sont en euros et sont les prix à payer. TVA non applicable, article 293 B du Code général des impôts. Le prix appliqué est celui affiché au moment de la commande.
 
 ## 5. Commande et paiement
 
 1. Vous écrivez votre demande et vous lancez la création ou la modification.
-2. Si elle n’est pas incluse dans votre abonnement, la page de paiement de Stripe affiche le montant. Vous pouvez encore revenir en arrière.
+2. Si elle n’est pas incluse dans votre abonnement, le prix s’affiche. Vous demandez le démarrage immédiat, puis la page de paiement de Stripe s’ouvre. Vous pouvez encore revenir en arrière.
 3. La commande est passée quand vous validez le paiement.
 
 Le paiement est traité par Stripe : nous ne voyons ni ne gardons votre numéro de carte. L’historique de vos paiements est sur la page [Facturation](${siteUrl}/app/billing).
 
-Une génération payée qui échoue peut être relancée sans payer de nouveau. Si elle échoue encore, contactez-nous pour être remboursé.
+Une génération payée qui échoue peut être relancée jusqu’à 3 fois sans payer de nouveau. Si elle échoue encore, contactez-nous pour être remboursé. Une commande remboursée ne peut plus être relancée.
 
 ## 6. Durée et résiliation de l’abonnement Pro
 
@@ -135,11 +135,25 @@ Un changement de prix vous est annoncé au moins un mois avant de s’appliquer.
 
 ## 7. Droit de rétractation
 
-Si vous êtes consommateur, vous pouvez changer d’avis **pendant 14 jours** après chaque commande, sans donner de raison. Cela vaut pour une création, une modification et la souscription de l’abonnement Pro, même si le code a déjà été livré.
+Un consommateur dispose en principe de **14 jours** pour se rétracter d’un achat en ligne, sans donner de raison. Voici comment ce droit s’applique ici.
 
-Pour vous rétracter, envoyez-nous une déclaration claire avant la fin des 14 jours, avec l’un des moyens de contact de l’article 1. Vous pouvez utiliser le modèle ci-dessous, sans obligation. Nous confirmons la réception par écrit.
+### Création et modification d’un bot
 
-Nous vous remboursons la totalité du montant payé au plus tard 14 jours après avoir reçu votre demande, avec le moyen de paiement utilisé à la commande et sans frais. Vous cessez alors d’utiliser le code livré par la commande remboursée.
+Le code est écrit et livré dès le paiement. Avant de payer, vous demandez que la génération commence tout de suite et vous acceptez de perdre votre droit de rétractation, en cochant une case. **La commande n’est donc pas remboursée si vous changez d’avis.** Nous vous confirmons cet accord par écrit.
+
+Cela ne change rien si la génération échoue (article 5), ni à vos garanties légales (article 8).
+
+### Abonnement Pro
+
+Vous pouvez vous rétracter pendant 14 jours après la souscription. Un renouvellement mensuel n’est pas une nouvelle commande : il ne rouvre pas ce délai.
+
+Avant de payer, vous demandez que l’abonnement commence tout de suite. Si vous vous rétractez, **ce que vous avez déjà utilisé est déduit du remboursement**. Chaque création ou modification lancée avec l’abonnement avant votre rétractation est une prestation distincte, entièrement exécutée dès sa livraison. Elle reste due à son prix sans abonnement, 1 €, retenu sur le remboursement dans la limite du prix payé. Par exemple, après la création d’un bot, 4 € sont remboursés ; à partir de 5 actions, il ne reste rien à rembourser. Une génération qui a échoué ne compte pas. L’abonnement s’arrête aussitôt.
+
+Le plus simple est de vous rétracter en ligne : page [Se rétracter](${siteUrl}/app/withdraw), puis **Renoncer au contrat ici**. Vous obtenez aussitôt un accusé de réception, à enregistrer, avec le contenu de votre déclaration, sa date et son heure.
+
+Vous pouvez aussi nous envoyer une déclaration claire avant la fin des 14 jours, avec l’un des moyens de contact de l’article 1. Le modèle ci-dessous est à votre disposition, sans obligation. Nous confirmons la réception par écrit.
+
+Le remboursement est fait au plus tard 14 jours après votre demande, avec le moyen de paiement utilisé à la commande et sans frais.
 
 ### Modèle de formulaire de rétractation
 
@@ -257,6 +271,8 @@ ${contact}
 | Autorisations de vos tableaux de bord locaux | Relier un tableau de bord à votre compte | Contrat |
 | Descriptions, fichiers et historique de vos bots | Créer, modifier et afficher vos bots | Contrat |
 | Paiements : montant, date, référence, identifiant client Stripe | Encaisser, gérer l’abonnement, tenir la comptabilité | Contrat, obligation légale |
+| Accord donné avant le paiement : date, heure, langue | Prouver votre accord et vous le confirmer | Obligation légale |
+| Rétractation : nom, e-mail, commande, date et heure | Vous rembourser et vous en donner la preuve | Obligation légale |
 | Messages envoyés à l’assistant Bit | Écrire la réponse | Intérêt légitime : répondre aux visiteurs |
 | Empreinte (hachage à clé) de l’adresse IP des utilisateurs de Bit | Limiter le nombre de questions par jour | Intérêt légitime : éviter les abus |
 | Journaux techniques : adresse IP, page, date, erreur | Faire fonctionner et protéger le site | Intérêt légitime : sécurité |
@@ -273,7 +289,7 @@ La connexion avec GitHub donne seulement accès à votre profil et à votre e-ma
 - **Neon** : base de données.
 - **Fournisseurs de modèles d’IA** : Wafer (États-Unis) en temps normal, ou un autre fournisseur choisi par la passerelle de Vercel s’il est indisponible. Ils reçoivent vos descriptions, les fichiers utiles à la demande et les messages à Bit, sans votre nom ni votre e-mail. Nous n’acceptons que des fournisseurs qui s’engagent à ne pas conserver ces textes et à ne pas entraîner de modèles avec.
 - **Stripe** : paiements. Stripe reçoit votre nom, votre e-mail et vos données de paiement.
-- **Discord et GitHub** : connexion, et envoi du code vers GitHub.
+${emailProvider.fr}- **Discord et GitHub** : connexion, et envoi du code vers GitHub.
 
 Les bots sont générés automatiquement. Aucune décision ayant un effet juridique sur vous n’est prise de cette façon.
 
@@ -286,6 +302,7 @@ Certains de ces prestataires, dont Vercel et Wafer, traitent des données aux É
 - **Compte, bots, descriptions et jeton GitHub** : tant que votre compte existe. Quand vous supprimez un bot, ses fichiers et vos descriptions sont effacés ; il ne reste que la date et le type de chaque demande.
 - **Connexion** : elle expire après 30 jours sans visite.
 - **Pièces comptables** : 10 ans, comme la loi l’exige.
+- **Rétractation** : tant que votre compte existe. Ensuite, il ne reste que la date du remboursement.
 - **Compteur de Bit** : il est effacé dès les premières questions du jour suivant. Nous n’enregistrons pas les conversations.
 - **Journaux techniques** : la durée appliquée par Vercel.
 

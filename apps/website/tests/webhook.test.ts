@@ -221,6 +221,25 @@ describe("Stripe webhooks", () => {
     expect(
       await database.db.payment.findUnique({ where: { reference: "in_1" } }),
     ).toMatchObject({ kind: "subscription", amount: 500 })
+
+    await handle(
+      "evt_renewal",
+      "invoice.paid",
+      {
+        id: "in_renewal",
+        customer: "cus_1",
+        amount_paid: 500,
+        currency: "eur",
+        billing_reason: "subscription_cycle",
+        parent: { subscription_details: { subscription: "sub_1" } },
+      },
+      4001,
+    )
+    expect(
+      await database.db.payment.findUnique({
+        where: { reference: "in_renewal" },
+      }),
+    ).toMatchObject({ kind: "renewal" })
   })
 
   test("a failing event is not marked as processed", async () => {

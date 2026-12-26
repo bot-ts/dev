@@ -1,4 +1,4 @@
-import { mediator, publisher } from "@/lib/legal/company"
+import { emailProvider, mediator, publisher } from "@/lib/legal/company"
 import type { LegalDocument, LegalId } from "@/lib/legal/types"
 import { links, siteUrl } from "@/lib/site"
 
@@ -118,19 +118,19 @@ You sign in with Discord or GitHub. You must be 18, or have the agreement of you
 | Change to a bot | 1 € |
 | Pro subscription | 5 € per month |
 
-The Pro subscription includes, each month, 10 bot creations and 10 changes per bot. Beyond that, each action costs 1 €. What is not used is not carried over to the next month.
+The Pro subscription includes, each month, 10 bot creations and 10 changes per bot. Beyond that, each action costs 1 €. What is not used is not carried over to the next month. A generation that fails is not counted, up to 10 failures per month: each further failure is counted in the included creations and changes.
 
 Prices are in euros and are the prices to pay. VAT not applicable, article 293 B of the French tax code. The price of an order is the one displayed when you place it.
 
 ## 5. Order and payment
 
 1. You write your request and start the creation or the change.
-2. If your subscription does not include it, the Stripe payment page shows the amount. You can still go back.
+2. If your subscription does not include it, the price is displayed. You ask for the immediate start, then the Stripe payment page opens. You can still go back.
 3. The order is placed when you confirm the payment.
 
 Stripe processes the payment: we never see or store your card number. Your past payments are on the [Billing](${siteUrl}/app/billing) page.
 
-A paid generation that fails can be started again without paying. If it fails again, contact us to be refunded.
+A paid generation that fails can be started again up to 3 times without paying. If it still fails, contact us to be refunded. A refunded order cannot be started again.
 
 ## 6. Duration and cancellation of Pro
 
@@ -142,11 +142,25 @@ We announce a price change at least one month before it applies. You can cancel 
 
 ## 7. Right of withdrawal
 
-If you are a consumer, you can change your mind **for 14 days** after each order, without giving a reason. This covers a creation, a change and the Pro subscription, even when the code has already been delivered.
+A consumer normally has **14 days** to withdraw from an online purchase, without giving a reason. This is how this right applies here.
 
-To withdraw, send us a clear statement before the end of the 14 days, with one of the contacts of section 1. You can use the form below, but you do not have to. We confirm in writing that we received it.
+### Creation and change of a bot
 
-We refund the full amount paid at the latest 14 days after we receive your request, with the payment method of the order and at no cost. You then stop using the code delivered by the refunded order.
+The code is written and delivered as soon as you pay. Before you pay, you ask for the generation to start at once and you accept that you lose your right of withdrawal, by checking a box. **The order is therefore not refunded if you change your mind.** We confirm this agreement in writing.
+
+This changes nothing if the generation fails (section 5), nor to your legal guarantees (section 8).
+
+### Pro subscription
+
+You can withdraw for 14 days after you subscribe. A monthly renewal is not a new order: it does not start this period again.
+
+Before you pay, you ask for the subscription to start at once. If you withdraw, **what you already used is deducted from the refund**. Each creation or change started with the subscription before you withdraw is a separate service, fully performed once delivered. It remains due at its price without subscription, €1, kept from the refund up to the price paid. For example, after the creation of a bot, €4 is refunded; from 5 actions, nothing is left to refund. A generation that failed does not count. The subscription ends at once.
+
+The easiest way is online: [Withdraw](${siteUrl}/app/withdraw) page, then **Withdraw from contract here**. You get a receipt at once, to save, with the content of your statement, its date and its time.
+
+You can also send us a clear statement before the end of the 14 days, with one of the contacts of section 1. You can use the form below, but you do not have to. We confirm in writing that we received it.
+
+We refund you at the latest 14 days after your request, with the payment method of the order and at no cost.
 
 ### Withdrawal form
 
@@ -243,6 +257,8 @@ ${contact}
 | Authorizations of your local dashboards | Link a dashboard to your account | Contract |
 | Descriptions, files and history of your bots | Create, change and display your bots | Contract |
 | Payments: amount, date, reference, Stripe customer identifier | Charge you, manage the subscription, keep the accounts | Contract, legal obligation |
+| Agreement given before the payment: date, time, language | Prove your agreement and confirm it to you | Legal obligation |
+| Withdrawal: name, email, order, date and time | Refund you and give you the proof | Legal obligation |
 | Messages sent to the Bit assistant | Write the answer | Legitimate interest: answer visitors |
 | Keyed hash of the IP address of the users of Bit | Limit the number of questions per day | Legitimate interest: prevent abuse |
 | Technical logs: IP address, page, date, error | Run and protect the site | Legitimate interest: security |
@@ -259,7 +275,7 @@ Signing in with GitHub only gives access to your profile and your email. Access 
 - **Neon**: database.
 - **AI model providers**: normally Wafer (United States), or another provider chosen by the gateway of Vercel when it is unavailable. They receive your descriptions, the files needed for the request and the messages to Bit, without your name or email. We only accept providers that commit not to keep these texts and not to train models with them.
 - **Stripe**: payments. Stripe receives your name, your email and your payment details.
-- **Discord and GitHub**: sign in, and push of the code to GitHub.
+${emailProvider.en}- **Discord and GitHub**: sign in, and push of the code to GitHub.
 
 Bots are generated automatically. No decision with a legal effect on you is made this way.
 
@@ -271,6 +287,7 @@ Some of these providers, including Vercel and Wafer, process data in the United 
 
 - **Account, bots, descriptions and GitHub token**: as long as your account exists. When you delete a bot, its files and your descriptions are erased; only the date and the type of each request remain.
 - **Sign-in**: it expires after 30 days without a visit.
+- **Withdrawal**: as long as your account exists. Then only the date of the refund remains.
 - **Accounting records**: 10 years, as required by law.
 - **Counter of Bit**: it is erased with the first questions of the next day. We do not store the conversations.
 - **Technical logs**: the duration applied by Vercel.

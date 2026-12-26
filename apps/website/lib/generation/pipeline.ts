@@ -35,6 +35,7 @@ export const MAX_EDITS = 30
 const CONCURRENCY = 3
 const MAX_REPAIRS = 2
 const MAX_CONTEXT_CHARS = 250_000
+const MAX_RELATED_CHARS = 100_000
 
 /** Names of the native elements of the template */
 const RESERVED_NAMES: Record<string, string[]> = {
@@ -129,11 +130,32 @@ function elementParams(element: PlannedElement): Record<string, unknown> {
   }
 }
 
+const isTemplate = ({ path }: ProjectFile) => path.startsWith("templates/")
+
+/**
+ * Always render with the templates of the site, not the ones of the project,
+ * which can come from the user.
+ */
+async function withOwnTemplates(files: ProjectFile[], options: BotOptions) {
+  const base = await createBaseProject({
+    ...options,
+    name: "bot",
+    database: null,
+  })
+
+  return [
+    ...files.filter((file) => !isTemplate(file)),
+    ...base.filter(isTemplate),
+  ]
+}
+
 async function scaffold(
-  files: ProjectFile[],
+  project: ProjectFile[],
+  options: BotOptions,
   elements: PlannedElement[],
   warnings: string[],
 ) {
+  const files = await withOwnTemplates(project, options)
   const targets: (Target & { type: PlannedElement["type"] })[] = []
   let current = files
 
@@ -181,7 +203,13 @@ async function scaffold(
     }
   }
 
-  return { files: current, targets }
+  return {
+    files: [
+      ...current.filter((file) => !isTemplate(file)),
+      ...project.filter(isTemplate),
+    ],
+    targets,
+  }
 }
 
 function addDependencies(
@@ -215,6 +243,26 @@ const listSources = (files: Map<string, string>) =>
 const tag = (name: string, path: string, content: string) =>
   `<${name} path="${path}">\n${content}\n</${name}>`
 
+/** The files which fit in the budget: each one is paid at every request */
+function withinBudget(
+  files: Map<string, string>,
+  paths: string[],
+  budget: number,
+) {
+  let left = budget
+
+  return paths.filter((path) => {
+    left -= files.get(path)?.length ?? 0
+    return left >= 0
+  })
+}
+
+function assertAllowed({ isForbidden }: { isForbidden: boolean }) {
+  if (isForbidden) {
+    throw new Error("This request breaks the rules of the service")
+  }
+}
+
 function fillPrompt(
   request: string,
   plan: unknown,
@@ -235,7 +283,9 @@ function fillPrompt(
     `<plan>\n${JSON.stringify(plan)}\n</plan>`,
     `<files>\n${listSources(files).join("\n")}\n</files>`,
     `<dependencies>${dependencies.join(", ")}</dependencies>`,
-    ...[...related].map((path) => tag("context", path, files.get(path) ?? "")),
+    ...withinBudget(files, [...related], MAX_RELATED_CHARS).map((path) =>
+      tag("context", path, files.get(path) ?? ""),
+    ),
     tag("target", target.path, current),
     `<intent>\n${target.intent}\n</intent>`,
     `Write the complete content of ${target.path}.`,
@@ -448,6 +498,7 @@ export async function generateBot(
     maxTokens: 16_000,
     onUsage: context.onUsage,
   })
+  assertAllowed(plan)
 
   await context.onProgress?.({ step: "scaffolding" })
 
@@ -472,7 +523,7 @@ export async function generateBot(
     prefix,
     database,
   })
-  const scaffolded = await scaffold(base, plan.elements, warnings)
+  const scaffolded = await scaffold(base, options, plan.elements, warnings)
   const files = toMap(scaffolded.files)
 
   addDependencies(files, plan.dependencies)
@@ -535,14 +586,13 @@ export async function modifyBot(
 
   await context.onProgress?.({ step: "planning" })
 
-  let budget = MAX_CONTEXT_CHARS
-  const contents = listSources(before)
-    .filter((path) => path === "package.json" || isEditable(path))
-    .flatMap((path) => {
-      const content = before.get(path) ?? ""
-      budget -= content.length
-      return budget < 0 ? [] : [tag("file", path, content)]
-    })
+  const contents = withinBudget(
+    before,
+    listSources(before).filter(
+      (path) => path === "package.json" || isEditable(path),
+    ),
+    MAX_CONTEXT_CHARS,
+  ).map((path) => tag("file", path, before.get(path) ?? ""))
 
   const changes = await context.ai.structured({
     task: "changes",
@@ -557,6 +607,7 @@ export async function modifyBot(
     maxTokens: 16_000,
     onUsage: context.onUsage,
   })
+  assertAllowed(changes)
 
   await context.onProgress?.({ step: "scaffolding" })
 
@@ -570,7 +621,12 @@ export async function modifyBot(
     project = await addDatabase(project, input.options)
   }
 
-  const scaffolded = await scaffold(project, changes.add, warnings)
+  const scaffolded = await scaffold(
+    project,
+    input.options,
+    changes.add,
+    warnings,
+  )
   const files = toMap(scaffolded.files)
 
   addDependencies(files, changes.dependencies)
@@ -582,7 +638,10 @@ export async function modifyBot(
   }
 
   const edits = changes.edit.slice(0, MAX_EDITS).filter(({ path }) => {
-    const allowed = isEditable(path) && files.has(path)
+    const allowed =
+      isEditable(path) &&
+      files.has(path) &&
+      (files.get(path)?.length ?? 0) <= MAX_RELATED_CHARS
     if (!allowed) warnings.push(`${path} cannot be edited`)
     return allowed
   })

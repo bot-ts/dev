@@ -1,4 +1,4 @@
-import { control, expect, test } from "./fixtures"
+import { control, expect, subscribeToPro, test } from "./fixtures"
 
 test("subscribe to Pro, then cancel in the portal", async ({
   page,
@@ -9,7 +9,7 @@ test("subscribe to Pro, then cancel in the portal", async ({
   await expect(
     page.getByText("Nothing is included without a subscription."),
   ).toBeVisible()
-  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+  await subscribeToPro(page)
   await expect(page.getByText("price_pro")).toBeVisible()
   await page.getByRole("button", { name: "Pay" }).click()
 
@@ -32,7 +32,7 @@ test("leaving the subscription checkout changes nothing", async ({
   account: _,
 }) => {
   await page.goto("/app/billing")
-  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+  await subscribeToPro(page)
   await page.getByRole("link", { name: "Cancel" }).click()
   await expect(page).toHaveURL(/\/app\/billing/)
   await expect(
@@ -43,7 +43,7 @@ test("leaving the subscription checkout changes nothing", async ({
 test("Stripe being down is told", async ({ page, account }) => {
   await control("/stripe/failing", { userId: account.id })
   await page.goto("/app/billing")
-  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+  await subscribeToPro(page)
   await expect(
     page.getByText("Payments are unavailable at the moment"),
   ).toBeVisible()

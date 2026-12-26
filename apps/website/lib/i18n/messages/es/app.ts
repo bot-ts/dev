@@ -1,6 +1,57 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "This generation cannot be started again. Contact us to be refunded.":
+    "Esta generación ya no se puede reiniciar. Contáctanos para obtener el reembolso.",
+  "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
+    "Pido que Pro empiece de inmediato. Si desisto en un plazo de 14 días, cada creación o modificación usada se descuenta del reembolso a su precio normal, 1 €.",
+  "Each creation or modification used is due at its normal price, €1.":
+    "Cada creación o modificación usada se cobra a su precio normal, 1 €.",
+  "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
+    "Pido que la generación empiece de inmediato y acepto perder mi derecho de desistimiento: sin reembolso si cambio de opinión.",
+  "Confirmation of your order": "Confirmación de tu pedido",
+  Confirmation: "Confirmación",
+  "Accepted before the payment, on {date}":
+    "Aceptado antes del pago, el {date}",
+  "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "Se reembolsan {amount} con el medio de pago del pedido, a más tardar 14 días después de esta fecha.",
+  "{amount} will be refunded with the payment method of the order.":
+    "Se reembolsarán {amount} con el medio de pago del pedido.",
+  "The Pro subscription ends at once.":
+    "La suscripción Pro termina de inmediato.",
+  "You then stop using the code of this order.":
+    "Después dejas de usar el código de este pedido.",
+  "Refunded: {amount}": "Reembolsado: {amount}",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.":
+    "Puedes desistir de Pro durante 14 días después de suscribirte, sin dar motivos. Cada creación o modificación usada se descuenta del reembolso a su precio normal, 1 €. El código entregado de inmediato, con tu acuerdo, no es reembolsable.",
+  "Withdraw from a contract": "Desistir de un contrato",
+  "Withdraw from contract here": "Desistir del contrato aquí",
+  "Confirm withdrawal": "Confirmar desistimiento",
+  "We received your withdrawal": "Hemos recibido tu desistimiento",
+  "I withdraw from the contract for the order below.":
+    "Desisto del contrato relativo al pedido siguiente.",
+  Order: "Pedido",
+  "Ordered on": "Pedido el",
+  Reference: "Referencia",
+  "Full name": "Nombre y apellidos",
+  Email: "Correo electrónico",
+  "Withdrawal sent on": "Desistimiento enviado el",
+  "Pro renewal": "Renovación Pro",
+  "You have no order to withdraw from.":
+    "No tienes ningún pedido del que desistir.",
+  "See the receipt": "Ver el acuse de recibo",
+  "The refund is on its way. Your bank can take a few days to show it.":
+    "El reembolso está en camino. Tu banco puede tardar unos días en mostrarlo.",
+  "The refund could not start yet. You have nothing to do: it is made within 14 days.":
+    "El reembolso aún no ha podido iniciarse. No tienes que hacer nada: se realiza en 14 días.",
+  "A copy of this receipt was sent to {email}.":
+    "Se ha enviado una copia de este acuse a {email}.",
+  "Download this receipt and keep it.":
+    "Descarga este acuse de recibo y guárdalo.",
+  "Download the receipt": "Descargar el acuse de recibo",
+  "Check your name and your email.": "Comprueba tu nombre y tu correo.",
+  "Email for the receipt": "Correo para el acuse de recibo",
+  "Refund in progress": "Reembolso en curso",
   "Delete my account": "Eliminar mi cuenta",
   "Delete your account?": "¿Eliminar tu cuenta?",
   "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":

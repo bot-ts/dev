@@ -4,7 +4,7 @@ import { createFakeClient, element, fakePlan } from "@/lib/ai/fake"
 import { findImportError } from "@/lib/files"
 import { formatFile } from "@/lib/generation/format"
 import { generateBot, modifyBot } from "@/lib/generation/pipeline"
-import { importFiles, toMap } from "@/lib/generation/project"
+import { createBaseProject, importFiles, toMap } from "@/lib/generation/project"
 import { typecheck } from "@/lib/generation/typecheck"
 import { validateFile } from "@/lib/generation/validate"
 import { createJob } from "@/lib/jobs/create"
@@ -170,6 +170,7 @@ test("modifies a bot and reports the changed and deleted files", async () => {
     {
       ai: createFakeClient({
         changes: {
+          isForbidden: false,
           summary: "ok",
           add: [element({ type: "namespace", name: "rank" })],
           edit: [
@@ -218,6 +219,37 @@ test("imports the sources of a local bot", async () => {
   expect(files.has("src/slash/ping.native.ts")).toBe(false)
   expect(files.get("src/core/database.ts")).toContain('"sqlite3"')
   expect(files.get("package.json")).toBe(incoming[1].content)
+})
+
+test("the elements are rendered with the templates of the site", async () => {
+  const base = await createBaseProject({
+    ...options,
+    name: "bot",
+    database: null,
+  })
+  const own = "<% globalThis.rendered = true %>"
+  const files = base.map((file) =>
+    file.path === "templates/slash.ejs" ? { ...file, content: own } : file,
+  )
+  const result = await modifyBot(
+    { prompt: "Add a leaderboard", files, options },
+    { ai: createFakeClient() },
+  )
+
+  expect("rendered" in globalThis).toBe(false)
+  expect(result.changed.map((file) => file.path)).toEqual([
+    "src/slash/leaderboard.ts",
+  ])
+  expect(
+    result.files.find((file) => file.path === "templates/slash.ejs")?.content,
+  ).toBe(own)
+})
+
+test("a forbidden request writes nothing", async () => {
+  const plan = { ...fakePlan, isForbidden: true }
+  expect(
+    generateBot({ prompt: "x", options }, { ai: createFakeClient({ plan }) }),
+  ).rejects.toThrow("breaks the rules")
 })
 
 test("refuses dangerous imports", () => {
@@ -353,8 +385,57 @@ describe("jobs", () => {
     const failed = await db.job.findUniqueOrThrow({ where: { id: job.id } })
     expect(failed.status).toBe("failed")
     expect(failed.error).toBe("The generation failed, please try again")
-    expect(await retryJob(db, userId, job.id)).toBe(true)
-    expect(await retryJob(db, userId, job.id)).toBe(false)
+    const retry = (isRefunded = false) =>
+      retryJob(db, userId, job.id, async () => isRefunded)
+    const fail = () =>
+      db.job.update({ where: { id: job.id }, data: { status: "failed" } })
+
+    for (let retries = 0; retries < 3; retries++) {
+      expect(await retry()).toBe(true)
+      expect(await retry()).toBe(false)
+      await fail()
+    }
+    expect(await retry()).toBe(false)
+
+    await db.job.update({
+      where: { id: job.id },
+      data: { retries: 0, stripeSessionId: "cs_refunded" },
+    })
+    expect(await retry(true)).toBe(false)
+    expect(await retry()).toBe(false)
+  })
+
+  test("a request made to waste tokens is stopped", async () => {
+    const { db } = database
+    const { id: userId } = await createUser(db)
+    const job = await db.job.create({
+      data: {
+        userId,
+        type: "create",
+        status: "queued",
+        billing: "payment",
+        prompt: "x",
+        options,
+      },
+    })
+    const fake = createFakeClient()
+    let calls = 0
+    await runJob(db, job.id, {
+      structured(request) {
+        calls++
+        return fake.structured({
+          ...request,
+          onUsage: (usage) =>
+            request.onUsage?.({ ...usage, inputTokens: 1_600_000 }),
+        })
+      },
+    })
+
+    const failed = await db.job.findUniqueOrThrow({ where: { id: job.id } })
+    expect(failed.error).toBe(
+      "This request is too large, split it into several",
+    )
+    expect(calls).toBeLessThan(6)
   })
 })
 

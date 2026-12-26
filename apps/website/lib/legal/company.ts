@@ -15,6 +15,14 @@ export const publisher = {
   phone: process.env.LEGAL_PHONE,
 }
 
+/** Listed once the site can send emails, see lib/email.ts */
+export const emailProvider = process.env.BREVO_API_KEY
+  ? {
+      fr: "- **Brevo** (France) : envoi des confirmations de commande et des accusés de réception par e-mail.\n",
+      en: "- **Brevo** (France): sends the order confirmations and the receipts by email.\n",
+    }
+  : { fr: "", en: "" }
+
 /** Consumer mediator the company has a contract with, required to sell to consumers */
 export const mediator: Mediator | null = null as Mediator | null
 

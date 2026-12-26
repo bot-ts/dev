@@ -117,6 +117,26 @@ describe("usage of the period", () => {
     expect(isCovered(other, "modify")).toBe(true)
   })
 
+  test("only the first 10 failures of a period are free", async () => {
+    const { db } = database
+    const user = await createUser(db)
+    await subscribe(db, user.id, start, end)
+    const bot = await addBot(user.id)
+    const used = async () => {
+      const quota = await getQuota(db, user.id, bot.id, middle)
+      return [quota.creations.used, quota.modifications.used]
+    }
+
+    await addJobs(user.id, 10, { status: "failed" })
+    expect(await used()).toEqual([0, 0])
+    await addJobs(user.id, 2, {
+      type: "modify",
+      botId: bot.id,
+      status: "failed",
+    })
+    expect(await used()).toEqual([2, 2])
+  })
+
   test("the next period starts from zero", async () => {
     const { db } = database
     const user = await createUser(db)

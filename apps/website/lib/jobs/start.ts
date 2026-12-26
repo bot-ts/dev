@@ -3,6 +3,7 @@ import { createJobCheckout } from "@/lib/billing/stripe"
 import { type CreateJobInput, createJob } from "@/lib/jobs/create"
 import { triggerJob } from "@/lib/jobs/trigger"
 import { prisma } from "@/lib/prisma"
+import { appUrl } from "@/lib/urls"
 
 /** Create a job and answer 202 when it is covered, 402 when it has to be paid */
 export async function startJob(input: CreateJobInput) {
@@ -11,7 +12,11 @@ export async function startJob(input: CreateJobInput) {
   })
 
   if (checkoutUrl) {
-    return NextResponse.json({ jobId: job.id, checkoutUrl }, { status: 402 })
+    // the page asks for the consent of the buyer, then opens Stripe
+    return NextResponse.json(
+      { jobId: job.id, checkoutUrl: appUrl(`/app/jobs/${job.id}`) },
+      { status: 402 },
+    )
   }
 
   after(() => triggerJob(job.id))

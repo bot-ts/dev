@@ -1,4 +1,12 @@
-import { control, createBody, expect, postApi, prisma, test } from "./fixtures"
+import {
+  control,
+  createBody,
+  expect,
+  payJob,
+  postApi,
+  prisma,
+  test,
+} from "./fixtures"
 import { SERVICES_URL } from "./support/env"
 import { signedEvent } from "./support/services"
 
@@ -13,6 +21,10 @@ test("pay for a bot, follow its generation, open it", async ({
   await page.getByLabel("Describe your bot").fill(describeBot)
   await page.getByRole("button", { name: "Create the bot" }).click()
 
+  await expect(page).toHaveURL(/\/app\/jobs\//)
+  await page.getByRole("button", { name: "Pay 1 €" }).click()
+  await expect(page.getByRole("checkbox")).toBeFocused()
+  await payJob(page)
   await expect(page).toHaveURL(new RegExp(`^${SERVICES_URL}/checkout/`))
   await expect(page.getByText("price_bot")).toBeVisible()
   await page.getByRole("button", { name: "Pay" }).click()
@@ -29,9 +41,17 @@ test("pay for a bot, follow its generation, open it", async ({
     page.getByRole("heading", { level: 1, name: "coin-bot" }),
   ).toBeVisible()
 
-  expect(await prisma.payment.count({ where: { userId: account.id } })).toBe(1)
+  const payment = await prisma.payment.findFirstOrThrow({
+    where: { userId: account.id },
+  })
+  expect(payment.consentAt).toBeTruthy()
   await page.goto("/app/billing")
   await expect(page.getByText("Bot creation")).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Withdraw from contract here" }),
+  ).toBeHidden()
+  const confirmation = await page.request.get(`/app/api/orders/${payment.id}`)
+  expect(await confirmation.text()).toContain("I lose my right of withdrawal")
 })
 
 test("leaving the checkout keeps the job payable", async ({
@@ -41,6 +61,7 @@ test("leaving the checkout keeps the job payable", async ({
   await page.goto("/app")
   await page.getByLabel("Describe your bot").fill(describeBot)
   await page.getByRole("button", { name: "Create the bot" }).click()
+  await payJob(page)
   await page.getByRole("link", { name: "Cancel" }).click()
 
   const job = await prisma.job.findFirstOrThrow({
@@ -50,7 +71,7 @@ test("leaving the checkout keeps the job payable", async ({
   await expect(page.getByRole("heading", { name: "In progress" })).toBeVisible()
   await page.goto(`/app/jobs/${job.id}`)
   await expect(page.getByText("Payment required")).toBeVisible()
-  await page.getByRole("link", { name: "Pay 1 €" }).click()
+  await payJob(page)
   await page.getByRole("button", { name: "Pay" }).click()
   await expect(page.getByText("A bot with a coin balance")).toBeVisible({
     timeout: 60_000,
@@ -143,7 +164,7 @@ test("Pro pays past its 10 creations of the month", async ({
   )
   const response = await postApi(page, "/app/api/jobs", createBody())
   expect(response.status()).toBe(402)
-  expect((await response.json()).checkoutUrl).toContain("/checkout/")
+  expect((await response.json()).checkoutUrl).toContain("/app/jobs/")
 })
 
 test("a paid generation that failed is retried for free", async ({
@@ -162,6 +183,30 @@ test("a paid generation that failed is retried for free", async ({
   await expect(page.getByText("A bot with a coin balance")).toBeVisible({
     timeout: 60_000,
   })
+})
+
+test("an order refunded in Stripe cannot be started again", async ({
+  page,
+  account,
+}) => {
+  const failure = {
+    error: "The model did not answer",
+    paidAt: new Date(),
+  }
+  const refunded = await account.job({
+    ...failure,
+    stripeSessionId: `cs_refunded_${account.id}`,
+  })
+  const url = `/app/api/jobs/${refunded.id}/retry`
+  expect((await postApi(page, url)).status()).toBe(409)
+  await page.goto(`/app/jobs/${refunded.id}`)
+  await expect(page.getByText("The generation failed")).toBeVisible()
+  await expect(page.getByRole("button", { name: /Retry/ })).toBeHidden()
+
+  const exhausted = await account.job({ ...failure, retries: 3 })
+  await page.goto(`/app/jobs/${exhausted.id}`)
+  await expect(page.getByText("Contact us to be refunded.")).toBeVisible()
+  await expect(page.getByRole("button", { name: /Retry/ })).toBeHidden()
 })
 
 test("wrong requests are refused", async ({ page, account }) => {

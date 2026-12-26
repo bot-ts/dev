@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server"
 import { assertBotScope, requireCaller, route } from "@/lib/api"
+import { isRefunded } from "@/lib/billing/stripe"
 import { AppError } from "@/lib/errors"
 import { retryJob } from "@/lib/jobs/run"
 import { triggerJob } from "@/lib/jobs/trigger"
@@ -17,7 +18,7 @@ export const POST = route(
 
     assertBotScope(caller, job.botId)
 
-    if (!(await retryJob(prisma, caller.userId, id))) {
+    if (!(await retryJob(prisma, caller.userId, id, isRefunded))) {
       throw new AppError(409, "This job cannot be retried")
     }
 

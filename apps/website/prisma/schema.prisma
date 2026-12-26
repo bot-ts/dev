@@ -26,6 +26,7 @@ model User {
   jobs             Job[]
   subscriptions    Subscription[]
   payments         Payment[]
+  withdrawals      Withdrawal[]
   oauthCodes       OAuthCode[]
   oauthTokens      OAuthToken[]
 }
@@ -170,7 +171,10 @@ model Job {
   cacheWriteTokens Int        @default(0)
   stripeSessionId  String?    @unique
   checkoutUrl      String?
+  consentAt        DateTime?
+  locale           String?
   paidAt           DateTime?
+  retries          Int        @default(0)
   startedAt        DateTime?
   finishedAt       DateTime?
   createdAt        DateTime   @default(now())
@@ -201,18 +205,44 @@ model Subscription {
   @@index([userId])
 }
 
+/// Statement of a consumer who changed their mind within 14 days
+model Withdrawal {
+  id        String    @id @default(cuid())
+  userId    String
+  paymentId String    @unique
+  name      String
+  email     String
+  locale    String
+  /// To refund, in cents: fixed when the statement is sent
+  amount    Int
+  emailedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 /// Kept 10 years for the accounts, without user once the account is deleted
 model Payment {
-  id        String   @id @default(cuid())
-  userId    String?
-  kind      String
-  amount    Int
-  currency  String
-  reference String   @unique
-  jobId     String?
-  createdAt DateTime @default(now())
+  id             String    @id @default(cuid())
+  userId         String?
+  kind           String
+  amount         Int
+  currency       String
+  reference      String    @unique
+  jobId          String?
+  /// Loss of the right of withdrawal, or immediate start of Pro
+  consentAt      DateTime?
+  locale         String?
+  confirmedAt    DateTime?
+  refundedAt     DateTime?
+  refundedAmount Int?
+  createdAt      DateTime  @default(now())
 
-  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  withdrawal Withdrawal?
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
 }

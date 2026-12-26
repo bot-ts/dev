@@ -24,6 +24,7 @@ export function element(
 }
 
 export const fakePlan: BotPlan = {
+  isForbidden: false,
   name: "coin-bot",
   description: "A demo bot counting coins",
   prefix: "!",
@@ -77,6 +78,7 @@ export const fakePlan: BotPlan = {
 }
 
 export const fakeChanges: ChangePlan = {
+  isForbidden: false,
   summary: "Added a leaderboard command.",
   add: [element({ type: "slash", name: "leaderboard" })],
   edit: [],

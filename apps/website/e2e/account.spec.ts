@@ -5,6 +5,7 @@ import {
   mockProviders,
   newIdentity,
   prisma,
+  subscribeToPro,
   test,
 } from "./fixtures"
 
@@ -52,7 +53,7 @@ test("delete the account with its Pro subscription", async ({
 }) => {
   await account.bot()
   await page.goto("/app/billing")
-  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+  await subscribeToPro(page)
   await page.getByRole("button", { name: "Pay" }).click()
   await expect(page.getByText("Thank you!")).toBeVisible()
   const { reference } = await prisma.payment.findFirstOrThrow({

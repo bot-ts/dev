@@ -54,12 +54,18 @@ export async function deleteAccount(
   userId: string,
   dependencies: Dependencies & {
     deleteCustomer: (customerId: string) => Promise<unknown>
+    /** False when a refund is still due: it needs the account */
+    settleRefunds: (userId: string) => Promise<boolean>
   },
 ) {
   const { stripeCustomerId } = await db.user.findUniqueOrThrow({
     where: { id: userId },
     select: { stripeCustomerId: true },
   })
+
+  if (!(await dependencies.settleRefunds(userId))) {
+    throw new Error("A refund is still due")
+  }
 
   await expireCheckouts(db, { userId }, dependencies)
   if (stripeCustomerId) await dependencies.deleteCustomer(stripeCustomerId)

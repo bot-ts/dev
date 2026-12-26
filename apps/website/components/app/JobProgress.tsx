@@ -5,6 +5,8 @@ import { Check, Circle, Loader2, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
+import { payJobAction } from "@/app/app/actions"
+import { ConsentCheckbox } from "@/components/app/ConsentCheckbox"
 import { postJson } from "@/components/app/useStartJob"
 import { useTranslate } from "@/components/i18n/I18nProvider"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -68,8 +70,10 @@ const translateStored = (t: Translate, text: string) => {
 export const JobProgress = ({
   initial,
   checkout,
+  contactHref,
 }: {
   initial: JobView
+  contactHref: string
   checkout?: string
 }) => {
   const t = useTranslate()
@@ -135,10 +139,13 @@ export const JobProgress = ({
               : t("The generation starts once the 1 € payment is made.")}
           </AlertDescription>
         </Alert>
-        {checkout !== "success" && job.checkoutUrl && (
-          <Button asChild>
-            <a href={job.checkoutUrl}>{t("Pay 1 €")}</a>
-          </Button>
+        {checkout !== "success" && job.payable && (
+          <form action={payJobAction.bind(null, job.id)} className="space-y-4">
+            <ConsentCheckbox
+              kind={job.type === "create" ? "bot" : "modification"}
+            />
+            <Button type="submit">{t("Pay 1 €")}</Button>
+          </form>
         )}
       </div>
     )
@@ -190,6 +197,15 @@ export const JobProgress = ({
               {job.error && translateStored(t, job.error)}
             </AlertDescription>
           </Alert>
+          {job.refundable && (
+            <p className="text-sm">
+              <Link href={contactHref} className="underline underline-offset-4">
+                {t(
+                  "This generation cannot be started again. Contact us to be refunded.",
+                )}
+              </Link>
+            </p>
+          )}
           <div className="flex gap-2">
             {job.retryable && (
               <Button onClick={retry} disabled={retrying}>

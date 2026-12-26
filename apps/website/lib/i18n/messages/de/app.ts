@@ -1,6 +1,56 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "This generation cannot be started again. Contact us to be refunded.":
+    "Diese Generierung kann nicht erneut gestartet werden. Kontaktiere uns für eine Erstattung.",
+  "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
+    "Ich möchte, dass Pro sofort beginnt. Wenn ich innerhalb von 14 Tagen widerrufe, wird jede genutzte Erstellung oder Änderung zum normalen Preis von 1 € von der Erstattung abgezogen.",
+  "Each creation or modification used is due at its normal price, €1.":
+    "Jede genutzte Erstellung oder Änderung wird zum normalen Preis von 1 € berechnet.",
+  "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
+    "Ich möchte, dass die Generierung sofort beginnt, und akzeptiere, dass ich mein Widerrufsrecht verliere: keine Erstattung, wenn ich es mir anders überlege.",
+  "Confirmation of your order": "Bestätigung deiner Bestellung",
+  Confirmation: "Bestätigung",
+  "Accepted before the payment, on {date}":
+    "Vor der Zahlung akzeptiert am {date}",
+  "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "{amount} werden mit dem Zahlungsmittel der Bestellung erstattet, spätestens 14 Tage nach diesem Datum.",
+  "{amount} will be refunded with the payment method of the order.":
+    "{amount} werden mit dem Zahlungsmittel der Bestellung erstattet.",
+  "The Pro subscription ends at once.": "Das Pro-Abo endet sofort.",
+  "You then stop using the code of this order.":
+    "Danach verwendest du den Code dieser Bestellung nicht mehr.",
+  "Refunded: {amount}": "Erstattet: {amount}",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.":
+    "Du kannst Pro 14 Tage lang nach dem Abschluss ohne Angabe von Gründen widerrufen. Jede genutzte Erstellung oder Änderung wird zum normalen Preis von 1 € von der Erstattung abgezogen. Code, der mit deiner Zustimmung sofort geliefert wurde, wird nicht erstattet.",
+  "Withdraw from a contract": "Vertrag widerrufen",
+  "Withdraw from contract here": "Vertrag hier widerrufen",
+  "Confirm withdrawal": "Widerruf bestätigen",
+  "We received your withdrawal": "Wir haben deinen Widerruf erhalten",
+  "I withdraw from the contract for the order below.":
+    "Ich widerrufe den Vertrag über die folgende Bestellung.",
+  Order: "Bestellung",
+  "Ordered on": "Bestellt am",
+  Reference: "Referenz",
+  "Full name": "Vor- und Nachname",
+  Email: "E-Mail",
+  "Withdrawal sent on": "Widerruf gesendet am",
+  "Pro renewal": "Pro-Verlängerung",
+  "You have no order to withdraw from.":
+    "Du hast keine Bestellung, die du widerrufen kannst.",
+  "See the receipt": "Bestätigung ansehen",
+  "The refund is on its way. Your bank can take a few days to show it.":
+    "Die Erstattung ist unterwegs. Bis deine Bank sie anzeigt, kann es einige Tage dauern.",
+  "The refund could not start yet. You have nothing to do: it is made within 14 days.":
+    "Die Erstattung konnte noch nicht gestartet werden. Du musst nichts tun: Sie erfolgt innerhalb von 14 Tagen.",
+  "A copy of this receipt was sent to {email}.":
+    "Eine Kopie dieser Bestätigung wurde an {email} gesendet.",
+  "Download this receipt and keep it.":
+    "Lade diese Bestätigung herunter und bewahre sie auf.",
+  "Download the receipt": "Bestätigung herunterladen",
+  "Check your name and your email.": "Prüfe deinen Namen und deine E-Mail.",
+  "Email for the receipt": "E-Mail für die Bestätigung",
+  "Refund in progress": "Erstattung läuft",
   "Delete my account": "Mein Konto löschen",
   "Delete your account?": "Dein Konto löschen?",
   "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":

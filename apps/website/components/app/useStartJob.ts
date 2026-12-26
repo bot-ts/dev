@@ -19,7 +19,7 @@ export async function postJson<T>(url: string, body?: unknown) {
   return { status: response.status, data }
 }
 
-/** Start a job, then show its progress or go to Stripe Checkout */
+/** Start a job, then show its payment or its progress */
 export function useStartJob(url: string) {
   const router = useRouter()
   const t = useTranslate()
@@ -28,12 +28,9 @@ export function useStartJob(url: string) {
     async mutationFn(body: Record<string, unknown>) {
       const { status, data } = await postJson<{
         jobId?: string
-        checkoutUrl?: string
       }>(url, body)
 
-      if (status === 402 && data.checkoutUrl) {
-        window.location.assign(data.checkoutUrl)
-      } else if (status === 202) {
+      if (status === 402 || status === 202) {
         router.push(`/app/jobs/${data.jobId}`)
       } else {
         throw new Error(data.error ?? "The request failed")
