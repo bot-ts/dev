@@ -24,7 +24,11 @@ export const emailProvider = process.env.BREVO_API_KEY
   : { fr: "", en: "" }
 
 /** Consumer mediator the company has a contract with, required to sell to consumers */
-export const mediator: Mediator | null = null as Mediator | null
+export const mediator: Mediator | null = {
+  name: "CM2C, Centre de la médiation de la consommation de conciliateurs de justice",
+  address: "49 rue de Ponthieu, 75008 Paris",
+  url: "https://www.cm2c.net",
+}
 
 /** Update it with the text of the pages */
 export const LEGAL_UPDATED = "2026-12-26"

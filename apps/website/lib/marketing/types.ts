@@ -1,3 +1,4 @@
+import type { MadeWithId } from "@/lib/marketing/madeWith"
 import type { ChatLine as ShowcaseLine } from "@/lib/showcase"
 
 export const locales = ["en", "fr", "es", "de", "pt"] as const
@@ -73,6 +74,7 @@ export interface Copy {
   }
   film: { watch: string; title: string }
   steps: { title: string; items: { title: string; text: string }[] }
+  madeWith: { title: string; text: string; bots: Record<MadeWithId, string> }
   pricing: {
     title: string
     text: string

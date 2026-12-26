@@ -1,6 +1,7 @@
 import { assistantCopies } from "@/lib/assistant/copy"
 import { legalPages } from "@/lib/legal"
 import { copies, sitePages } from "@/lib/marketing"
+import { madeWith } from "@/lib/marketing/madeWith"
 import { useCases } from "@/lib/marketing/useCases"
 import { expect, test } from "./fixtures"
 
@@ -51,6 +52,23 @@ test("the public files list the new pages", async ({ request }) => {
     expect(llms).toContain(`/bots/${slug})`)
   }
   for (const { path } of sitePages) expect(sitemap).toContain(`${path}<`)
+})
+
+test("the home page lists bots made with bot.ts", async ({ page }) => {
+  for (const { path, locale } of sitePages.filter(
+    ({ page }) => page === "home",
+  )) {
+    await page.goto(path)
+    const section = page.locator("#made-with")
+    await expect(section.getByRole("heading")).toHaveText(
+      copies[locale].madeWith.title,
+    )
+    for (const { repo } of madeWith) {
+      await expect(
+        section.locator(`a[href="https://github.com/${repo}"]`),
+      ).toBeVisible()
+    }
+  }
 })
 
 test("the film only contacts YouTube once opened", async ({ page }) => {

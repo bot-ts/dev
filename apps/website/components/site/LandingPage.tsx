@@ -5,6 +5,7 @@ import { CostSlider } from "@/components/site/CostSlider"
 import { Film } from "@/components/site/Film"
 import { Hero } from "@/components/site/Hero"
 import { FaqJsonLd, ServiceJsonLd } from "@/components/site/JsonLd"
+import { MadeWith } from "@/components/site/MadeWith"
 import { SiteShell } from "@/components/site/SiteShell"
 import { Closing, Faq, heading, Plans } from "@/components/site/sections"
 import { copies, pathOf } from "@/lib/marketing"
@@ -133,6 +134,8 @@ export const LandingPage = ({
           </ol>
         </div>
       </section>
+
+      {page === "home" && <MadeWith copy={copy.madeWith} />}
 
       {children}
 
