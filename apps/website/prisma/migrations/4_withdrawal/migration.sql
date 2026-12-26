@@ -1,4 +1,11 @@
-ALTER TABLE "Payment" ADD COLUMN "refundedAt" TIMESTAMP(3);
+ALTER TABLE "Job" ADD COLUMN "consentAt" TIMESTAMP(3),
+ADD COLUMN "locale" TEXT;
+
+ALTER TABLE "Payment" ADD COLUMN "consentAt" TIMESTAMP(3),
+ADD COLUMN "locale" TEXT,
+ADD COLUMN "confirmedAt" TIMESTAMP(3),
+ADD COLUMN "refundedAt" TIMESTAMP(3),
+ADD COLUMN "refundedAmount" INTEGER;
 
 CREATE TABLE "Withdrawal" (
     "id" TEXT NOT NULL,

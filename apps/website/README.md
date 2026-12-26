@@ -30,7 +30,7 @@ Without subscription, creating a bot costs 1 € and each modification 1 €. **
 
 ### Generation pipeline
 
-1. A job is created, `queued` when covered, else `awaiting_payment` with a Stripe Checkout session which the webhook turns into `queued`.
+1. A job is created, `queued` when covered, else `awaiting_payment` with a Stripe Checkout session which the webhook turns into `queued`. `checkoutUrl` is the page of the job: the buyer first gives up the right of withdrawal there (`Job.consentAt`), then goes to Stripe. The webhook copies this consent to the payment and emails the confirmation of the order.
 2. `POST /app/api/jobs/[id]/run` (header `x-jobs-secret`) answers at once and runs the job after the response, for up to 800 s (`maxDuration`, check the limit of your Vercel plan). Polling the job triggers it again if the first call was lost.
 3. The model plans the bot (structured output), `@ghom/bot.ts-cli` scaffolds it from `apps/framework`, the model fills each file (3 at a time), and every file is parsed and its imports checked, with one repair round (`lib/generation`). The files written are then formatted with Prettier in the style of the template, Biome not being available in the functions.
 4. Files are stored in Postgres with one revision per job. Token usage is recorded on the job.

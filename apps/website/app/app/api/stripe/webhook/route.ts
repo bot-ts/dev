@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server"
 import type Stripe from "stripe"
 import { route } from "@/lib/api"
+import { confirmOrder } from "@/lib/billing/confirmation"
 import { getStripe } from "@/lib/billing/stripe"
 import { handleStripeEvent } from "@/lib/billing/webhook"
 import { AppError } from "@/lib/errors"
@@ -32,7 +33,13 @@ export const POST = route(async (request) => {
     retrieveSubscription: (id) => stripe.subscriptions.retrieve(id),
   })
 
-  if (runJobId) after(() => triggerJob(runJobId))
+  const { object } = event.data
+  const reference = "id" in object ? object.id : undefined
+
+  after(async () => {
+    if (reference) await confirmOrder(prisma, reference)
+    if (runJobId) await triggerJob(runJobId)
+  })
 
   return NextResponse.json({ received: true })
 })

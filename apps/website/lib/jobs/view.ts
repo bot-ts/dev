@@ -17,10 +17,7 @@ export function jobView(job: Job) {
     progress: (job.progress ?? undefined) as
       | { step: string; done?: number; total?: number }
       | undefined,
-    checkoutUrl:
-      job.status === "awaiting_payment"
-        ? (job.checkoutUrl ?? undefined)
-        : undefined,
+    payable: job.status === "awaiting_payment" && job.checkoutUrl !== null,
     retryable: canRetry(job),
     result:
       job.status === "done" ? (job.result as unknown as JobResult) : undefined,

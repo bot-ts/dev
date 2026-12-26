@@ -87,6 +87,8 @@ async function completeCheckout(
     amount: session.amount_total ?? 0,
     currency: session.currency ?? "eur",
     reference: session.id,
+    consentAt: job.consentAt,
+    locale: job.locale,
   })
 
   const { count } = await tx.job.updateMany({
@@ -140,8 +142,12 @@ async function applyEvent(
       })
 
       if (user && invoice.amount_paid > 0) {
+        const { consentAt, locale } = retrieved.metadata
+
         await recordPayment(tx, {
           userId: user.id,
+          consentAt: consentAt ? new Date(consentAt) : null,
+          locale: locale ?? null,
           kind:
             invoice.billing_reason === "subscription_cycle"
               ? "renewal"

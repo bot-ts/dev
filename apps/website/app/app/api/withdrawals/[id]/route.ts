@@ -1,4 +1,4 @@
-import { requireSession, route } from "@/lib/api"
+import { requireSession, route, textFile } from "@/lib/api"
 import { withdrawalReceipt } from "@/lib/billing/withdrawal"
 import { AppError } from "@/lib/errors"
 import { prisma } from "@/lib/prisma"
@@ -19,12 +19,6 @@ export const GET = route(
       withdrawal: payment.withdrawal,
     })
 
-    return new Response(text, {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Content-Disposition": `attachment; filename="bot-ts-withdrawal-${id}.txt"`,
-        "Cache-Control": "no-store",
-      },
-    })
+    return textFile(`bot-ts-withdrawal-${id}.txt`, text)
   },
 )

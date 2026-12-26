@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { after } from "next/server"
 import { portalAction, subscribeAction } from "@/app/app/actions"
+import { ConsentCheckbox } from "@/components/app/ConsentCheckbox"
 import { LegalConsent } from "@/components/site/LegalConsent"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -23,13 +24,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { findActiveSubscription, getQuota } from "@/lib/billing/quota"
+import { money, paymentLabel } from "@/lib/billing/receipt"
 import { refundPayment } from "@/lib/billing/stripe"
-import {
-  canWithdraw,
-  money,
-  paymentLabel,
-  settleWithdrawals,
-} from "@/lib/billing/withdrawal"
+import { canWithdraw, settleWithdrawals } from "@/lib/billing/withdrawal"
 import { getLocale, getTranslate } from "@/lib/i18n/server"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
@@ -155,7 +152,8 @@ export default async function BillingPage({
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {!subscription && (
-              <form action={subscribeAction}>
+              <form action={subscribeAction} className="w-full space-y-4">
+                <ConsentCheckbox kind="subscription" />
                 <Button type="submit">{t("Subscribe to Pro")}</Button>
               </form>
             )}
@@ -221,13 +219,28 @@ export default async function BillingPage({
                   <TableCell>{date(payment.createdAt, locale)}</TableCell>
                   <TableCell>
                     <p>{paymentLabel(payment, t)}</p>
+                    {payment.kind !== "renewal" && (
+                      <a
+                        href={`/app/api/orders/${payment.id}`}
+                        download
+                        className="mr-4 text-muted-foreground underline underline-offset-4"
+                      >
+                        {t("Confirmation")}
+                      </a>
+                    )}
                     {payment.withdrawal ? (
                       <Link
                         href={`/app/withdraw/${payment.id}`}
                         className="text-muted-foreground underline underline-offset-4"
                       >
                         {payment.refundedAt
-                          ? t("Refunded")
+                          ? t("Refunded: {amount}", {
+                              amount: money(
+                                payment.refundedAmount ?? payment.amount,
+                                payment.currency,
+                                locale,
+                              ),
+                            })
                           : t("Refund in progress")}
                       </Link>
                     ) : (

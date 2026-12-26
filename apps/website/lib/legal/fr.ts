@@ -118,7 +118,7 @@ Les prix sont en euros et sont les prix à payer. TVA non applicable, article 29
 ## 5. Commande et paiement
 
 1. Vous écrivez votre demande et vous lancez la création ou la modification.
-2. Si elle n’est pas incluse dans votre abonnement, la page de paiement de Stripe affiche le montant. Vous pouvez encore revenir en arrière.
+2. Si elle n’est pas incluse dans votre abonnement, le prix s’affiche. Vous demandez le démarrage immédiat, puis la page de paiement de Stripe s’ouvre. Vous pouvez encore revenir en arrière.
 3. La commande est passée quand vous validez le paiement.
 
 Le paiement est traité par Stripe : nous ne voyons ni ne gardons votre numéro de carte. L’historique de vos paiements est sur la page [Facturation](${siteUrl}/app/billing).
@@ -135,15 +135,25 @@ Un changement de prix vous est annoncé au moins un mois avant de s’appliquer.
 
 ## 7. Droit de rétractation
 
-Si vous êtes consommateur, vous pouvez changer d’avis **pendant 14 jours** après chaque commande, sans donner de raison. Cela vaut pour une création, une modification et la souscription de l’abonnement Pro, même si le code a déjà été livré.
+Un consommateur dispose en principe de **14 jours** pour se rétracter d’un achat en ligne, sans donner de raison. Voici comment ce droit s’applique ici.
+
+### Création et modification d’un bot
+
+Le code est écrit et livré dès le paiement. Avant de payer, vous demandez que la génération commence tout de suite et vous acceptez de perdre votre droit de rétractation, en cochant une case. **La commande n’est donc pas remboursée si vous changez d’avis.** Nous vous confirmons cet accord par écrit.
+
+Cela ne change rien si la génération échoue (article 5), ni à vos garanties légales (article 8).
+
+### Abonnement Pro
+
+Vous pouvez vous rétracter pendant 14 jours après la souscription. Un renouvellement mensuel n’est pas une nouvelle commande : il ne rouvre pas ce délai.
+
+Avant de payer, vous demandez que l’abonnement commence tout de suite. Si vous vous rétractez, **les jours déjà utilisés restent dus** : nous remboursons le prix du mois, moins un trentième par jour écoulé, calculé à l’heure près. L’abonnement s’arrête aussitôt.
 
 Le plus simple est de vous rétracter en ligne : page [Se rétracter](${siteUrl}/app/withdraw), puis **Renoncer au contrat ici**. Vous obtenez aussitôt un accusé de réception, à enregistrer, avec le contenu de votre déclaration, sa date et son heure.
 
 Vous pouvez aussi nous envoyer une déclaration claire avant la fin des 14 jours, avec l’un des moyens de contact de l’article 1. Le modèle ci-dessous est à votre disposition, sans obligation. Nous confirmons la réception par écrit.
 
-La rétractation de l’abonnement Pro y met fin aussitôt. Un renouvellement mensuel n’est pas une nouvelle commande : il ne rouvre pas ce délai.
-
-Nous vous remboursons la totalité du montant payé au plus tard 14 jours après avoir reçu votre demande, avec le moyen de paiement utilisé à la commande et sans frais. Vous cessez alors d’utiliser le code livré par la commande remboursée.
+Le remboursement est fait au plus tard 14 jours après votre demande, avec le moyen de paiement utilisé à la commande et sans frais.
 
 ### Modèle de formulaire de rétractation
 
@@ -261,6 +271,7 @@ ${contact}
 | Autorisations de vos tableaux de bord locaux | Relier un tableau de bord à votre compte | Contrat |
 | Descriptions, fichiers et historique de vos bots | Créer, modifier et afficher vos bots | Contrat |
 | Paiements : montant, date, référence, identifiant client Stripe | Encaisser, gérer l’abonnement, tenir la comptabilité | Contrat, obligation légale |
+| Accord donné avant le paiement : date, heure, langue | Prouver votre accord et vous le confirmer | Obligation légale |
 | Rétractation : nom, e-mail, commande, date et heure | Vous rembourser et vous en donner la preuve | Obligation légale |
 | Messages envoyés à l’assistant Bit | Écrire la réponse | Intérêt légitime : répondre aux visiteurs |
 | Empreinte (hachage à clé) de l’adresse IP des utilisateurs de Bit | Limiter le nombre de questions par jour | Intérêt légitime : éviter les abus |

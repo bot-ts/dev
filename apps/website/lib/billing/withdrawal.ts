@@ -1,3 +1,10 @@
+import {
+  dateTime,
+  line,
+  money,
+  paymentLabel,
+  sellerText,
+} from "@/lib/billing/receipt"
 import { sendEmail } from "@/lib/email"
 import { AppError } from "@/lib/errors"
 import type {
@@ -8,8 +15,6 @@ import type {
 } from "@/lib/generated/prisma/client"
 import { translator } from "@/lib/i18n"
 import { isLocale } from "@/lib/i18n/locale"
-import type { Message, Translate } from "@/lib/i18n/translate"
-import { publisher } from "@/lib/legal/company"
 
 const DAY = 86_400_000
 
@@ -19,79 +24,71 @@ const DAY = 86_400_000
  */
 const WITHDRAWAL_DAYS = 18
 
-export const paymentKinds: Record<string, Message> = {
-  bot: "Bot creation",
-  modification: "Bot modification",
-  subscription: "Pro subscription",
-  renewal: "Pro renewal",
-}
-
 export type WithdrawnPayment = Payment & { withdrawal: Withdrawal }
 
 export interface WithdrawalDependencies {
   /** Also ends the subscription. Safe to repeat for the same payment. */
-  refund: (payment: Payment) => Promise<unknown>
+  refund: (payment: Payment, amount: number) => Promise<unknown>
   email?: typeof sendEmail
 }
 
-/** A renewal is not a new contract */
+/** Not for a renewal, nor for code delivered with the agreement of the buyer */
 export const canWithdraw = (
-  payment: Pick<Payment, "kind" | "createdAt" | "refundedAt">,
+  payment: Pick<Payment, "kind" | "createdAt" | "refundedAt" | "consentAt">,
   now = Date.now(),
 ) =>
   payment.kind !== "renewal" &&
+  (payment.kind === "subscription" || !payment.consentAt) &&
   !payment.refundedAt &&
   now - payment.createdAt.getTime() < WITHDRAWAL_DAYS * DAY
 
-export const money = (cents: number, currency: string, locale: string) =>
-  new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-    cents / 100,
-  )
+/** With the agreement of the buyer, the days of Pro already used are due */
+export function refundAmount(
+  payment: Pick<Payment, "kind" | "amount" | "consentAt" | "createdAt">,
+  at = new Date(),
+) {
+  if (payment.kind !== "subscription" || !payment.consentAt) {
+    return payment.amount
+  }
 
-const dateTime = (value: Date, locale: string) =>
-  new Intl.DateTimeFormat(locale, {
-    dateStyle: "long",
-    timeStyle: "long",
-    timeZone: "Europe/Paris",
-  }).format(value)
-
-export const paymentLabel = (payment: Payment, t: Translate) =>
-  paymentKinds[payment.kind] ? t(paymentKinds[payment.kind]) : payment.kind
+  const elapsed = at.getTime() - payment.createdAt.getTime()
+  const used = Math.min(Math.max(elapsed / (30 * DAY), 0), 1)
+  return payment.amount - Math.floor(payment.amount * used)
+}
 
 /** Acknowledgement required by the law: the statement, its date and its time */
 export function withdrawalReceipt(payment: WithdrawnPayment) {
   const { withdrawal } = payment
   const locale = isLocale(withdrawal.locale) ? withdrawal.locale : "en"
   const t = translator(locale)
-  const colon = locale === "fr" ? "\u00a0:" : ":"
+  const amount = (cents: number) => money(cents, payment.currency, locale)
 
   return {
     subject: t("We received your withdrawal"),
+    copy: true,
     text: [
       t("We received your withdrawal"),
       "",
       t("I withdraw from the contract for the order below."),
       "",
-      `${t("Order")}${colon} ${paymentLabel(payment, t)}`,
-      `${t("Amount")}${colon} ${money(payment.amount, payment.currency, locale)}`,
-      `${t("Ordered on")}${colon} ${dateTime(payment.createdAt, locale)}`,
-      `${t("Reference")}${colon} ${payment.reference}`,
-      `${t("Full name")}${colon} ${withdrawal.name}`,
-      `${t("Email")}${colon} ${withdrawal.email}`,
-      `${t("Withdrawal sent on")}${colon} ${dateTime(withdrawal.createdAt, locale)}`,
-      "",
-      t(
-        "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.",
+      line(locale, t("Order"), paymentLabel(payment, t)),
+      line(locale, t("Amount"), amount(payment.amount)),
+      line(locale, t("Ordered on"), dateTime(payment.createdAt, locale)),
+      line(locale, t("Reference"), payment.reference),
+      line(locale, t("Full name"), withdrawal.name),
+      line(locale, t("Email"), withdrawal.email),
+      line(
+        locale,
+        t("Withdrawal sent on"),
+        dateTime(withdrawal.createdAt, locale),
       ),
       "",
-      [
-        publisher.name,
-        `SIRET ${publisher.siret}`,
-        publisher.address,
-        publisher.email,
-      ]
-        .filter(Boolean)
-        .join("\n"),
+      t(
+        "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.",
+        { amount: amount(refundAmount(payment, withdrawal.createdAt)) },
+      ),
+      "",
+      sellerText,
       "",
     ].join("\n"),
   }
@@ -131,10 +128,11 @@ export async function settleWithdrawals(
     if (payment.refundedAt) continue
 
     try {
-      await refund(payment)
+      const refundedAmount = refundAmount(payment, withdrawal.createdAt)
+      await refund(payment, refundedAmount)
       await db.payment.update({
         where: { id: payment.id },
-        data: { refundedAt: new Date() },
+        data: { refundedAt: new Date(), refundedAmount },
       })
     } catch (error) {
       isRefunded = false

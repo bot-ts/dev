@@ -4,6 +4,7 @@ import {
   Account,
   expect,
   generatedFiles,
+  payJob,
   postApi,
   prisma,
   test,
@@ -35,6 +36,7 @@ test("modify a bot with a payment", async ({ page, account }) => {
   await page.goto(`/app/bots/${bot.id}`)
   await page.locator("#modification").fill("Add a leaderboard")
   await page.getByRole("button", { name: "Apply" }).click()
+  await payJob(page)
   await expect(page.getByText("price_modification")).toBeVisible()
   await page.getByRole("button", { name: "Pay" }).click()
   await expect(page.getByText("Added a leaderboard command.")).toBeVisible({

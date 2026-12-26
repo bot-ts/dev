@@ -4,10 +4,12 @@ export interface Email {
   to: string
   subject: string
   text: string
+  /** Also send it to the publisher */
+  copy?: boolean
 }
 
 /** False when no email was sent: the callers must offer another way to get the text */
-export async function sendEmail({ to, subject, text }: Email) {
+export async function sendEmail({ to, subject, text, copy }: Email) {
   const key = process.env.BREVO_API_KEY
   const from = process.env.EMAIL_FROM
 
@@ -20,10 +22,8 @@ export async function sendEmail({ to, subject, text }: Email) {
       body: JSON.stringify({
         sender: { name: "bot.ts", email: from },
         to: [{ email: to }],
-        ...(publisher.email && {
-          bcc: [{ email: publisher.email }],
-          replyTo: { email: publisher.email },
-        }),
+        ...(publisher.email && { replyTo: { email: publisher.email } }),
+        ...(publisher.email && copy && { bcc: [{ email: publisher.email }] }),
         subject,
         textContent: text,
       }),

@@ -1,4 +1,11 @@
-import { type Account, control, expect, prisma, test } from "./fixtures"
+import {
+  type Account,
+  control,
+  expect,
+  prisma,
+  subscribeToPro,
+  test,
+} from "./fixtures"
 
 const orderOf = (account: Account) =>
   prisma.payment.findFirstOrThrow({ where: { userId: account.id } })
@@ -11,7 +18,7 @@ test("withdraw from Pro, with a receipt by email", async ({
   account,
 }) => {
   await page.goto("/app/billing")
-  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+  await subscribeToPro(page)
   await page.getByRole("button", { name: "Pay" }).click()
   await expect(page.getByText("Thank you!")).toBeVisible()
 
@@ -31,7 +38,9 @@ test("withdraw from Pro, with a receipt by email", async ({
   await expect(page.getByText("The refund is on its way.")).toBeVisible()
   await expect(page.getByText(`was sent to ${email}`)).toBeVisible()
 
-  const { id, reference } = await orderOf(account)
+  const { id, reference, consentAt, locale } = await orderOf(account)
+  expect(consentAt).toBeTruthy()
+  expect(locale).toBe("en")
   expect(await refundsOf(reference)).toBe(1)
   const [sent] = await control<{ textContent: string }[]>(`/emails/${email}`)
   expect(sent.textContent).toContain("Ada Lovelace")
@@ -41,7 +50,9 @@ test("withdraw from Pro, with a receipt by email", async ({
   expect(await download.text()).toBe(sent.textContent)
 
   await page.goto("/app/billing")
-  await expect(page.getByRole("link", { name: "Refunded" })).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Refunded: €5.00" }),
+  ).toBeVisible()
   await expect(
     page.getByRole("button", { name: "Subscribe to Pro" }),
   ).toBeVisible()
@@ -49,7 +60,7 @@ test("withdraw from Pro, with a receipt by email", async ({
 
 test("a refund refused by Stripe is made later", async ({ page, account }) => {
   await page.goto("/app/billing")
-  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+  await subscribeToPro(page)
   await page.getByRole("button", { name: "Pay" }).click()
   await expect(page.getByText("Thank you!")).toBeVisible()
   const { id, reference } = await orderOf(account)

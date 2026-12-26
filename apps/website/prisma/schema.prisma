@@ -171,6 +171,8 @@ model Job {
   cacheWriteTokens Int        @default(0)
   stripeSessionId  String?    @unique
   checkoutUrl      String?
+  consentAt        DateTime?
+  locale           String?
   paidAt           DateTime?
   startedAt        DateTime?
   finishedAt       DateTime?
@@ -221,15 +223,20 @@ model Withdrawal {
 
 /// Kept 10 years for the accounts, without user once the account is deleted
 model Payment {
-  id         String    @id @default(cuid())
-  userId     String?
-  kind       String
-  amount     Int
-  currency   String
-  reference  String    @unique
-  jobId      String?
-  refundedAt DateTime?
-  createdAt  DateTime  @default(now())
+  id             String    @id @default(cuid())
+  userId         String?
+  kind           String
+  amount         Int
+  currency       String
+  reference      String    @unique
+  jobId          String?
+  /// Loss of the right of withdrawal, or immediate start of Pro
+  consentAt      DateTime?
+  locale         String?
+  confirmedAt    DateTime?
+  refundedAt     DateTime?
+  refundedAmount Int?
+  createdAt      DateTime  @default(now())
 
   withdrawal Withdrawal?
   user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)

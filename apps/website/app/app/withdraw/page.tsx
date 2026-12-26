@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { canWithdraw, money, paymentLabel } from "@/lib/billing/withdrawal"
+import { money, paymentLabel } from "@/lib/billing/receipt"
+import { canWithdraw } from "@/lib/billing/withdrawal"
 import { getLocale, getTranslate } from "@/lib/i18n/server"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
@@ -32,7 +33,7 @@ export default async function WithdrawPage() {
       </h1>
       <p className="text-muted-foreground">
         {t(
-          "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.",
+          "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.",
         )}
       </p>
       {orders.length === 0 ? (

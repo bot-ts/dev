@@ -1,6 +1,24 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "I ask for Pro to start at once. If I withdraw within 14 days, the days already used are not refunded.":
+    "Ich möchte, dass Pro sofort beginnt. Wenn ich innerhalb von 14 Tagen widerrufe, werden die bereits genutzten Tage nicht erstattet.",
+  "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
+    "Ich möchte, dass die Generierung sofort beginnt, und akzeptiere, dass ich mein Widerrufsrecht verliere: keine Erstattung, wenn ich es mir anders überlege.",
+  "Confirmation of your order": "Bestätigung deiner Bestellung",
+  Confirmation: "Bestätigung",
+  "Accepted before the payment, on {date}":
+    "Vor der Zahlung akzeptiert am {date}",
+  "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "{amount} werden mit dem Zahlungsmittel der Bestellung erstattet, spätestens 14 Tage nach diesem Datum.",
+  "{amount} will be refunded with the payment method of the order.":
+    "{amount} werden mit dem Zahlungsmittel der Bestellung erstattet.",
+  "The Pro subscription ends at once.": "Das Pro-Abo endet sofort.",
+  "You then stop using the code of this order.":
+    "Danach verwendest du den Code dieser Bestellung nicht mehr.",
+  "Refunded: {amount}": "Erstattet: {amount}",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.":
+    "Du kannst Pro 14 Tage lang nach dem Abschluss ohne Angabe von Gründen widerrufen. Bereits genutzte Tage werden nicht erstattet. Code, der mit deiner Zustimmung sofort geliefert wurde, wird nicht erstattet.",
   "Withdraw from a contract": "Vertrag widerrufen",
   "Withdraw from contract here": "Vertrag hier widerrufen",
   "Confirm withdrawal": "Widerruf bestätigen",
@@ -13,11 +31,7 @@ export const app: Record<keyof typeof reference, string> = {
   "Full name": "Vor- und Nachname",
   Email: "E-Mail",
   "Withdrawal sent on": "Widerruf gesendet am",
-  "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.":
-    "Der volle Betrag wird mit dem Zahlungsmittel der Bestellung erstattet, spätestens 14 Tage nach diesem Datum.",
   "Pro renewal": "Pro-Verlängerung",
-  "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.":
-    "Du kannst eine Bestellung 14 Tage lang ohne Angabe von Gründen widerrufen. Der volle Betrag wird erstattet.",
   "You have no order to withdraw from.":
     "Du hast keine Bestellung, die du widerrufen kannst.",
   "See the receipt": "Bestätigung ansehen",
@@ -31,12 +45,7 @@ export const app: Record<keyof typeof reference, string> = {
     "Lade diese Bestätigung herunter und bewahre sie auf.",
   "Download the receipt": "Bestätigung herunterladen",
   "Check your name and your email.": "Prüfe deinen Namen und deine E-Mail.",
-  "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.":
-    "Der volle Betrag wird mit dem Zahlungsmittel der Bestellung erstattet. Das Pro-Abo endet sofort.",
-  "The full amount is refunded with the payment method of the order. You then stop using the code of this order.":
-    "Der volle Betrag wird mit dem Zahlungsmittel der Bestellung erstattet. Danach verwendest du den Code dieser Bestellung nicht mehr.",
   "Email for the receipt": "E-Mail für die Bestätigung",
-  Refunded: "Erstattet",
   "Refund in progress": "Erstattung läuft",
   "Delete my account": "Mein Konto löschen",
   "Delete your account?": "Dein Konto löschen?",

@@ -1,4 +1,22 @@
 export const app = {
+  "I ask for Pro to start at once. If I withdraw within 14 days, the days already used are not refunded.":
+    "Je demande que Pro commence tout de suite. Si je me rétracte dans les 14 jours, les jours déjà utilisés ne sont pas remboursés.",
+  "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
+    "Je demande que la génération commence tout de suite, et j’accepte de perdre mon droit de rétractation : pas de remboursement si je change d’avis.",
+  "Confirmation of your order": "Confirmation de ta commande",
+  Confirmation: "Confirmation",
+  "Accepted before the payment, on {date}":
+    "Accepté avant le paiement, le {date}",
+  "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "{amount} sont remboursés avec le moyen de paiement de la commande, au plus tard 14 jours après cette date.",
+  "{amount} will be refunded with the payment method of the order.":
+    "{amount} seront remboursés avec le moyen de paiement de la commande.",
+  "The Pro subscription ends at once.": "L’abonnement Pro s’arrête aussitôt.",
+  "You then stop using the code of this order.":
+    "Tu cesses alors d’utiliser le code de cette commande.",
+  "Refunded: {amount}": "Remboursé : {amount}",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.":
+    "Tu peux te rétracter de Pro pendant 14 jours après l’abonnement, sans donner de raison. Les jours déjà utilisés ne sont pas remboursés. Un code livré tout de suite, avec ton accord, n’est pas remboursable.",
   "Withdraw from a contract": "Renoncer à un contrat",
   "Withdraw from contract here": "Renoncer au contrat ici",
   "Confirm withdrawal": "Confirmer la rétractation",
@@ -11,11 +29,7 @@ export const app = {
   "Full name": "Nom et prénom",
   Email: "E-mail",
   "Withdrawal sent on": "Rétractation envoyée le",
-  "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.":
-    "Le montant total est remboursé avec le moyen de paiement de la commande, au plus tard 14 jours après cette date.",
   "Pro renewal": "Renouvellement Pro",
-  "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.":
-    "Tu peux changer d’avis pendant 14 jours après une commande, sans donner de raison. Le montant total est remboursé.",
   "You have no order to withdraw from.": "Tu n’as aucune commande à annuler.",
   "See the receipt": "Voir l’accusé de réception",
   "The refund is on its way. Your bank can take a few days to show it.":
@@ -28,12 +42,7 @@ export const app = {
     "Télécharge cet accusé de réception et garde-le.",
   "Download the receipt": "Télécharger l’accusé de réception",
   "Check your name and your email.": "Vérifie ton nom et ton e-mail.",
-  "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.":
-    "Le montant total est remboursé avec le moyen de paiement de la commande. L’abonnement Pro s’arrête aussitôt.",
-  "The full amount is refunded with the payment method of the order. You then stop using the code of this order.":
-    "Le montant total est remboursé avec le moyen de paiement de la commande. Tu cesses alors d’utiliser le code de cette commande.",
   "Email for the receipt": "E-mail pour l’accusé de réception",
-  Refunded: "Remboursé",
   "Refund in progress": "Remboursement en cours",
   "Delete my account": "Supprimer mon compte",
   "Delete your account?": "Supprimer ton compte ?",

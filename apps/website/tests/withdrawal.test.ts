@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, expect, mock, test } from "bun:test"
+import { confirmOrder } from "@/lib/billing/confirmation"
 import {
   canWithdraw,
+  refundAmount,
   settleWithdrawals,
   withdraw,
 } from "@/lib/billing/withdrawal"
@@ -17,12 +19,71 @@ afterAll(() => database.close())
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000)
 
 test("the period covers the 14 days, not the renewals", () => {
-  const order = { kind: "bot", refundedAt: null }
+  const order = { kind: "bot", refundedAt: null, consentAt: null }
   expect(canWithdraw({ ...order, createdAt: daysAgo(15) })).toBe(true)
   expect(canWithdraw({ ...order, createdAt: daysAgo(19) })).toBe(false)
   expect(
     canWithdraw({ ...order, kind: "renewal", createdAt: daysAgo(1) }),
   ).toBe(false)
+})
+
+test("the consent removes the right for the code, not for Pro", () => {
+  const order = {
+    refundedAt: null,
+    consentAt: daysAgo(10),
+    createdAt: daysAgo(10),
+  }
+  expect(canWithdraw({ ...order, kind: "bot" })).toBe(false)
+  expect(canWithdraw({ ...order, kind: "modification" })).toBe(false)
+  expect(canWithdraw({ ...order, kind: "subscription" })).toBe(true)
+})
+
+test("only the unused days of Pro are refunded", () => {
+  const createdAt = daysAgo(0)
+  const after = (days: number) =>
+    new Date(createdAt.getTime() + days * 86_400_000)
+  const pro = {
+    kind: "subscription",
+    amount: 500,
+    createdAt,
+    consentAt: createdAt,
+  }
+  expect(refundAmount(pro, after(0))).toBe(500)
+  expect(refundAmount(pro, after(6))).toBe(400)
+  expect(refundAmount(pro, after(18))).toBe(200)
+  expect(refundAmount(pro, after(40))).toBe(0)
+  expect(refundAmount({ ...pro, consentAt: null }, after(6))).toBe(500)
+})
+
+test("the confirmation repeats the consent and the terms, once", async () => {
+  const { db } = database
+  const { id: userId } = await createUser(db)
+  await db.user.update({
+    where: { id: userId },
+    data: { email: "ada@example.com" },
+  })
+  await db.payment.create({
+    data: {
+      userId,
+      kind: "bot",
+      amount: 100,
+      currency: "eur",
+      reference: "cs_confirmed",
+      consentAt: new Date(),
+      locale: "fr",
+    },
+  })
+  const email = mock(async (_: { to: string; text: string }) => true)
+
+  await confirmOrder(db, "cs_confirmed", email)
+  await confirmOrder(db, "cs_confirmed", email)
+  await confirmOrder(db, "cs_unknown", email)
+
+  expect(email).toHaveBeenCalledTimes(1)
+  const { to, text } = email.mock.calls[0][0]
+  expect(to).toBe("ada@example.com")
+  expect(text).toContain("j’accepte de perdre mon droit de rétractation")
+  expect(text).toContain("Conditions générales de vente")
 })
 
 test("the statement survives a failed refund, which is made once", async () => {

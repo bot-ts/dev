@@ -99,14 +99,18 @@ export async function deleteCustomer(customerId: string) {
   )
 }
 
-export async function createSubscriptionCheckout(userId: string) {
+export async function createSubscriptionCheckout(
+  userId: string,
+  locale: string,
+) {
+  const metadata = { userId, locale, consentAt: new Date().toISOString() }
   const price = priceId("pro")
   const session = await getStripe().checkout.sessions.create({
     mode: "subscription",
     customer: await ensureCustomer(userId),
     line_items: [{ price, quantity: 1 }],
-    metadata: { userId },
-    subscription_data: { metadata: { userId } },
+    metadata,
+    subscription_data: { metadata },
     success_url: appUrl("/app/billing?checkout=success"),
     cancel_url: appUrl("/app/billing"),
   })
@@ -129,11 +133,11 @@ async function ignoreError(code: string, call: () => Promise<unknown>) {
   }
 }
 
-/** Refund the full payment, and end the subscription it started */
-export async function refundPayment(payment: {
-  id: string
-  reference: string
-}) {
+/** Refund a payment, and end the subscription it started */
+export async function refundPayment(
+  payment: { id: string; reference: string },
+  amount: number,
+) {
   const stripe = getStripe()
   let paymentIntent: string | undefined
 
@@ -157,11 +161,16 @@ export async function refundPayment(payment: {
     paymentIntent = idOf(data[0]?.payment.payment_intent)
   }
 
+  if (amount === 0) return
   if (!paymentIntent) throw new Error("No payment to refund")
 
   await ignoreError("charge_already_refunded", () =>
     stripe.refunds.create(
-      { payment_intent: paymentIntent, reason: "requested_by_customer" },
+      {
+        payment_intent: paymentIntent,
+        amount,
+        reason: "requested_by_customer",
+      },
       { idempotencyKey: `withdrawal-${payment.id}` },
     ),
   )

@@ -1,6 +1,25 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "I ask for Pro to start at once. If I withdraw within 14 days, the days already used are not refunded.":
+    "Pido que Pro empiece de inmediato. Si desisto en un plazo de 14 días, los días ya usados no se reembolsan.",
+  "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
+    "Pido que la generación empiece de inmediato y acepto perder mi derecho de desistimiento: sin reembolso si cambio de opinión.",
+  "Confirmation of your order": "Confirmación de tu pedido",
+  Confirmation: "Confirmación",
+  "Accepted before the payment, on {date}":
+    "Aceptado antes del pago, el {date}",
+  "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "Se reembolsan {amount} con el medio de pago del pedido, a más tardar 14 días después de esta fecha.",
+  "{amount} will be refunded with the payment method of the order.":
+    "Se reembolsarán {amount} con el medio de pago del pedido.",
+  "The Pro subscription ends at once.":
+    "La suscripción Pro termina de inmediato.",
+  "You then stop using the code of this order.":
+    "Después dejas de usar el código de este pedido.",
+  "Refunded: {amount}": "Reembolsado: {amount}",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.":
+    "Puedes desistir de Pro durante 14 días después de suscribirte, sin dar motivos. Los días ya usados no se reembolsan. El código entregado de inmediato, con tu acuerdo, no es reembolsable.",
   "Withdraw from a contract": "Desistir de un contrato",
   "Withdraw from contract here": "Desistir del contrato aquí",
   "Confirm withdrawal": "Confirmar desistimiento",
@@ -13,11 +32,7 @@ export const app: Record<keyof typeof reference, string> = {
   "Full name": "Nombre y apellidos",
   Email: "Correo electrónico",
   "Withdrawal sent on": "Desistimiento enviado el",
-  "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.":
-    "El importe total se reembolsa con el medio de pago del pedido, a más tardar 14 días después de esta fecha.",
   "Pro renewal": "Renovación Pro",
-  "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.":
-    "Puedes cambiar de opinión durante 14 días después de un pedido, sin dar motivos. Se reembolsa el importe total.",
   "You have no order to withdraw from.":
     "No tienes ningún pedido del que desistir.",
   "See the receipt": "Ver el acuse de recibo",
@@ -31,12 +46,7 @@ export const app: Record<keyof typeof reference, string> = {
     "Descarga este acuse de recibo y guárdalo.",
   "Download the receipt": "Descargar el acuse de recibo",
   "Check your name and your email.": "Comprueba tu nombre y tu correo.",
-  "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.":
-    "El importe total se reembolsa con el medio de pago del pedido. La suscripción Pro termina de inmediato.",
-  "The full amount is refunded with the payment method of the order. You then stop using the code of this order.":
-    "El importe total se reembolsa con el medio de pago del pedido. Después dejas de usar el código de este pedido.",
   "Email for the receipt": "Correo para el acuse de recibo",
-  Refunded: "Reembolsado",
   "Refund in progress": "Reembolso en curso",
   "Delete my account": "Eliminar mi cuenta",
   "Delete your account?": "¿Eliminar tu cuenta?",

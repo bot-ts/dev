@@ -5,6 +5,8 @@ import { Check, Circle, Loader2, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
+import { payJobAction } from "@/app/app/actions"
+import { ConsentCheckbox } from "@/components/app/ConsentCheckbox"
 import { postJson } from "@/components/app/useStartJob"
 import { useTranslate } from "@/components/i18n/I18nProvider"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -135,10 +137,13 @@ export const JobProgress = ({
               : t("The generation starts once the 1 € payment is made.")}
           </AlertDescription>
         </Alert>
-        {checkout !== "success" && job.checkoutUrl && (
-          <Button asChild>
-            <a href={job.checkoutUrl}>{t("Pay 1 €")}</a>
-          </Button>
+        {checkout !== "success" && job.payable && (
+          <form action={payJobAction.bind(null, job.id)} className="space-y-4">
+            <ConsentCheckbox
+              kind={job.type === "create" ? "bot" : "modification"}
+            />
+            <Button type="submit">{t("Pay 1 €")}</Button>
+          </form>
         )}
       </div>
     )

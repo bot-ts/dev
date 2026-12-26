@@ -125,7 +125,7 @@ Prices are in euros and are the prices to pay. VAT not applicable, article 293 B
 ## 5. Order and payment
 
 1. You write your request and start the creation or the change.
-2. If your subscription does not include it, the Stripe payment page shows the amount. You can still go back.
+2. If your subscription does not include it, the price is displayed. You ask for the immediate start, then the Stripe payment page opens. You can still go back.
 3. The order is placed when you confirm the payment.
 
 Stripe processes the payment: we never see or store your card number. Your past payments are on the [Billing](${siteUrl}/app/billing) page.
@@ -142,15 +142,25 @@ We announce a price change at least one month before it applies. You can cancel 
 
 ## 7. Right of withdrawal
 
-If you are a consumer, you can change your mind **for 14 days** after each order, without giving a reason. This covers a creation, a change and the Pro subscription, even when the code has already been delivered.
+A consumer normally has **14 days** to withdraw from an online purchase, without giving a reason. This is how this right applies here.
+
+### Creation and change of a bot
+
+The code is written and delivered as soon as you pay. Before you pay, you ask for the generation to start at once and you accept that you lose your right of withdrawal, by checking a box. **The order is therefore not refunded if you change your mind.** We confirm this agreement in writing.
+
+This changes nothing if the generation fails (section 5), nor to your legal guarantees (section 8).
+
+### Pro subscription
+
+You can withdraw for 14 days after you subscribe. A monthly renewal is not a new order: it does not start this period again.
+
+Before you pay, you ask for the subscription to start at once. If you withdraw, **the days already used remain due**: we refund the price of the month, less one thirtieth per day elapsed, calculated to the hour. The subscription ends at once.
 
 The easiest way is online: [Withdraw](${siteUrl}/app/withdraw) page, then **Withdraw from contract here**. You get a receipt at once, to save, with the content of your statement, its date and its time.
 
 You can also send us a clear statement before the end of the 14 days, with one of the contacts of section 1. You can use the form below, but you do not have to. We confirm in writing that we received it.
 
-Withdrawing from the Pro subscription ends it at once. A monthly renewal is not a new order: it does not start this period again.
-
-We refund the full amount paid at the latest 14 days after we receive your request, with the payment method of the order and at no cost. You then stop using the code delivered by the refunded order.
+We refund you at the latest 14 days after your request, with the payment method of the order and at no cost.
 
 ### Withdrawal form
 
@@ -247,6 +257,7 @@ ${contact}
 | Authorizations of your local dashboards | Link a dashboard to your account | Contract |
 | Descriptions, files and history of your bots | Create, change and display your bots | Contract |
 | Payments: amount, date, reference, Stripe customer identifier | Charge you, manage the subscription, keep the accounts | Contract, legal obligation |
+| Agreement given before the payment: date, time, language | Prove your agreement and confirm it to you | Legal obligation |
 | Withdrawal: name, email, order, date and time | Refund you and give you the proof | Legal obligation |
 | Messages sent to the Bit assistant | Write the answer | Legitimate interest: answer visitors |
 | Keyed hash of the IP address of the users of Bit | Limit the number of questions per day | Legitimate interest: prevent abuse |

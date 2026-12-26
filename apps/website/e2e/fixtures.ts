@@ -225,3 +225,16 @@ export async function mockProviders(context: BrowserContext, who: Identity) {
     )
   }
 }
+
+export async function subscribeToPro(page: Page) {
+  await page.getByRole("checkbox", { name: /I ask for Pro/ }).check()
+  await page.getByRole("button", { name: "Subscribe to Pro" }).click()
+}
+
+/** From the page of the job to Stripe */
+export async function payJob(page: Page) {
+  await expect(page).toHaveURL(/\/app\/jobs\//)
+  await page.getByRole("checkbox", { name: /right of withdrawal/ }).check()
+  await page.getByRole("button", { name: "Pay 1 €" }).click()
+  await page.waitForURL(`${SERVICES_URL}/checkout/**`)
+}

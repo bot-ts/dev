@@ -18,8 +18,8 @@ export const publisher = {
 /** Listed once the site can send emails, see lib/email.ts */
 export const emailProvider = process.env.BREVO_API_KEY
   ? {
-      fr: "- **Brevo** (France) : envoi des accusés de réception par e-mail.\n",
-      en: "- **Brevo** (France): sends the receipts by email.\n",
+      fr: "- **Brevo** (France) : envoi des confirmations de commande et des accusés de réception par e-mail.\n",
+      en: "- **Brevo** (France): sends the order confirmations and the receipts by email.\n",
     }
   : { fr: "", en: "" }
 

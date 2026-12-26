@@ -60,12 +60,33 @@ async function billingRedirect(create: (userId: string) => Promise<string>) {
   redirect(url)
 }
 
-export async function subscribeAction() {
+const hasConsent = (data: FormData) => field(data, "consent") === "on"
+
+export async function subscribeAction(data: FormData) {
+  if (!hasConsent(data)) redirect("/app/billing")
+
+  const locale = await getLocale()
   await billingRedirect(async (userId) =>
     (await findActiveSubscription(prisma, userId))
       ? createPortalSession(userId)
-      : createSubscriptionCheckout(userId),
+      : createSubscriptionCheckout(userId, locale),
   )
+}
+
+export async function payJobAction(jobId: string, data: FormData) {
+  const page = `/app/jobs/${encodeURIComponent(jobId)}`
+  const { id: userId } = await requireUser(page)
+  const job = await prisma.job.findFirst({
+    where: { id: jobId, userId, status: "awaiting_payment" },
+  })
+
+  if (!job?.checkoutUrl || !hasConsent(data)) redirect(page)
+
+  await prisma.job.update({
+    where: { id: jobId },
+    data: { consentAt: new Date(), locale: await getLocale() },
+  })
+  redirect(job.checkoutUrl)
 }
 
 export async function portalAction() {

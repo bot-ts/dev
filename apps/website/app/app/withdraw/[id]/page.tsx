@@ -5,10 +5,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { money, paymentLabel } from "@/lib/billing/receipt"
 import {
   canWithdraw,
-  money,
-  paymentLabel,
+  refundAmount,
   withdrawalReceipt,
 } from "@/lib/billing/withdrawal"
 import { getLocale, getTranslate } from "@/lib/i18n/server"
@@ -109,13 +109,12 @@ export default async function WithdrawOrderPage({
         <dd className="break-all">{payment.reference}</dd>
       </dl>
       <p className="text-muted-foreground">
+        {t("{amount} will be refunded with the payment method of the order.", {
+          amount: money(refundAmount(payment), payment.currency, locale),
+        })}{" "}
         {payment.kind === "subscription"
-          ? t(
-              "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.",
-            )
-          : t(
-              "The full amount is refunded with the payment method of the order. You then stop using the code of this order.",
-            )}
+          ? t("The Pro subscription ends at once.")
+          : t("You then stop using the code of this order.")}
       </p>
       <form action={withdrawAction.bind(null, id)} className="space-y-4">
         <div className="space-y-2">

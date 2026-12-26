@@ -114,4 +114,13 @@ export function route<C>(
   }
 }
 
+export const textFile = (name: string, text: string) =>
+  new Response(text, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${name}"`,
+      "Cache-Control": "no-store",
+    },
+  })
+
 export const promptSchema = z.string().trim().min(3).max(10_000)
