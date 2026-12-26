@@ -68,6 +68,7 @@ const scenarios: Pick<
 >[] = [
   { runtime: "bun", packageManager: "bun", database: { client: "sqlite3" } },
   { runtime: "node", packageManager: "npm", database: { client: "pg" } },
+  { runtime: "node", packageManager: "npm", database: { client: "mysql2" } },
 ]
 
 for (const scenario of scenarios) {
@@ -111,6 +112,13 @@ for (const scenario of scenarios) {
       expect(paths).not.toContain("src/config.js")
       expect(read(files, "docker-compose.yml").includes("postgres:")).toBe(
         client === "pg",
+      )
+      expect(read(files, "docker-compose.yml").includes("mysql:")).toBe(
+        client === "mysql2",
+      )
+      expect(read(files, "docker-compose.yml")).toContain("./data:/app/data")
+      expect(read(files, "Dockerfile").includes("npm run build")).toBe(
+        scenario.runtime === "node",
       )
       expect(diagnostics(files)).toEqual([])
     })

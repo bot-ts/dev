@@ -4,6 +4,7 @@ import * as command from "./command.js"
 import env from "./env.js"
 import { flags } from "./flags.js"
 import logger from "./logger.js"
+import { sortRequiredOptions } from "./slash-options.js"
 import { usage } from "./usage.js"
 import config from "./user-config.js"
 import * as util from "./util.js"
@@ -118,6 +119,8 @@ export function validateSlashCommand(command: ISlashCommand) {
     )
 
   command.options.build?.bind(command.builder)(command.builder)
+
+  sortRequiredOptions(command.builder)
 
   debugSlashCommandBuilder(command.builder)
 
