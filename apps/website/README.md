@@ -60,14 +60,16 @@ The push to GitHub leaves out `.env` and `.github/workflows` (which would need t
 
 ## Stripe
 
-1. Create the products and prices, and copy the printed variables:
+1. Create the products, the prices and the webhook endpoint, and copy the printed variables:
 
    ```bash
-   STRIPE_SECRET_KEY=sk_test_... bun scripts/stripe-setup.ts
+   STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://<site> bun scripts/stripe-setup.ts
    ```
 
-2. Add a webhook endpoint on `<site>/app/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` and `invoice.paid`, then set `STRIPE_WEBHOOK_SECRET`. Locally: `stripe listen --forward-to localhost:3000/app/api/stripe/webhook`.
+2. Locally, leave `SITE_URL` out and forward the events: `stripe listen --forward-to localhost:3000/app/api/stripe/webhook`.
 3. Activate the [customer portal](https://dashboard.stripe.com/settings/billing/portal).
+
+The test and live modes have separate keys, prices, webhooks and portals: go live by running the script with the live key, then replacing the five `STRIPE_*` variables together. The customers created in test mode are created again on their next payment.
 
 ## Documentation rendering
 

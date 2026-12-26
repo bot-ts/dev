@@ -1,5 +1,6 @@
 import Stripe from "stripe"
 import { AppError } from "@/lib/errors"
+import { publisher } from "@/lib/legal/company"
 import { prisma } from "@/lib/prisma"
 import { appUrl } from "@/lib/urls"
 
@@ -11,6 +12,8 @@ export function getStripe() {
   client ??= new Stripe(key)
   return client
 }
+
+const INVOICE_FOOTER = `${publisher.name} EI - SIRET ${publisher.siret}\nTVA non applicable, article 293 B du CGI`
 
 async function unavailableOnError<T>(call: () => Promise<T>) {
   try {
@@ -35,18 +38,36 @@ function priceId(kind: keyof typeof PRICES) {
   return id
 }
 
+/** False for a customer deleted, or created with the keys of another mode */
+async function customerExists(id: string) {
+  try {
+    return !(await getStripe().customers.retrieve(id)).deleted
+  } catch (error) {
+    if (
+      error instanceof Stripe.errors.StripeError &&
+      error.code === "resource_missing"
+    ) {
+      return false
+    }
+
+    throw error
+  }
+}
+
 async function ensureCustomer(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
+  const previous = user.stripeCustomerId
 
-  if (user.stripeCustomerId) return user.stripeCustomerId
+  if (previous && (await customerExists(previous))) return previous
 
   const customer = await getStripe().customers.create(
     {
       email: user.email ?? undefined,
       name: user.name ?? undefined,
       metadata: { userId },
+      invoice_settings: { footer: INVOICE_FOOTER },
     },
-    { idempotencyKey: `customer-${userId}` },
+    { idempotencyKey: `customer-${userId}-${previous ?? "new"}` },
   )
 
   await prisma.user.update({
