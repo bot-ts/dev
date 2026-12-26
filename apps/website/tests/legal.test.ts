@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { renderMarkdown } from "@/lib/docs/render"
 import { legalDocument, legalLinks, legalPages } from "@/lib/legal"
-import { publisher } from "@/lib/legal/company"
+import { mediator, publisher } from "@/lib/legal/company"
 import { sitePages } from "@/lib/marketing"
 import { locales } from "@/lib/marketing/types"
 import { siteUrl } from "@/lib/site"
@@ -16,6 +16,13 @@ test("every language links to the three legal pages", () => {
     expect(hrefs).toHaveLength(3)
     expect(paths).toEqual(expect.arrayContaining(hrefs))
   }
+})
+
+test("the terms name the consumer mediator", () => {
+  for (const { body } of legalPages
+    .filter(({ id }) => id === "terms")
+    .map(({ locale, id }) => legalDocument(locale, id)))
+    expect(body).toContain(mediator?.address as string)
 })
 
 for (const { locale, id, path } of legalPages) {
