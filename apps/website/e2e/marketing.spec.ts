@@ -53,6 +53,29 @@ test("the public files list the new pages", async ({ request }) => {
   for (const { path } of sitePages) expect(sitemap).toContain(`${path}<`)
 })
 
+test("the film only contacts YouTube once opened", async ({ page }) => {
+  const calls: string[] = []
+  await page.route(/youtube|ytimg|googlevideo/, (route) => {
+    calls.push(route.request().url())
+    return route.fulfill({ contentType: "text/html", body: "film" })
+  })
+  await page.goto("/fr")
+  const open = page.getByRole("button", { name: copies.fr.film.watch })
+  await open.scrollIntoViewIfNeeded()
+  await expect(open).toBeVisible()
+  expect(calls).toHaveLength(0)
+
+  await open.click()
+  await expect(
+    page.getByRole("dialog").getByTitle(copies.fr.film.title),
+  ).toBeVisible()
+  await expect.poll(() => calls.length).toBeGreaterThan(0)
+
+  await page.keyboard.press("Escape")
+  await expect(page.locator("iframe")).toHaveCount(0)
+  await expect(open).toBeFocused()
+})
+
 test("the visitor changes the language", async ({ page }) => {
   await page.goto("/")
   await page

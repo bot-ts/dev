@@ -450,6 +450,9 @@ test("rejects the API mistakes that would crash the bot", () => {
   expect(check('import { Logger } from "#core/logger"\nLogger')).toEqual([])
 })
 
+/** Several real compilations: the default 5 s is too short on the CI */
+const COMPILE_TIMEOUT = 30_000
+
 describe("compilation of the generated bot", () => {
   const plan = {
     ...fakePlan,
@@ -461,89 +464,101 @@ describe("compilation of the generated bot", () => {
   const broken = (skeleton: string) =>
     `import openButton from "#buttons/open"\n${skeleton.replaceAll("// @botts-fill", "console.log(openButton.create({}))")}`
 
-  test("the model fixes the type errors", async () => {
-    const errors: string[] = []
-    const bot = await generateBot(
-      { prompt: "a panel", options },
-      {
-        ai: createFakeClient({
-          plan,
-          fill(path, skeleton, prompt) {
-            const found = /<errors>\n([\s\S]*?)\n<\/errors>/.exec(prompt)
-            if (found) {
-              errors.push(found[1])
-              return skeleton.replaceAll("create({})", "create()")
-            }
-            return path === "src/slash/panel.ts"
-              ? broken(skeleton)
-              : skeleton.replaceAll("// @botts-fill", "// done")
-          },
-        }),
-      },
-    )
+  test(
+    "the model fixes the type errors",
+    async () => {
+      const errors: string[] = []
+      const bot = await generateBot(
+        { prompt: "a panel", options },
+        {
+          ai: createFakeClient({
+            plan,
+            fill(path, skeleton, prompt) {
+              const found = /<errors>\n([\s\S]*?)\n<\/errors>/.exec(prompt)
+              if (found) {
+                errors.push(found[1])
+                return skeleton.replaceAll("create({})", "create()")
+              }
+              return path === "src/slash/panel.ts"
+                ? broken(skeleton)
+                : skeleton.replaceAll("// @botts-fill", "// done")
+            },
+          }),
+        },
+      )
 
-    expect(errors).toHaveLength(1)
-    expect(errors[0]).toContain("not assignable to parameter of type 'null'")
-    expect(bot.warnings).toEqual([])
-    expect(toMap(bot.files).get("src/slash/panel.ts")).toContain("create()")
-  })
+      expect(errors).toHaveLength(1)
+      expect(errors[0]).toContain("not assignable to parameter of type 'null'")
+      expect(bot.warnings).toEqual([])
+      expect(toMap(bot.files).get("src/slash/panel.ts")).toContain("create()")
+    },
+    COMPILE_TIMEOUT,
+  )
 
-  test("the errors left are reported with a bounded number of tries", async () => {
-    let calls = 0
-    const bot = await generateBot(
-      { prompt: "a panel", options },
-      {
-        ai: createFakeClient({
-          plan,
-          fill(path, skeleton, prompt) {
-            if (prompt.includes("<errors>")) {
-              calls++
-              return skeleton
-            }
-            return path === "src/slash/panel.ts"
-              ? broken(skeleton)
-              : skeleton.replaceAll("// @botts-fill", "// done")
-          },
-        }),
-      },
-    )
+  test(
+    "the errors left are reported with a bounded number of tries",
+    async () => {
+      let calls = 0
+      const bot = await generateBot(
+        { prompt: "a panel", options },
+        {
+          ai: createFakeClient({
+            plan,
+            fill(path, skeleton, prompt) {
+              if (prompt.includes("<errors>")) {
+                calls++
+                return skeleton
+              }
+              return path === "src/slash/panel.ts"
+                ? broken(skeleton)
+                : skeleton.replaceAll("// @botts-fill", "// done")
+            },
+          }),
+        },
+      )
 
-    expect(calls).toBe(1)
-    expect(bot.warnings).toHaveLength(1)
-    expect(bot.warnings[0]).toStartWith("src/slash/panel.ts does not compile")
-  })
+      expect(calls).toBe(1)
+      expect(bot.warnings).toHaveLength(1)
+      expect(bot.warnings[0]).toStartWith("src/slash/panel.ts does not compile")
+    },
+    COMPILE_TIMEOUT,
+  )
 
-  test("a modification ignores the errors which were already there", async () => {
-    const { files } = await generateBot(
-      { prompt: "a coin bot", options },
-      { ai: createFakeClient() },
-    )
-    let repairs = 0
-    const result = await modifyBot(
-      {
-        prompt: "add a leaderboard",
-        options,
-        files: [
-          ...files,
-          {
-            path: "src/namespaces/old.ts",
-            content: 'export const count: number = "1"\n',
-          },
-        ],
-      },
-      {
-        ai: createFakeClient({
-          fill(_path, skeleton, prompt) {
-            if (prompt.includes("<errors>")) repairs++
-            return skeleton.replaceAll("// @botts-fill", "// done")
-          },
-        }),
-      },
-    )
+  test(
+    "a modification ignores the errors which were already there",
+    async () => {
+      const { files } = await generateBot(
+        { prompt: "a coin bot", options },
+        { ai: createFakeClient() },
+      )
+      let repairs = 0
+      const result = await modifyBot(
+        {
+          prompt: "add a leaderboard",
+          options,
+          files: [
+            ...files,
+            {
+              path: "src/namespaces/old.ts",
+              content: 'export const count: number = "1"\n',
+            },
+          ],
+        },
+        {
+          ai: createFakeClient({
+            fill(_path, skeleton, prompt) {
+              if (prompt.includes("<errors>")) repairs++
+              return skeleton.replaceAll("// @botts-fill", "// done")
+            },
+          }),
+        },
+      )
 
-    expect(repairs).toBe(0)
-    expect(result.warnings).toEqual([])
-  })
+      expect(repairs).toBe(0)
+      expect(result.warnings).toEqual([])
+    },
+    COMPILE_TIMEOUT,
+  )
 
   test("the packages added by the model are not reported", () => {
     const files = new Map([

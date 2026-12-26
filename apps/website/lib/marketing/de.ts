@@ -90,6 +90,10 @@ export const de: Copy = {
       "Du zahlst schon für eine KI und programmierst gern? Behalte sie und nutze unser kostenloses Framework dazu.",
     developersLink: "Zur Doku (auf Englisch)",
   },
+  film: {
+    watch: "Film ansehen (auf Französisch) · 44 s",
+    title: "bot.ts in 44 Sekunden",
+  },
   steps: {
     title: "Vom Satz zum Bot, der online ist",
     items: [

@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { ChatDemo } from "@/components/site/ChatDemo"
 import { CostSlider } from "@/components/site/CostSlider"
+import { Film } from "@/components/site/Film"
 import { Hero } from "@/components/site/Hero"
 import { FaqJsonLd, ServiceJsonLd } from "@/components/site/JsonLd"
 import { SiteShell } from "@/components/site/SiteShell"
@@ -110,7 +111,10 @@ export const LandingPage = ({
 
       <section className="bg-muted">
         <div className="container py-20 sm:py-28">
-          <h2 className={heading}>{steps.title}</h2>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-14">
+            <h2 className={heading}>{steps.title}</h2>
+            <Film copy={copy.film} />
+          </div>
           <ol className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-14">
             {steps.items.map((step, index) => (
               <li key={step.title} className="rise flex gap-5">

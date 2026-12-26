@@ -307,6 +307,8 @@ The site only uses what it needs to work or to remember your choices. This is wh
 
 The payment page is on the site of Stripe, which has its own cookies.
 
+The presentation video is hosted by YouTube (Google). It is only loaded if you open it: YouTube then receives your IP address and may use the storage of your browser.
+
 ## Your rights
 
 You can ask for access to your data, its correction, its erasure, its portability, or the restriction of its processing. You can also object to the processing based on legitimate interest, and give instructions about your data after your death.

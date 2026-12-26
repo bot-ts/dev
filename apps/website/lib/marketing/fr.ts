@@ -90,6 +90,7 @@ export const fr: Copy = {
       "Tu paies déjà une IA et tu aimes coder ? Garde-la, et utilise notre framework gratuit avec.",
     developersLink: "Lire la doc (en anglais)",
   },
+  film: { watch: "Voir le film · 44 s", title: "bot.ts en 44 secondes" },
   steps: {
     title: "D’une phrase à un bot en ligne",
     items: [
