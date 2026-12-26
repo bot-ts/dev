@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
-import { linkAccountAction } from "@/app/app/actions"
+import { authorizeGitHubAction } from "@/app/app/actions"
 import { postJson } from "@/components/app/useStartJob"
 import { useTranslate } from "@/components/i18n/I18nProvider"
 import { GitHubIcon } from "@/components/site/icons"
@@ -50,6 +50,7 @@ export const GitHubPush = ({
         )
       }
 
+      if (data.code === "github_unlinked") router.refresh()
       if (status !== 200) throw new Error(data.error ?? "The push failed")
 
       return data
@@ -64,9 +65,7 @@ export const GitHubPush = ({
 
   if (!linked) {
     return (
-      <form
-        action={linkAccountAction.bind(null, "github", `/app/bots/${botId}`)}
-      >
+      <form action={authorizeGitHubAction.bind(null, `/app/bots/${botId}`)}>
         <Button type="submit" variant="outline" className="w-full gap-2">
           <GitHubIcon className="size-4" /> {t("Link GitHub")}
         </Button>

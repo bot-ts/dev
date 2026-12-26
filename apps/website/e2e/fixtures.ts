@@ -6,9 +6,10 @@ import {
   expect,
   type Page,
 } from "@playwright/test"
+import { encrypt } from "@/lib/encryption"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
-import { APP_URL, SERVICES_URL } from "./support/env"
+import { APP_URL, appEnv, SERVICES_URL } from "./support/env"
 import { encodeIdentity, type Identity } from "./support/identity"
 
 export { expect, prisma }
@@ -140,7 +141,11 @@ export class Account {
         type: "oauth",
         provider,
         providerAccountId: identity.id,
-        access_token: encodeIdentity(identity),
+        // as after the authorization of the first push
+        access_token:
+          provider === "github"
+            ? encrypt(encodeIdentity(identity), appEnv().AUTH_SECRET)
+            : undefined,
       },
     })
     return identity
@@ -204,7 +209,7 @@ export async function mockProviders(context: BrowserContext, who: Identity) {
     }
 
     return `<!doctype html><h1>Consent</h1>
-<a href="${link({ code: encodeIdentity(who) })}">Authorize</a>
+<a href="${link({ code: encodeIdentity({ ...who, scope: url.searchParams.get("scope") ?? "" }) })}">Authorize</a>
 <a href="${link({ error: "access_denied" })}">Refuse</a>`
   }
 

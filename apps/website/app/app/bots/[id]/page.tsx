@@ -61,8 +61,12 @@ export default async function BotPage({
   const [quota, github] = await Promise.all([
     getQuota(prisma, user.id, bot.id),
     prisma.account.findFirst({
-      where: { userId: user.id, provider: "github" },
-      select: { access_token: true },
+      where: {
+        userId: user.id,
+        provider: "github",
+        access_token: { not: null },
+      },
+      select: { id: true },
     }),
   ])
 
@@ -166,7 +170,7 @@ export default async function BotPage({
               <CardContent>
                 <GitHubPush
                   botId={bot.id}
-                  linked={Boolean(github?.access_token)}
+                  linked={Boolean(github)}
                   repo={bot.githubRepo}
                   defaultName={bot.name}
                 />

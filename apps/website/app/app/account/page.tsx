@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { linkAccountAction, revokeTokenAction } from "@/app/app/actions"
+import { DeleteAccount } from "@/components/app/DeleteAccount"
 import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,7 +31,10 @@ const date = (value: Date, locale: string) =>
     ? value.toISOString().slice(0, 10)
     : new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(value)
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: PageProps<"/app/account">) {
+  const { error } = await searchParams
   const user = await requireUser("/app/account")
   const t = await getTranslate()
   const locale = await getLocale()
@@ -54,6 +59,14 @@ export default async function AccountPage() {
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
         {t("Account")}
       </h1>
+
+      {error === "delete" && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {t("Your account was not deleted, try again later.")}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Card>
         <CardHeader>
@@ -116,6 +129,20 @@ export default async function AccountPage() {
               ))}
             </ul>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("Delete my account")}</CardTitle>
+          <CardDescription>
+            {t(
+              "Your profile, your bots and your requests are deleted. The payments are kept without your name, as required by law.",
+            )}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DeleteAccount />
         </CardContent>
       </Card>
     </div>

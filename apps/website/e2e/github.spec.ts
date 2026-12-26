@@ -1,9 +1,11 @@
 import {
+  Account,
   control,
   expect,
   hydrated,
   mockProviders,
   newIdentity,
+  prisma,
   test,
 } from "./fixtures"
 
@@ -46,6 +48,36 @@ test("link GitHub, then push the bot twice", async ({
   await expect(page.getByText(`Pushed to ${name}`)).toBeVisible()
 })
 
+test("signing in with GitHub does not open the repositories", async ({
+  page,
+  context,
+}) => {
+  const identity = newIdentity("octo")
+  await mockProviders(context, identity)
+  const scopes: (string | null)[] = []
+  page.on("request", (request) => {
+    const url = new URL(request.url())
+    if (url.pathname === "/login/oauth/authorize") {
+      scopes.push(url.searchParams.get("scope"))
+    }
+  })
+  await page.goto("/signin")
+  await page.getByRole("button", { name: "with GitHub" }).click()
+  await page.getByRole("link", { name: "Authorize" }).click()
+  await expect(page).toHaveURL("/app")
+  const saved = await prisma.account.findFirstOrThrow({
+    where: { providerAccountId: identity.id },
+  })
+  expect(saved.access_token).toBeNull()
+
+  const bot = await new Account(saved.userId, "").bot()
+  await page.goto(`/app/bots/${bot.id}`)
+  await page.getByRole("button", { name: "Link GitHub" }).click()
+  await page.getByRole("link", { name: "Authorize" }).click()
+  await expect(page.getByLabel("Repository name")).toBeVisible()
+  expect(scopes).toEqual(["read:user user:email", "read:user user:email repo"])
+})
+
 test("an existing repository needs a confirmation", async ({
   page,
   account,
@@ -77,4 +109,5 @@ test("an expired authorization is told", async ({ page, account }) => {
   await expect(
     page.getByText("Your GitHub authorization expired"),
   ).toBeVisible()
+  await expect(page.getByRole("button", { name: "Link GitHub" })).toBeVisible()
 })

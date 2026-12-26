@@ -4,6 +4,7 @@ export interface Identity {
   name: string
   email: string
   expired?: boolean
+  scope?: string
 }
 
 export const encodeIdentity = (identity: Identity) =>

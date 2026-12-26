@@ -14,7 +14,7 @@ description: Create and modify bots from a prompt on bot-ts.ghom.fr.
 4. The progress page shows each step: the service plans the elements (commands, slash commands, listeners, buttons, cron jobs, tables, namespaces), scaffolds them with the [CLI](../command-line/programmatic-api.md), writes their code and validates it.
 5. Click **Launch your bot** to follow the [step by step guide](#launch-your-bot), or **See the files** to browse the project. The page of the bot lets you get it at any time:
    * **Download zip**;
-   * or **Push to GitHub**: choose a repository name and whether it is private. If your GitHub account is not linked yet, click **Link GitHub** first; the service asks for access to your repositories. `.env` files and GitHub workflows are not pushed. When the repository already exists, the button becomes **Commit on top of it** to confirm.
+   * or **Push to GitHub**: choose a repository name and whether it is private. The first time, click **Link GitHub**: the service asks for access to your repositories, even if you signed in with GitHub. `.env` files and GitHub workflows are not pushed. When the repository already exists, the button becomes **Commit on top of it** to confirm.
 
 The result is a normal bot.ts project: review the generated code, fill your `.env` (your bot token is never requested by the generator), install the dependencies and host it where you want.
 
@@ -50,6 +50,10 @@ Linking only works from a dashboard opened on `127.0.0.1` or `localhost`, on the
 You can revoke a linked dashboard at any time from the **Account** page, under **Connected dashboards**.
 
 To remove the **AI Modify** page, set `dashboard: { enabled: true, saas: { enabled: false } }` in your config.
+
+## Delete your account
+
+On the **Account** page, click **Delete my account**. Your profile, your bots and your requests are deleted at once, and a Pro subscription stops. Download your bots first: this cannot be undone. The repositories already pushed to GitHub are kept.
 
 ## Pricing
 

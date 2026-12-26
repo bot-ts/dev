@@ -253,7 +253,7 @@ ${contact}
 | Données | Pourquoi | Base légale |
 | --- | --- | --- |
 | Compte Discord ou GitHub : identifiant, nom, e-mail, image | Créer votre compte et vous connecter | Contrat |
-| Jetons d’accès Discord et GitHub | Vous connecter, envoyer un bot dans vos dépôts GitHub quand vous le demandez | Contrat |
+| Jeton d’accès GitHub, chiffré | Envoyer un bot dans vos dépôts, si vous l’avez autorisé | Contrat |
 | Autorisations de vos tableaux de bord locaux | Relier un tableau de bord à votre compte | Contrat |
 | Descriptions, fichiers et historique de vos bots | Créer, modifier et afficher vos bots | Contrat |
 | Paiements : montant, date, référence, identifiant client Stripe | Encaisser, gérer l’abonnement, tenir la comptabilité | Contrat, obligation légale |
@@ -263,7 +263,7 @@ ${contact}
 
 La connexion et la description sont nécessaires pour créer un bot. Sans elles, le service ne peut pas être fourni.
 
-La connexion avec GitHub demande l’accès à vos dépôts, privés compris, car il faut cet accès pour créer un dépôt privé. Nous l’utilisons seulement pour créer le dépôt du bot et y envoyer ses fichiers, à votre demande. Vous pouvez retirer cet accès dans les [réglages de GitHub](https://github.com/settings/applications).
+La connexion avec GitHub donne seulement accès à votre profil et à votre e-mail. L’accès à vos dépôts, privés compris, est demandé à part, quand vous envoyez un bot pour la première fois : GitHub l’exige pour créer un dépôt privé. Nous l’utilisons seulement pour créer le dépôt du bot et y envoyer ses fichiers, à votre demande. Vous pouvez retirer cet accès dans les [réglages de GitHub](https://github.com/settings/applications).
 
 **N’écrivez pas de données personnelles ni de secrets** dans une description ou un message à Bit.
 
@@ -283,13 +283,13 @@ Certains de ces prestataires, dont Vercel et Wafer, traitent des données aux É
 
 ## Durée de conservation
 
-- **Compte, bots, descriptions et jetons d’accès** : tant que votre compte existe. Vous pouvez supprimer un bot vous-même ; votre description et les fichiers écrits par une modification restent alors dans l’historique du compte.
+- **Compte, bots, descriptions et jeton GitHub** : tant que votre compte existe. Quand vous supprimez un bot, ses fichiers et vos descriptions sont effacés ; il ne reste que la date et le type de chaque demande.
 - **Connexion** : elle expire après 30 jours sans visite.
 - **Pièces comptables** : 10 ans, comme la loi l’exige.
 - **Compteur de Bit** : il est effacé dès les premières questions du jour suivant. Nous n’enregistrons pas les conversations.
 - **Journaux techniques** : la durée appliquée par Vercel.
 
-Pour supprimer votre compte, contactez-nous. Nous le faisons sous un mois au plus, sauf pour les pièces comptables.
+Vous pouvez supprimer votre compte vous-même, sur la page [Compte](${siteUrl}/app/account). L’effacement est immédiat. Nous gardons seulement le montant, la date et la référence de vos paiements, sans votre nom ; Stripe conserve les siens selon ses propres obligations.
 
 ## Cookies et stockage local
 

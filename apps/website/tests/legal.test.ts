@@ -30,6 +30,7 @@ for (const { locale, id, path } of legalPages) {
     const known = [
       ...legalPages.map((page) => page.path),
       "/app/billing",
+      "/app/account",
       "",
     ].map((known) => siteUrl + known)
 

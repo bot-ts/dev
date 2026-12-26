@@ -239,7 +239,7 @@ ${contact}
 | Data | Why | Legal basis |
 | --- | --- | --- |
 | Discord or GitHub account: identifier, name, email, picture | Create your account and sign you in | Contract |
-| Discord and GitHub access tokens | Sign you in, push a bot to your GitHub repositories when you ask for it | Contract |
+| GitHub access token, encrypted | Push a bot to your repositories, if you allowed it | Contract |
 | Authorizations of your local dashboards | Link a dashboard to your account | Contract |
 | Descriptions, files and history of your bots | Create, change and display your bots | Contract |
 | Payments: amount, date, reference, Stripe customer identifier | Charge you, manage the subscription, keep the accounts | Contract, legal obligation |
@@ -249,7 +249,7 @@ ${contact}
 
 Signing in and the description are required to create a bot. The service cannot be supplied without them.
 
-Signing in with GitHub asks for access to your repositories, private ones included, because creating a private repository requires it. We only use it to create the repository of the bot and push its files, when you ask for it. You can remove this access in the [GitHub settings](https://github.com/settings/applications).
+Signing in with GitHub only gives access to your profile and your email. Access to your repositories, private ones included, is asked separately, the first time you push a bot: GitHub requires it to create a private repository. We only use it to create the repository of the bot and push its files, when you ask for it. You can remove this access in the [GitHub settings](https://github.com/settings/applications).
 
 **Do not write personal data or secrets** in a description or a message to Bit.
 
@@ -269,13 +269,13 @@ Some of these providers, including Vercel and Wafer, process data in the United 
 
 ## How long we keep it
 
-- **Account, bots, descriptions and access tokens**: as long as your account exists. You can delete a bot yourself; your description and the files written by a change then stay in the history of the account.
+- **Account, bots, descriptions and GitHub token**: as long as your account exists. When you delete a bot, its files and your descriptions are erased; only the date and the type of each request remain.
 - **Sign-in**: it expires after 30 days without a visit.
 - **Accounting records**: 10 years, as required by law.
 - **Counter of Bit**: it is erased with the first questions of the next day. We do not store the conversations.
 - **Technical logs**: the duration applied by Vercel.
 
-To delete your account, contact us. We do it within one month, except for the accounting records.
+You can delete your account yourself, on the [Account](${siteUrl}/app/account) page. It is erased at once. We only keep the amount, the date and the reference of your payments, without your name; Stripe keeps its own records as its obligations require.
 
 ## Cookies and local storage
 

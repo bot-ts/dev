@@ -1,4 +1,12 @@
 export const app = {
+  "Delete my account": "Supprimer mon compte",
+  "Delete your account?": "Supprimer ton compte ?",
+  "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":
+    "Tes bots et leurs fichiers sont perdus, et un abonnement Pro s’arrête aussitôt. C’est définitif.",
+  "Your account was not deleted, try again later.":
+    "Ton compte n’a pas été supprimé, réessaie plus tard.",
+  "Your profile, your bots and your requests are deleted. The payments are kept without your name, as required by law.":
+    "Ton profil, tes bots et tes demandes sont supprimés. Les paiements sont conservés sans ton nom, comme la loi l’exige.",
   "By continuing, you accept the [terms of sale]({terms}). The [privacy policy]({privacy}) explains how your data is used.":
     "En continuant, tu acceptes les [conditions de vente]({terms}). La [politique de confidentialité]({privacy}) explique comment tes données sont utilisées.",
   Application: "Application",

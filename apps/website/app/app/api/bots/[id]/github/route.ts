@@ -3,6 +3,7 @@ import { z } from "zod"
 import { readJson, requireSession, route } from "@/lib/api"
 import { AppError } from "@/lib/errors"
 import { isRepoName, pushToGitHub } from "@/lib/github"
+import { findGitHubToken, forgetGitHubTokens } from "@/lib/github-access"
 import { prisma } from "@/lib/prisma"
 
 export const maxDuration = 300
@@ -32,11 +33,10 @@ export const POST = route(
 
     if (!bot?.files.length) throw new AppError(404, "Bot not found")
 
-    const account = await prisma.account.findFirst({
-      where: { userId, provider: "github" },
-    })
+    const token = await findGitHubToken(prisma, userId)
 
-    if (!account?.access_token) {
+    if (!token) {
+      await forgetGitHubTokens(prisma, userId)
       throw new AppError(403, "Link your GitHub account", "github_unlinked")
     }
 
@@ -44,7 +44,7 @@ export const POST = route(
       (job) => (job.result as { deleted?: string[] } | null)?.deleted ?? [],
     )
     const result = await pushToGitHub({
-      token: account.access_token,
+      token,
       repo: body.repo,
       private: body.private,
       overwrite: body.overwrite,
@@ -52,6 +52,11 @@ export const POST = route(
       files: bot.files,
       deleted,
       message: bot.revisions[0]?.summary.slice(0, 200) || "Update the bot",
+    }).catch(async (error) => {
+      if (error instanceof AppError && error.code === "github_unlinked") {
+        await forgetGitHubTokens(prisma, userId)
+      }
+      throw error
     })
 
     await prisma.bot.update({

@@ -170,6 +170,25 @@ async function stripe(method: string, path: string, body: string) {
     })
   }
 
+  if (method === "DELETE" && path.startsWith("/v1/customers/")) {
+    const id = path.replace("/v1/customers/", "")
+    const userId = customers.get(id) ?? id.replace("cus_failing_", "")
+    if (failingUsers.has(userId)) return refused()
+
+    return customers.delete(id)
+      ? json({ id, object: "customer", deleted: true })
+      : json(
+          {
+            error: {
+              type: "invalid_request_error",
+              code: "resource_missing",
+              message: path,
+            },
+          },
+          404,
+        )
+  }
+
   const expired = /^\/v1\/checkout\/sessions\/([^/]+)\/expire$/.exec(path)?.[1]
   const checkout = checkouts.get(expired ?? "")
 
@@ -361,7 +380,8 @@ function oauthToken(body: string) {
   return json({
     access_token: code,
     token_type: "bearer",
-    scope: "identify email",
+    // GitHub separates them with commas
+    scope: decodeIdentity(code ?? "")?.scope?.replaceAll(" ", ","),
   })
 }
 

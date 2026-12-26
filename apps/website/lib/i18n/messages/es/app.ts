@@ -1,6 +1,14 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "Delete my account": "Eliminar mi cuenta",
+  "Delete your account?": "¿Eliminar tu cuenta?",
+  "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":
+    "Pierdes tus bots y sus archivos, y una suscripción Pro se detiene de inmediato. No se puede deshacer.",
+  "Your account was not deleted, try again later.":
+    "Tu cuenta no se ha eliminado, inténtalo más tarde.",
+  "Your profile, your bots and your requests are deleted. The payments are kept without your name, as required by law.":
+    "Se eliminan tu perfil, tus bots y tus peticiones. Los pagos se conservan sin tu nombre, como exige la ley.",
   "By continuing, you accept the [terms of sale]({terms}). The [privacy policy]({privacy}) explains how your data is used.":
     "Al continuar, aceptas las [condiciones de venta]({terms}). La [política de privacidad]({privacy}) explica cómo se usan tus datos.",
   Application: "Aplicación",
