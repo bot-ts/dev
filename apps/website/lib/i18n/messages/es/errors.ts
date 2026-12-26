@@ -1,6 +1,10 @@
 import type { errors as reference } from "@/lib/i18n/messages/fr/errors"
 
 export const errors: Record<keyof typeof reference, string> = {
+  "This request breaks the rules of the service":
+    "Esta petición infringe las reglas del servicio",
+  "This request is too large, split it into several":
+    "Esta petición es demasiado grande, divídela en varias",
   "A modification of this bot is already in progress":
     "Ya hay una modificación de este bot en curso",
   "Bot not found": "Bot no encontrado",

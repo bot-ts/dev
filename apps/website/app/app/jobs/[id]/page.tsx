@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { JobProgress } from "@/components/app/JobProgress"
-import { getTranslate } from "@/lib/i18n/server"
+import { getLocale, getTranslate } from "@/lib/i18n/server"
 import { jobView } from "@/lib/jobs/view"
+import { legalPath } from "@/lib/legal"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
@@ -38,7 +39,11 @@ export default async function JobPage({
           {job.prompt}
         </p>
       </div>
-      <JobProgress initial={jobView(job)} checkout={checkout} />
+      <JobProgress
+        initial={jobView(job)}
+        checkout={checkout}
+        contactHref={legalPath(await getLocale(), "notice")}
+      />
     </div>
   )
 }

@@ -163,8 +163,13 @@ async function stripe(method: string, path: string, body: string) {
   }
 
   if (method === "GET" && resource === "checkout") {
-    const checkout = checkouts.get(pathname.split("/")[4])
-    return json({ id: checkout?.id, payment_intent: `pi_${checkout?.id}` })
+    const session = pathname.split("/")[4]
+    if (search?.includes("expand")) {
+      const amount_refunded = session.startsWith("cs_refunded") ? 100 : 0
+      const latest_charge = { amount_refunded, disputed: false }
+      return json({ id: session, payment_intent: { latest_charge } })
+    }
+    return json({ id: session, payment_intent: `pi_${session}` })
   }
 
   if (method === "GET" && resource === "invoices") {

@@ -84,6 +84,23 @@ export async function createJobCheckout(job: {
   return { sessionId: session.id, url: session.url }
 }
 
+/** Even partly, or contested at the bank */
+export async function isRefunded(sessionId: string) {
+  const session = await unavailableOnError(() =>
+    getStripe().checkout.sessions.retrieve(sessionId, {
+      expand: ["payment_intent.latest_charge"],
+    }),
+  )
+  const intent = session.payment_intent
+  const charge = typeof intent === "object" ? intent?.latest_charge : null
+
+  return (
+    typeof charge === "object" &&
+    charge !== null &&
+    (charge.amount_refunded > 0 || charge.disputed)
+  )
+}
+
 export async function expireCheckout(sessionId: string) {
   try {
     await getStripe().checkout.sessions.expire(sessionId)

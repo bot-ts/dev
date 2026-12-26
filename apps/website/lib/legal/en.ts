@@ -118,7 +118,7 @@ You sign in with Discord or GitHub. You must be 18, or have the agreement of you
 | Change to a bot | 1 € |
 | Pro subscription | 5 € per month |
 
-The Pro subscription includes, each month, 10 bot creations and 10 changes per bot. Beyond that, each action costs 1 €. What is not used is not carried over to the next month.
+The Pro subscription includes, each month, 10 bot creations and 10 changes per bot. Beyond that, each action costs 1 €. What is not used is not carried over to the next month. A generation that fails is not counted, up to 10 failures per month: each further failure is counted in the included creations and changes.
 
 Prices are in euros and are the prices to pay. VAT not applicable, article 293 B of the French tax code. The price of an order is the one displayed when you place it.
 
@@ -130,7 +130,7 @@ Prices are in euros and are the prices to pay. VAT not applicable, article 293 B
 
 Stripe processes the payment: we never see or store your card number. Your past payments are on the [Billing](${siteUrl}/app/billing) page.
 
-A paid generation that fails can be started again without paying. If it fails again, contact us to be refunded.
+A paid generation that fails can be started again up to 3 times without paying. If it still fails, contact us to be refunded. A refunded order cannot be started again.
 
 ## 6. Duration and cancellation of Pro
 

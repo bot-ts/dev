@@ -185,6 +185,30 @@ test("a paid generation that failed is retried for free", async ({
   })
 })
 
+test("an order refunded in Stripe cannot be started again", async ({
+  page,
+  account,
+}) => {
+  const failure = {
+    error: "The model did not answer",
+    paidAt: new Date(),
+  }
+  const refunded = await account.job({
+    ...failure,
+    stripeSessionId: `cs_refunded_${account.id}`,
+  })
+  const url = `/app/api/jobs/${refunded.id}/retry`
+  expect((await postApi(page, url)).status()).toBe(409)
+  await page.goto(`/app/jobs/${refunded.id}`)
+  await expect(page.getByText("The generation failed")).toBeVisible()
+  await expect(page.getByRole("button", { name: /Retry/ })).toBeHidden()
+
+  const exhausted = await account.job({ ...failure, retries: 3 })
+  await page.goto(`/app/jobs/${exhausted.id}`)
+  await expect(page.getByText("Contact us to be refunded.")).toBeVisible()
+  await expect(page.getByRole("button", { name: /Retry/ })).toBeHidden()
+})
+
 test("wrong requests are refused", async ({ page, account }) => {
   const send = async (data: unknown) => {
     const response = await postApi(page, "/app/api/jobs", data)

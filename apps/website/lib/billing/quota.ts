@@ -4,6 +4,8 @@ export const UNIT_PRICE_CENTS = 100
 export const PRO_PRICE_CENTS = 500
 export const PRO_INCLUDED_CREATIONS = 10
 export const PRO_INCLUDED_MODIFICATIONS = 10
+/** Failures of a period given back to the quota, whatever their type */
+export const PRO_FREE_FAILURES = 10
 
 const ACTIVE_STATUSES = ["active", "trialing"]
 
@@ -78,7 +80,7 @@ export async function findActiveSubscription(
 
 /**
  * Usage of the current billing period. Only jobs covered by the subscription
- * count, and failed ones give their slot back.
+ * count. Failed ones give their slot back, up to a limit: they are not free.
  */
 export async function getQuota(
   db: Db,
@@ -109,5 +111,11 @@ export async function getQuota(
     ? await db.job.count({ where: { ...where, type: "modify", botId } })
     : 0
 
-  return buildQuota(subscription, { creations, modifications })
+  const failures = await db.job.count({ where: { ...where, status: "failed" } })
+  const extra = Math.max(failures - PRO_FREE_FAILURES, 0)
+
+  return buildQuota(subscription, {
+    creations: creations + extra,
+    modifications: modifications + (botId ? extra : 0),
+  })
 }

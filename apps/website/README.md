@@ -26,7 +26,7 @@ The website of [bot.ts](https://github.com/bot-ts/dev), deployed at <https://bot
 
 ### Pricing
 
-Without subscription, creating a bot costs 1 € and each modification 1 €. **Pro** (5 € per month) includes 10 bot creations per billing period and 10 modifications per bot and per period, then 1 € per action. The rules live in `lib/billing/quota.ts`. Only jobs covered by the subscription consume the quota, failed ones give their slot back, and deleting a bot does not. A paid job which failed can be retried for free.
+Without subscription, creating a bot costs 1 € and each modification 1 €. **Pro** (5 € per month) includes 10 bot creations per billing period and 10 modifications per bot and per period, then 1 € per action. The rules live in `lib/billing/quota.ts`. Only jobs covered by the subscription consume the quota, failed ones give their slot back (the first 10 of the period), and deleting a bot does not. A paid job which failed can be retried for free 3 times, unless Stripe says it was refunded or contested.
 
 ### Generation pipeline
 

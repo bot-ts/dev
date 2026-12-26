@@ -1,4 +1,8 @@
 export const errors = {
+  "This request breaks the rules of the service":
+    "Cette demande enfreint les règles du service",
+  "This request is too large, split it into several":
+    "Cette demande est trop grande, découpe-la en plusieurs",
   "A modification of this bot is already in progress":
     "Une modification de ce bot est déjà en cours",
   "Bot not found": "Bot introuvable",

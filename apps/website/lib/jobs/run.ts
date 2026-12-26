@@ -12,10 +12,13 @@ import type {
   PackageManager,
   Runtime,
 } from "@/lib/generation/project"
+import { canRetry, MAX_RETRIES } from "@/lib/jobs/view"
 
 /** A little more than the maxDuration of the run route */
 export const JOB_TIMEOUT = 15 * 60_000
 const RETRIGGER_AFTER = 30_000
+/** Several times the largest bots: above it, the request is made to waste */
+const MAX_TOKENS = 3_000_000
 
 export interface JobResult {
   summary: string
@@ -212,8 +215,19 @@ export async function runJob(db: PrismaClient, jobId: string, ai: AiClient) {
 
   if (!job) return null
 
-  const onUsage = (usage: Usage) =>
-    db.job.update({
+  let tokens = 0
+  const limited: AiClient = {
+    structured(request) {
+      if (tokens > MAX_TOKENS) {
+        throw new AiError("This request is too large, split it into several")
+      }
+      return ai.structured(request)
+    },
+  }
+
+  const onUsage = (usage: Usage) => {
+    tokens += Object.values(usage).reduce((sum, count) => sum + count, 0)
+    return db.job.update({
       where: { id: jobId },
       data: {
         inputTokens: { increment: usage.inputTokens },
@@ -222,6 +236,7 @@ export async function runJob(db: PrismaClient, jobId: string, ai: AiClient) {
         cacheWriteTokens: { increment: usage.cacheWriteTokens },
       },
     })
+  }
   const onProgress = (progress: Progress) =>
     db.job.updateMany({
       where: { id: jobId, status: "running" },
@@ -230,7 +245,7 @@ export async function runJob(db: PrismaClient, jobId: string, ai: AiClient) {
 
   try {
     const run = job.type === "create" ? runCreation : runModification
-    await run(db, job, ai, { onUsage, onProgress })
+    await run(db, job, limited, { onUsage, onProgress })
   } catch (error) {
     // never log the prompt or the files
     console.error(`Job ${jobId} failed: ${describeAiFailure(error)}`)
@@ -294,8 +309,23 @@ export async function reconcileJob(db: PrismaClient, job: Job) {
   return { job, retrigger: false }
 }
 
-/** A paid job which failed can be run again without paying */
-export async function retryJob(db: PrismaClient, userId: string, id: string) {
+/** A paid job which failed can be run again without paying, a few times */
+export async function retryJob(
+  db: PrismaClient,
+  userId: string,
+  id: string,
+  isRefunded: (sessionId: string) => Promise<boolean>,
+) {
+  const job = await db.job.findFirst({ where: { id, userId } })
+
+  if (!job || !canRetry(job)) return false
+
+  // the refunds made by hand in Stripe are only known there
+  if (job.stripeSessionId && (await isRefunded(job.stripeSessionId))) {
+    await db.job.update({ where: { id }, data: { paidAt: null } })
+    return false
+  }
+
   const { count } = await db.job.updateMany({
     where: {
       id,
@@ -303,9 +333,15 @@ export async function retryJob(db: PrismaClient, userId: string, id: string) {
       status: "failed",
       billing: "payment",
       paidAt: { not: null },
+      retries: { lt: MAX_RETRIES },
       OR: [{ type: "create" }, { botId: { not: null } }],
     },
-    data: { status: "queued", error: null, progress: { step: "planning" } },
+    data: {
+      status: "queued",
+      error: null,
+      progress: { step: "planning" },
+      retries: { increment: 1 },
+    },
   })
 
   return count === 1

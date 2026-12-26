@@ -1,4 +1,6 @@
 export const app = {
+  "This generation cannot be started again. Contact us to be refunded.":
+    "Cette génération ne peut plus être relancée. Contacte-nous pour être remboursé.",
   "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
     "Je demande que Pro commence tout de suite. Si je me rétracte dans les 14 jours, chaque création ou modification utilisée est déduite du remboursement à son prix normal, 1 €.",
   "Each creation or modification used is due at its normal price, €1.":

@@ -53,7 +53,7 @@ To remove the **AI Modify** page, set `dashboard: { enabled: true, saas: { enabl
 
 ## Refunds
 
-The code is generated and delivered as soon as you pay. Before the payment you ask for this immediate start, so a bot or a modification is **not refunded if you change your mind**. A paid generation that fails can be started again for free.
+The code is generated and delivered as soon as you pay. Before the payment you ask for this immediate start, so a bot or a modification is **not refunded if you change your mind**. A paid generation that fails can be started again for free, up to 3 times. With Pro, a failure does not use the quota, up to 10 failures per month.
 
 You can withdraw from Pro for 14 days after you subscribe: on the **Billing** page, click **Withdraw from contract here**, then **Confirm withdrawal**. The subscription ends at once, and each creation or modification used is deducted from the refund at its normal price, €1, except the failed ones.
 

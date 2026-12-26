@@ -1,6 +1,8 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "This generation cannot be started again. Contact us to be refunded.":
+    "Esta generación ya no se puede reiniciar. Contáctanos para obtener el reembolso.",
   "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
     "Pido que Pro empiece de inmediato. Si desisto en un plazo de 14 días, cada creación o modificación usada se descuenta del reembolso a su precio normal, 1 €.",
   "Each creation or modification used is due at its normal price, €1.":

@@ -111,7 +111,7 @@ La connexion se fait avec Discord ou GitHub. Vous devez avoir 18 ans, ou l’acc
 | Modification d’un bot | 1 € |
 | Abonnement Pro | 5 € par mois |
 
-L’abonnement Pro inclut, par mois, 10 créations de bots et 10 modifications par bot. Au-delà, chaque action coûte 1 €. Ce qui n’est pas utilisé n’est pas reporté au mois suivant.
+L’abonnement Pro inclut, par mois, 10 créations de bots et 10 modifications par bot. Au-delà, chaque action coûte 1 €. Ce qui n’est pas utilisé n’est pas reporté au mois suivant. Une génération qui échoue n’est pas décomptée, dans la limite de 10 échecs par mois : chaque échec suivant est décompté des créations et des modifications incluses.
 
 Les prix sont en euros et sont les prix à payer. TVA non applicable, article 293 B du Code général des impôts. Le prix appliqué est celui affiché au moment de la commande.
 
@@ -123,7 +123,7 @@ Les prix sont en euros et sont les prix à payer. TVA non applicable, article 29
 
 Le paiement est traité par Stripe : nous ne voyons ni ne gardons votre numéro de carte. L’historique de vos paiements est sur la page [Facturation](${siteUrl}/app/billing).
 
-Une génération payée qui échoue peut être relancée sans payer de nouveau. Si elle échoue encore, contactez-nous pour être remboursé.
+Une génération payée qui échoue peut être relancée jusqu’à 3 fois sans payer de nouveau. Si elle échoue encore, contactez-nous pour être remboursé. Une commande remboursée ne peut plus être relancée.
 
 ## 6. Durée et résiliation de l’abonnement Pro
 

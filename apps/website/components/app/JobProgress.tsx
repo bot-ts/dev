@@ -70,8 +70,10 @@ const translateStored = (t: Translate, text: string) => {
 export const JobProgress = ({
   initial,
   checkout,
+  contactHref,
 }: {
   initial: JobView
+  contactHref: string
   checkout?: string
 }) => {
   const t = useTranslate()
@@ -195,6 +197,15 @@ export const JobProgress = ({
               {job.error && translateStored(t, job.error)}
             </AlertDescription>
           </Alert>
+          {job.refundable && (
+            <p className="text-sm">
+              <Link href={contactHref} className="underline underline-offset-4">
+                {t(
+                  "This generation cannot be started again. Contact us to be refunded.",
+                )}
+              </Link>
+            </p>
+          )}
           <div className="flex gap-2">
             {job.retryable && (
               <Button onClick={retry} disabled={retrying}>
