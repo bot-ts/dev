@@ -88,6 +88,10 @@ export const en: Copy = {
       "You already pay for an AI and you like to code? Keep it, and use our free framework with it.",
     developersLink: "Read the docs",
   },
+  film: {
+    watch: "Watch the film (in French) · 44 s",
+    title: "bot.ts in 44 seconds",
+  },
   steps: {
     title: "From a sentence to a bot online",
     items: [

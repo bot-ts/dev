@@ -321,6 +321,8 @@ Le site utilise seulement ce qui est nécessaire à son fonctionnement ou à vos
 
 La page de paiement est sur le site de Stripe, qui a ses propres cookies.
 
+La vidéo de présentation est hébergée par YouTube (Google). Elle n’est chargée que si vous l’ouvrez : YouTube reçoit alors votre adresse IP et peut utiliser le stockage de votre navigateur.
+
 ## Vos droits
 
 Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur portabilité, ou la limitation de leur traitement. Vous pouvez aussi vous opposer aux traitements fondés sur l’intérêt légitime, et donner des consignes sur vos données après votre décès.

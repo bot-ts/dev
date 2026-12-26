@@ -71,6 +71,7 @@ export interface Copy {
     developers: string
     developersLink: string
   }
+  film: { watch: string; title: string }
   steps: { title: string; items: { title: string; text: string }[] }
   pricing: {
     title: string
