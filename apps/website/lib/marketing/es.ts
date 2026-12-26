@@ -110,6 +110,26 @@ export const es: Copy = {
       },
     ],
   },
+  madeWith: {
+    title: "Ya creados con bot.ts",
+    text: "Comunidades y desarrolladores han construido estos bots con nuestro framework, el mismo que usa cada bot que creamos. Su código es público: échale un vistazo.",
+    bots: {
+      labTools:
+        "Gestiona el servidor Les Laboratoires: moderación, puntos, temas y recordatorios.",
+      unicornTrap: "Gestiona los colores de los roles de un servidor.",
+      djsDocs: "Busca en la documentación de discord.js desde Discord.",
+      eddy: "Un chatbot que responde a tus mensajes, solo por diversión.",
+      glink: "Conecta canales privados entre varios servidores.",
+      ruelStroud:
+        "Lleva un presupuesto: cuentas, transacciones y suscripciones.",
+      uxi: "El bot de la comunidad winthemers: artistas, configuraciones y canales de exposición.",
+      strad: "Moderación, rangos y tienda para el servidor Stradivarius.",
+      channelLimiter: "Limita cuánto puede publicar cada miembro en un canal.",
+      lgBot: "Un juego de roles para grupos, en desarrollo.",
+      aleks: "El bot de la comunidad Talent Hub.",
+      enebot: "Un pequeño bot de utilidades.",
+    },
+  },
   pricing: {
     title: "Pagas el bot, no el mes",
     text: "Y si escribes el código tú, todo es gratis.",
