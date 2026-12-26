@@ -20,7 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Bots") }
 }
 
-export default async function BotsPage({ searchParams }: PageProps<"/app">) {
+export default async function BotsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const { prompt } = await searchParams
   const t = await getTranslate()
   const locale = await getLocale()

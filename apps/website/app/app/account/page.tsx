@@ -33,7 +33,9 @@ const date = (value: Date, locale: string) =>
 
 export default async function AccountPage({
   searchParams,
-}: PageProps<"/app/account">) {
+}: {
+  searchParams: Promise<{ error?: string }>
+}) {
   const { error } = await searchParams
   const user = await requireUser("/app/account")
   const t = await getTranslate()
