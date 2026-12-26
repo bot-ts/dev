@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { NewBotForm } from "@/components/app/NewBotForm"
+import { LegalConsent } from "@/components/site/LegalConsent"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -10,7 +11,7 @@ import {
 } from "@/components/ui/card"
 import { priceLabel } from "@/lib/billing/labels"
 import { getQuota } from "@/lib/billing/quota"
-import { getTranslate } from "@/lib/i18n/server"
+import { getLocale, getTranslate } from "@/lib/i18n/server"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BotsPage({ searchParams }: PageProps<"/app">) {
   const { prompt } = await searchParams
   const t = await getTranslate()
+  const locale = await getLocale()
   const user = await requireUser()
   const [bots, pending, quota] = await Promise.all([
     prisma.bot.findMany({
@@ -55,6 +57,9 @@ export default async function BotsPage({ searchParams }: PageProps<"/app">) {
           price={priceLabel(t, quota, "create")}
           initialPrompt={typeof prompt === "string" ? prompt : undefined}
         />
+        <div className="mt-4">
+          <LegalConsent locale={locale} />
+        </div>
       </section>
 
       {pending.length > 0 && (

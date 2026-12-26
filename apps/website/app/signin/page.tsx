@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { DiscordIcon, GitHubIcon } from "@/components/site/icons"
+import { LegalConsent } from "@/components/site/LegalConsent"
 import { Logo, LogoMark } from "@/components/site/Logo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -79,6 +80,7 @@ export default async function SignInPage({
               </Button>
             </form>
           ))}
+          <LegalConsent locale={locale} />
         </div>
       </div>
     </main>

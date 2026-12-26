@@ -7,6 +7,7 @@ import { DeleteBot } from "@/components/app/DeleteBot"
 import { FileBrowser } from "@/components/app/FileBrowser"
 import { GitHubPush } from "@/components/app/GitHubPush"
 import { ModifyForm } from "@/components/app/ModifyForm"
+import { LegalConsent } from "@/components/site/LegalConsent"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -130,6 +131,9 @@ export default async function BotPage({
                     botId={bot.id}
                     price={priceLabel(t, quota, "modify")}
                   />
+                  <div className="mt-4">
+                    <LegalConsent locale={locale} />
+                  </div>
                 </CardContent>
               </Card>
               <FileBrowser

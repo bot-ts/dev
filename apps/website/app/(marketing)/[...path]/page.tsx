@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { BotsPage, botsMetadata } from "@/components/site/BotsPage"
 import { LandingPage } from "@/components/site/LandingPage"
+import { LegalPage, legalMetadata } from "@/components/site/LegalPage"
 import { PricingPage, pricingMetadata } from "@/components/site/PricingPage"
 import { metadataOfUseCase, UseCasePage } from "@/components/site/UseCasePage"
+import { legalPages } from "@/lib/legal"
 import { landingMetadata, landings, sitePages } from "@/lib/marketing"
 import { useCaseIds } from "@/lib/marketing/useCases/types"
 
@@ -12,7 +14,7 @@ type Props = { params: Promise<{ path: string[] }> }
 export const dynamicParams = false
 
 export const generateStaticParams = () =>
-  sitePages
+  [...sitePages, ...legalPages]
     .filter(({ path }) => path !== "/")
     .map(({ path }) => ({ path: path.slice(1).split("/") }))
 
@@ -20,6 +22,9 @@ const find = async ({ params }: Props) => {
   const path = `/${(await params).path.join("/")}`
   const landing = landings.find((page) => page.path === path)
   if (landing) return { kind: "landing" as const, ...landing }
+
+  const legal = legalPages.find((page) => page.path === path)
+  if (legal) return { kind: "legal" as const, ...legal }
 
   const found = sitePages.find((page) => page.path === path)
   if (!found) return
@@ -45,6 +50,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       return botsMetadata(found.locale)
     case "useCase":
       return metadataOfUseCase(found.locale, found.id)
+    case "legal":
+      return legalMetadata(found)
     default:
       return {}
   }
@@ -62,6 +69,8 @@ export default async function SitePage(props: Props) {
       return <BotsPage locale={found.locale} />
     case "useCase":
       return <UseCasePage locale={found.locale} id={found.id} />
+    case "legal":
+      return <LegalPage locale={found.locale} id={found.id} />
     default:
       notFound()
   }

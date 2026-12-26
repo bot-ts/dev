@@ -1,4 +1,6 @@
 export const app = {
+  "By continuing, you accept the [terms of sale]({terms}). The [privacy policy]({privacy}) explains how your data is used.":
+    "En continuant, tu acceptes les [conditions de vente]({terms}). La [politique de confidentialité]({privacy}) explique comment tes données sont utilisées.",
   Application: "Application",
   Bots: "Bots",
   Billing: "Facturation",

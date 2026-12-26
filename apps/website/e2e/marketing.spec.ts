@@ -1,4 +1,5 @@
 import { assistantCopies } from "@/lib/assistant/copy"
+import { legalPages } from "@/lib/legal"
 import { copies, sitePages } from "@/lib/marketing"
 import { useCases } from "@/lib/marketing/useCases"
 import { expect, test } from "./fixtures"
@@ -168,5 +169,27 @@ test("unknown pages answer 404", async ({ page }) => {
     "/fr/nope",
   ]) {
     expect((await page.goto(url))?.status()).toBe(404)
+  }
+})
+
+test("the footer leads to the legal pages, in French and in English", async ({
+  page,
+}) => {
+  await page.goto("/fr")
+  await page.getByRole("link", { name: "Mentions légales" }).click()
+  await expect(page).toHaveURL("/fr/mentions-legales")
+  await expect(page.getByText("979 392 164 00013")).toBeVisible()
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "English" })
+    .click()
+  await expect(page).toHaveURL("/legal/notice")
+
+  for (const { path } of legalPages) {
+    expect((await page.goto(path))?.status(), path).toBe(200)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow, path).toBeLessThanOrEqual(0)
   }
 })

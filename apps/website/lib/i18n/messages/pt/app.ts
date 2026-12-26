@@ -1,6 +1,8 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "By continuing, you accept the [terms of sale]({terms}). The [privacy policy]({privacy}) explains how your data is used.":
+    "Ao continuar, você aceita os [termos de venda]({terms}). A [política de privacidade]({privacy}) explica como seus dados são usados.",
   Application: "Aplicativo",
   Bots: "Bots",
   Billing: "Cobrança",

@@ -1,6 +1,7 @@
 import type { site as reference } from "@/lib/i18n/messages/fr/site"
 
 export const site: Record<keyof typeof reference, string> = {
+  Legal: "Informações legais",
   "Pricing: a Discord bot for 1 €": "Preços: um bot de Discord por 1\u00a0€",
   "A complete Discord bot costs 1 €, and so does each change. Pro is 5 € a month for regular creators. The TypeScript framework is free.":
     "Um bot de Discord completo custa 1\u00a0€, e cada alteração também. O Pro custa 5\u00a0€ por mês para quem cria com frequência. O framework TypeScript é grátis.",

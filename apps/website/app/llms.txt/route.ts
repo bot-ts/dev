@@ -1,4 +1,5 @@
 import { getSections } from "@/lib/docs/summary"
+import { legalLinks } from "@/lib/legal"
 import { copies, pathOf } from "@/lib/marketing"
 import { pageIds } from "@/lib/marketing/types"
 import { useCases } from "@/lib/marketing/useCases"
@@ -39,6 +40,7 @@ export function GET() {
     "",
     link("Source code", links.github),
     link("Discord server", links.discord),
+    ...legalLinks("en").map(({ label, href }) => link(label, href)),
   ]
 
   return new Response(`${lines.join("\n")}\n`, {

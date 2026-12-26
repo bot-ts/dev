@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getPages } from "@/lib/docs/summary"
+import { legalPages } from "@/lib/legal"
 import { languagesOf, sitePages } from "@/lib/marketing"
 import { siteUrl } from "@/lib/site"
 
@@ -19,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ),
       },
     })),
+    ...legalPages.map(({ path }) => ({ url: absolute(path), priority: 0.3 })),
     ...getPages().map(({ href }) => ({ url: absolute(href), priority: 0.6 })),
   ]
 }

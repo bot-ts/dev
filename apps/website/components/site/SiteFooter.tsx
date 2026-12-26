@@ -3,6 +3,8 @@ import { LanguageLinks } from "@/components/site/LanguageLinks"
 import { Logo } from "@/components/site/Logo"
 import { translator } from "@/lib/i18n"
 import type { Translate } from "@/lib/i18n/translate"
+import { legalLinks, legalPages } from "@/lib/legal"
+import type { LegalId } from "@/lib/legal/types"
 import { copies, pathOf, type SitePage } from "@/lib/marketing"
 import { type Locale, locales } from "@/lib/marketing/types"
 import { useCases } from "@/lib/marketing/useCases"
@@ -46,9 +48,11 @@ const columnsOf = (locale: Locale, t: Translate) => [
 export const SiteFooter = ({
   locale = "en",
   page = "home",
+  legal,
 }: {
   locale?: Locale
   page?: SitePage
+  legal?: LegalId
 }) => (
   <footer className="border-t">
     <div className="container grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
@@ -77,13 +81,34 @@ export const SiteFooter = ({
         </nav>
       ))}
     </div>
+    <nav
+      aria-label={translator(locale)("Legal")}
+      className="container flex flex-wrap gap-x-5 border-t py-5 pr-24 text-sm text-muted-foreground"
+    >
+      {legalLinks(locale).map(({ label, href }) => (
+        <Link
+          key={href}
+          href={href}
+          prefetch={false}
+          className="py-1.5 hover:text-foreground"
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
     <LanguageLinks
       label={copies[locale].footer.languages}
       current={locale}
-      languages={locales.map((other) => ({
+      languages={(legal
+        ? legalPages.filter(({ id }) => id === legal)
+        : locales.map((other) => ({
+            locale: other,
+            path: pathOf(other, page),
+          }))
+      ).map(({ locale: other, path }) => ({
         locale: other,
         name: copies[other].name,
-        href: pathOf(other, page),
+        href: path,
       }))}
     />
   </footer>

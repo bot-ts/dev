@@ -3,7 +3,7 @@ import { z } from "zod"
 import {
   DEFAULT_MODEL,
   describeAiFailure,
-  FALLBACK_MODEL,
+  gatewayOptions,
 } from "@/lib/ai/gateway"
 import type { AssistantMessage } from "@/lib/assistant/terms"
 import { readDoc, toPlainText } from "@/lib/docs/content"
@@ -92,7 +92,7 @@ async function* streamAnswer(
     stopWhen: isStepCount(4),
     maxOutputTokens: 2500,
     abortSignal,
-    providerOptions: { gateway: { models: [FALLBACK_MODEL] } },
+    providerOptions: { gateway: gatewayOptions },
     onError: ({ error }) => {
       failure = error
     },

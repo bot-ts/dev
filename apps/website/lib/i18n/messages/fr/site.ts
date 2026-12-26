@@ -1,4 +1,5 @@
 export const site = {
+  Legal: "Informations légales",
   "Pricing: a Discord bot for 1 €": "Tarifs : un bot Discord pour 1\u00a0€",
   "A complete Discord bot costs 1 €, and so does each change. Pro is 5 € a month for regular creators. The TypeScript framework is free.":
     "Un bot Discord complet coûte 1\u00a0€, et chaque modification aussi. L’offre Pro est à 5\u00a0€ par mois si tu en crées souvent. Le framework TypeScript est gratuit.",
