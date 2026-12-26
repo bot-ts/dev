@@ -197,6 +197,12 @@ async function stripe(method: string, path: string, body: string) {
     return json(subscription)
   }
 
+  if (method === "GET" && resource === "customers") {
+    if (customers.has(id)) return json({ id, object: "customer" })
+    const code = "resource_missing"
+    return json({ error: { type: "invalid_request_error", code } }, 404)
+  }
+
   if (method === "POST" && path === "/v1/customers") {
     const userId = form.get("metadata[userId]") ?? ""
     if (failingUsers.has(userId)) return refused()

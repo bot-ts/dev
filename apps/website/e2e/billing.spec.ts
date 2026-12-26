@@ -1,4 +1,4 @@
-import { control, expect, subscribeToPro, test } from "./fixtures"
+import { control, expect, prisma, subscribeToPro, test } from "./fixtures"
 
 test("subscribe to Pro, then cancel in the portal", async ({
   page,
@@ -47,6 +47,21 @@ test("Stripe being down is told", async ({ page, account }) => {
   await expect(
     page.getByText("Payments are unavailable at the moment"),
   ).toBeVisible()
+})
+
+test("a customer unknown to Stripe is created again", async ({
+  page,
+  account,
+}) => {
+  await prisma.user.update({
+    where: { id: account.id },
+    data: { stripeCustomerId: `cus_test_mode_${account.id}` },
+  })
+  await page.goto("/app/billing")
+  await subscribeToPro(page)
+  await expect(page.getByText("price_pro")).toBeVisible()
+  await page.getByRole("button", { name: "Pay" }).click()
+  await expect(page.getByText("Thank you!")).toBeVisible()
 })
 
 test("an ended subscription includes nothing", async ({ page, account }) => {

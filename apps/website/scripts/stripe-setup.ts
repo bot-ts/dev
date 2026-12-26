@@ -1,6 +1,7 @@
 /**
- * Create the products and prices of bot.ts on Stripe, or reuse them, and print
- * the environment variables. Usage: STRIPE_SECRET_KEY=sk_... bun scripts/stripe-setup.ts
+ * Create the products, the prices and the webhook of bot.ts on Stripe, or reuse
+ * them, and print the environment variables. The webhook needs an https site.
+ * Usage: STRIPE_SECRET_KEY=sk_... SITE_URL=https://... bun scripts/stripe-setup.ts
  */
 import Stripe from "stripe"
 import { PRO_PRICE_CENTS, UNIT_PRICE_CENTS } from "../lib/billing/quota"
@@ -83,4 +84,31 @@ for (const item of catalog) {
   }
 
   console.log(`${item.env}=${price.id}`)
+}
+
+const site = process.env.SITE_URL
+
+if (site) {
+  const url = new URL("/app/api/stripe/webhook", site).href
+  const { data } = await stripe.webhookEndpoints.list({ limit: 100 })
+
+  if (data.some((endpoint) => endpoint.url === url)) {
+    console.error(`${url} exists, its secret is on the Stripe dashboard`)
+  } else {
+    const { secret } = await stripe.webhookEndpoints.create({
+      url,
+      enabled_events: [
+        "checkout.session.completed",
+        "checkout.session.async_payment_succeeded",
+        "checkout.session.async_payment_failed",
+        "checkout.session.expired",
+        "customer.subscription.created",
+        "customer.subscription.updated",
+        "customer.subscription.deleted",
+        "invoice.paid",
+      ],
+    })
+
+    console.log(`STRIPE_WEBHOOK_SECRET=${secret}`)
+  }
 }
