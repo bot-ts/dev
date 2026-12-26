@@ -1,4 +1,5 @@
 import Stripe from "stripe"
+import { closeOrphanSubscriptions } from "@/lib/billing/orphans"
 import { AppError } from "@/lib/errors"
 import { publisher } from "@/lib/legal/company"
 import { prisma } from "@/lib/prisma"
@@ -38,10 +39,9 @@ function priceId(kind: keyof typeof PRICES) {
   return id
 }
 
-/** False for a customer deleted, or created with the keys of another mode */
-async function customerExists(id: string) {
+async function falseIfMissing(call: () => Promise<boolean>) {
   try {
-    return !(await getStripe().customers.retrieve(id)).deleted
+    return await call()
   } catch (error) {
     if (
       error instanceof Stripe.errors.StripeError &&
@@ -53,6 +53,17 @@ async function customerExists(id: string) {
     throw error
   }
 }
+
+/** False for a customer deleted, or created with the keys of another mode */
+const customerExists = (id: string) =>
+  falseIfMissing(
+    async () => !(await getStripe().customers.retrieve(id)).deleted,
+  )
+
+const subscriptionExists = (id: string) =>
+  falseIfMissing(async () =>
+    Boolean(await getStripe().subscriptions.retrieve(id)),
+  )
 
 async function ensureCustomer(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
@@ -215,6 +226,10 @@ export async function refundPayment(
 }
 
 export async function createPortalSession(userId: string) {
+  if (await closeOrphanSubscriptions(prisma, userId, subscriptionExists)) {
+    return appUrl("/app/billing")
+  }
+
   const session = await getStripe().billingPortal.sessions.create({
     customer: await ensureCustomer(userId),
     return_url: appUrl("/app/billing"),
