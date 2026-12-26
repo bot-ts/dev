@@ -154,7 +154,7 @@ This changes nothing if the generation fails (section 5), nor to your legal guar
 
 You can withdraw for 14 days after you subscribe. A monthly renewal is not a new order: it does not start this period again.
 
-Before you pay, you ask for the subscription to start at once. If you withdraw, **the days already used remain due**: we refund the price of the month, less one thirtieth per day elapsed, calculated to the hour. The subscription ends at once.
+Before you pay, you ask for the subscription to start at once. If you withdraw, **what you already used is deducted from the refund**. Each creation or change started with the subscription before you withdraw is a separate service, fully performed once delivered. It remains due at its price without subscription, €1, kept from the refund up to the price paid. For example, after the creation of a bot, €4 is refunded; from 5 actions, nothing is left to refund. A generation that failed does not count. The subscription ends at once.
 
 The easiest way is online: [Withdraw](${siteUrl}/app/withdraw) page, then **Withdraw from contract here**. You get a receipt at once, to save, with the content of your statement, its date and its time.
 

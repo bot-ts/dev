@@ -14,6 +14,7 @@ CREATE TABLE "Withdrawal" (
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "locale" TEXT NOT NULL,
+    "amount" INTEGER NOT NULL,
     "emailedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

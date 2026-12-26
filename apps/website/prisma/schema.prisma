@@ -212,6 +212,8 @@ model Withdrawal {
   name      String
   email     String
   locale    String
+  /// To refund, in cents: fixed when the statement is sent
+  amount    Int
   emailedAt DateTime?
   createdAt DateTime  @default(now())
 

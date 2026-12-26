@@ -38,21 +38,55 @@ test("the consent removes the right for the code, not for Pro", () => {
   expect(canWithdraw({ ...order, kind: "subscription" })).toBe(true)
 })
 
-test("only the unused days of Pro are refunded", () => {
-  const createdAt = daysAgo(0)
-  const after = (days: number) =>
-    new Date(createdAt.getTime() + days * 86_400_000)
+test("only the remaining quota of Pro is refunded", async () => {
+  const { db } = database
+  const { id: userId } = await createUser(db)
+  const createdAt = daysAgo(5)
   const pro = {
+    userId,
     kind: "subscription",
     amount: 500,
     createdAt,
     consentAt: createdAt,
   }
-  expect(refundAmount(pro, after(0))).toBe(500)
-  expect(refundAmount(pro, after(6))).toBe(400)
-  expect(refundAmount(pro, after(18))).toBe(200)
-  expect(refundAmount(pro, after(40))).toBe(0)
-  expect(refundAmount({ ...pro, consentAt: null }, after(6))).toBe(500)
+  const jobs = (count: number, data: object = {}) =>
+    db.job.createMany({
+      data: Array.from({ length: count }, () => ({
+        userId,
+        type: "modify" as const,
+        status: "done" as const,
+        billing: "subscription" as const,
+        prompt: "",
+        createdAt: daysAgo(1),
+        ...data,
+      })),
+    })
+  await db.subscription.create({
+    data: {
+      userId,
+      stripeSubscriptionId: `sub_${userId}`,
+      status: "active",
+      currentPeriodStart: new Date(createdAt.getTime() - 60_000),
+      currentPeriodEnd: daysAgo(-25),
+      lastEventAt: createdAt,
+    },
+  })
+  await jobs(1, { status: "failed" })
+  await jobs(1, { billing: "payment" })
+  await jobs(1, { createdAt: daysAgo(6) })
+  expect(await refundAmount(db, pro)).toBe(500)
+
+  await jobs(1, {
+    type: "create",
+    createdAt: new Date(createdAt.getTime() - 30_000),
+  })
+  expect(await refundAmount(db, pro)).toBe(400)
+  await jobs(3)
+  expect(await refundAmount(db, pro)).toBe(100)
+  expect(await refundAmount(db, { ...pro, consentAt: null })).toBe(500)
+
+  await jobs(20)
+  expect(await refundAmount(db, pro)).toBe(0)
 })
 
 test("the confirmation repeats the consent and the terms, once", async () => {

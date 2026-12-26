@@ -33,7 +33,7 @@ export default async function WithdrawPage() {
       </h1>
       <p className="text-muted-foreground">
         {t(
-          "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.",
+          "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.",
         )}
       </p>
       {orders.length === 0 ? (

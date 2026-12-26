@@ -147,7 +147,7 @@ Cela ne change rien si la génération échoue (article 5), ni à vos garanties 
 
 Vous pouvez vous rétracter pendant 14 jours après la souscription. Un renouvellement mensuel n’est pas une nouvelle commande : il ne rouvre pas ce délai.
 
-Avant de payer, vous demandez que l’abonnement commence tout de suite. Si vous vous rétractez, **les jours déjà utilisés restent dus** : nous remboursons le prix du mois, moins un trentième par jour écoulé, calculé à l’heure près. L’abonnement s’arrête aussitôt.
+Avant de payer, vous demandez que l’abonnement commence tout de suite. Si vous vous rétractez, **ce que vous avez déjà utilisé est déduit du remboursement**. Chaque création ou modification lancée avec l’abonnement avant votre rétractation est une prestation distincte, entièrement exécutée dès sa livraison. Elle reste due à son prix sans abonnement, 1 €, retenu sur le remboursement dans la limite du prix payé. Par exemple, après la création d’un bot, 4 € sont remboursés ; à partir de 5 actions, il ne reste rien à rembourser. Une génération qui a échoué ne compte pas. L’abonnement s’arrête aussitôt.
 
 Le plus simple est de vous rétracter en ligne : page [Se rétracter](${siteUrl}/app/withdraw), puis **Renoncer au contrat ici**. Vous obtenez aussitôt un accusé de réception, à enregistrer, avec le contenu de votre déclaration, sa date et son heure.
 

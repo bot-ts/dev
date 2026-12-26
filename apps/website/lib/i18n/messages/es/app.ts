@@ -1,8 +1,10 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
-  "I ask for Pro to start at once. If I withdraw within 14 days, the days already used are not refunded.":
-    "Pido que Pro empiece de inmediato. Si desisto en un plazo de 14 días, los días ya usados no se reembolsan.",
+  "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
+    "Pido que Pro empiece de inmediato. Si desisto en un plazo de 14 días, cada creación o modificación usada se descuenta del reembolso a su precio normal, 1 €.",
+  "Each creation or modification used is due at its normal price, €1.":
+    "Cada creación o modificación usada se cobra a su precio normal, 1 €.",
   "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
     "Pido que la generación empiece de inmediato y acepto perder mi derecho de desistimiento: sin reembolso si cambio de opinión.",
   "Confirmation of your order": "Confirmación de tu pedido",
@@ -18,8 +20,8 @@ export const app: Record<keyof typeof reference, string> = {
   "You then stop using the code of this order.":
     "Después dejas de usar el código de este pedido.",
   "Refunded: {amount}": "Reembolsado: {amount}",
-  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.":
-    "Puedes desistir de Pro durante 14 días después de suscribirte, sin dar motivos. Los días ya usados no se reembolsan. El código entregado de inmediato, con tu acuerdo, no es reembolsable.",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.":
+    "Puedes desistir de Pro durante 14 días después de suscribirte, sin dar motivos. Cada creación o modificación usada se descuenta del reembolso a su precio normal, 1 €. El código entregado de inmediato, con tu acuerdo, no es reembolsable.",
   "Withdraw from a contract": "Desistir de un contrato",
   "Withdraw from contract here": "Desistir del contrato aquí",
   "Confirm withdrawal": "Confirmar desistimiento",

@@ -110,10 +110,14 @@ export default async function WithdrawOrderPage({
       </dl>
       <p className="text-muted-foreground">
         {t("{amount} will be refunded with the payment method of the order.", {
-          amount: money(refundAmount(payment), payment.currency, locale),
+          amount: money(
+            await refundAmount(prisma, payment),
+            payment.currency,
+            locale,
+          ),
         })}{" "}
         {payment.kind === "subscription"
-          ? t("The Pro subscription ends at once.")
+          ? `${t("Each creation or modification used is due at its normal price, €1.")} ${t("The Pro subscription ends at once.")}`
           : t("You then stop using the code of this order.")}
       </p>
       <form action={withdrawAction.bind(null, id)} className="space-y-4">

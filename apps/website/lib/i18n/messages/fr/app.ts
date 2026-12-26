@@ -1,6 +1,8 @@
 export const app = {
-  "I ask for Pro to start at once. If I withdraw within 14 days, the days already used are not refunded.":
-    "Je demande que Pro commence tout de suite. Si je me rétracte dans les 14 jours, les jours déjà utilisés ne sont pas remboursés.",
+  "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
+    "Je demande que Pro commence tout de suite. Si je me rétracte dans les 14 jours, chaque création ou modification utilisée est déduite du remboursement à son prix normal, 1 €.",
+  "Each creation or modification used is due at its normal price, €1.":
+    "Chaque création ou modification utilisée reste due à son prix normal, 1 €.",
   "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
     "Je demande que la génération commence tout de suite, et j’accepte de perdre mon droit de rétractation : pas de remboursement si je change d’avis.",
   "Confirmation of your order": "Confirmation de ta commande",
@@ -15,8 +17,8 @@ export const app = {
   "You then stop using the code of this order.":
     "Tu cesses alors d’utiliser le code de cette commande.",
   "Refunded: {amount}": "Remboursé : {amount}",
-  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.":
-    "Tu peux te rétracter de Pro pendant 14 jours après l’abonnement, sans donner de raison. Les jours déjà utilisés ne sont pas remboursés. Un code livré tout de suite, avec ton accord, n’est pas remboursable.",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.":
+    "Tu peux te rétracter de Pro pendant 14 jours après l’abonnement, sans donner de raison. Chaque création ou modification utilisée est déduite du remboursement à son prix normal, 1 €. Un code livré tout de suite, avec ton accord, n’est pas remboursable.",
   "Withdraw from a contract": "Renoncer à un contrat",
   "Withdraw from contract here": "Renoncer au contrat ici",
   "Confirm withdrawal": "Confirmer la rétractation",

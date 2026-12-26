@@ -55,7 +55,7 @@ To remove the **AI Modify** page, set `dashboard: { enabled: true, saas: { enabl
 
 The code is generated and delivered as soon as you pay. Before the payment you ask for this immediate start, so a bot or a modification is **not refunded if you change your mind**. A paid generation that fails can be started again for free.
 
-You can withdraw from Pro for 14 days after you subscribe: on the **Billing** page, click **Withdraw from contract here**, then **Confirm withdrawal**. The subscription ends at once, and the days already used are not refunded.
+You can withdraw from Pro for 14 days after you subscribe: on the **Billing** page, click **Withdraw from contract here**, then **Confirm withdrawal**. The subscription ends at once, and each creation or modification used is deducted from the refund at its normal price, €1, except the failed ones.
 
 ## Delete your account
 

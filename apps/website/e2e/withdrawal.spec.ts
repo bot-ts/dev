@@ -22,8 +22,10 @@ test("withdraw from Pro, with a receipt by email", async ({
   await page.getByRole("button", { name: "Pay" }).click()
   await expect(page.getByText("Thank you!")).toBeVisible()
 
+  await account.job({ status: "done", billing: "subscription" })
   await page.goto("/app/billing")
   await page.getByRole("link", { name: "Withdraw from contract here" }).click()
+  await expect(page.getByText("€4.00 will be refunded")).toBeVisible()
   await expect(
     page.getByText("The Pro subscription ends at once."),
   ).toBeVisible()
@@ -45,13 +47,14 @@ test("withdraw from Pro, with a receipt by email", async ({
   const [sent] = await control<{ textContent: string }[]>(`/emails/${email}`)
   expect(sent.textContent).toContain("Ada Lovelace")
   expect(sent.textContent).toContain(reference)
+  expect(sent.textContent).toContain("€4.00 is refunded")
   const download = await page.request.get(`/app/api/withdrawals/${id}`)
   expect(download.headers()["content-disposition"]).toContain("attachment")
   expect(await download.text()).toBe(sent.textContent)
 
   await page.goto("/app/billing")
   await expect(
-    page.getByRole("link", { name: "Refunded: €5.00" }),
+    page.getByRole("link", { name: "Refunded: €4.00" }),
   ).toBeVisible()
   await expect(
     page.getByRole("button", { name: "Subscribe to Pro" }),

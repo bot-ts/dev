@@ -1,3 +1,4 @@
+import { UNIT_PRICE_CENTS } from "@/lib/billing/quota"
 import {
   dateTime,
   line,
@@ -42,18 +43,38 @@ export const canWithdraw = (
   !payment.refundedAt &&
   now - payment.createdAt.getTime() < WITHDRAWAL_DAYS * DAY
 
-/** With the agreement of the buyer, the days of Pro already used are due */
-export function refundAmount(
-  payment: Pick<Payment, "kind" | "amount" | "consentAt" | "createdAt">,
-  at = new Date(),
+/**
+ * The quota already used is due at the price without subscription: subscribing
+ * then withdrawing must not be a cheaper way to get a bot.
+ */
+export async function refundAmount(
+  db: PrismaClient,
+  payment: Pick<
+    Payment,
+    "kind" | "amount" | "consentAt" | "createdAt" | "userId"
+  >,
 ) {
-  if (payment.kind !== "subscription" || !payment.consentAt) {
+  const { userId } = payment
+
+  if (payment.kind !== "subscription" || !payment.consentAt || !userId) {
     return payment.amount
   }
 
-  const elapsed = at.getTime() - payment.createdAt.getTime()
-  const used = Math.min(Math.max(elapsed / (30 * DAY), 0), 1)
-  return payment.amount - Math.floor(payment.amount * used)
+  // the period starts before its payment is recorded
+  const subscription = await db.subscription.findFirst({
+    where: { userId, currentPeriodStart: { lte: payment.createdAt } },
+    orderBy: { currentPeriodStart: "desc" },
+  })
+  const used = await db.job.count({
+    where: {
+      userId,
+      billing: "subscription",
+      status: { not: "failed" },
+      createdAt: { gte: subscription?.currentPeriodStart ?? payment.createdAt },
+    },
+  })
+
+  return Math.max(payment.amount - used * UNIT_PRICE_CENTS, 0)
 }
 
 /** Acknowledgement required by the law: the statement, its date and its time */
@@ -85,7 +106,7 @@ export function withdrawalReceipt(payment: WithdrawnPayment) {
       "",
       t(
         "{amount} is refunded with the payment method of the order, at the latest 14 days after this date.",
-        { amount: amount(refundAmount(payment, withdrawal.createdAt)) },
+        { amount: amount(withdrawal.amount) },
       ),
       "",
       sellerText,
@@ -128,7 +149,7 @@ export async function settleWithdrawals(
     if (payment.refundedAt) continue
 
     try {
-      const refundedAmount = refundAmount(payment, withdrawal.createdAt)
+      const refundedAmount = withdrawal.amount
       await refund(payment, refundedAmount)
       await db.payment.update({
         where: { id: payment.id },
@@ -169,9 +190,14 @@ export async function withdraw(
       throw new AppError(409, "This order can no longer be withdrawn")
     }
 
+    const amount = await refundAmount(db, payment)
+
     // the statement counts from now, whatever happens to the refund
     await db.$transaction([
-      db.withdrawal.createMany({ data: [statement], skipDuplicates: true }),
+      db.withdrawal.createMany({
+        data: [{ ...statement, amount }],
+        skipDuplicates: true,
+      }),
       // a refunded job cannot be run again
       db.job.updateMany({
         where: { id: payment.jobId ?? "", userId },

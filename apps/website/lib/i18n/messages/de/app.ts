@@ -1,8 +1,10 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
-  "I ask for Pro to start at once. If I withdraw within 14 days, the days already used are not refunded.":
-    "Ich möchte, dass Pro sofort beginnt. Wenn ich innerhalb von 14 Tagen widerrufe, werden die bereits genutzten Tage nicht erstattet.",
+  "I ask for Pro to start at once. If I withdraw within 14 days, each creation or modification used is deducted from the refund at its normal price, €1.":
+    "Ich möchte, dass Pro sofort beginnt. Wenn ich innerhalb von 14 Tagen widerrufe, wird jede genutzte Erstellung oder Änderung zum normalen Preis von 1 € von der Erstattung abgezogen.",
+  "Each creation or modification used is due at its normal price, €1.":
+    "Jede genutzte Erstellung oder Änderung wird zum normalen Preis von 1 € berechnet.",
   "I ask for the generation to start at once, and I accept that I lose my right of withdrawal: no refund if I change my mind.":
     "Ich möchte, dass die Generierung sofort beginnt, und akzeptiere, dass ich mein Widerrufsrecht verliere: keine Erstattung, wenn ich es mir anders überlege.",
   "Confirmation of your order": "Bestätigung deiner Bestellung",
@@ -17,8 +19,8 @@ export const app: Record<keyof typeof reference, string> = {
   "You then stop using the code of this order.":
     "Danach verwendest du den Code dieser Bestellung nicht mehr.",
   "Refunded: {amount}": "Erstattet: {amount}",
-  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. The days already used are not refunded. Code delivered at once, with your agreement, cannot be refunded.":
-    "Du kannst Pro 14 Tage lang nach dem Abschluss ohne Angabe von Gründen widerrufen. Bereits genutzte Tage werden nicht erstattet. Code, der mit deiner Zustimmung sofort geliefert wurde, wird nicht erstattet.",
+  "You can withdraw from Pro for 14 days after you subscribe, without giving a reason. Each creation or modification used is deducted from the refund at its normal price, €1. Code delivered at once, with your agreement, cannot be refunded.":
+    "Du kannst Pro 14 Tage lang nach dem Abschluss ohne Angabe von Gründen widerrufen. Jede genutzte Erstellung oder Änderung wird zum normalen Preis von 1 € von der Erstattung abgezogen. Code, der mit deiner Zustimmung sofort geliefert wurde, wird nicht erstattet.",
   "Withdraw from a contract": "Vertrag widerrufen",
   "Withdraw from contract here": "Vertrag hier widerrufen",
   "Confirm withdrawal": "Widerruf bestätigen",
