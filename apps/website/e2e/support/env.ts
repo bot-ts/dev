@@ -38,5 +38,7 @@ export const appEnv = () => ({
   AI_FAKE: "1",
   AI_GATEWAY_API_KEY: "",
   JOBS_SECRET,
+  BREVO_API_KEY: "brevo-e2e",
+  EMAIL_FROM: "bot-ts@example.com",
   NODE_OPTIONS: `--import=${new URL("./redirect-services.mjs", import.meta.url).href}`,
 })

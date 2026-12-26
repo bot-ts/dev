@@ -1,11 +1,17 @@
-// Preloaded in the Next.js server: the calls to Stripe, GitHub and Discord go
+// Preloaded in the Next.js server: the calls to Stripe, Brevo, GitHub and Discord go
 // to the fake services, any other external host is refused.
 import http from "node:http"
 import https from "node:https"
 import { syncBuiltinESMExports } from "node:module"
 
 const SERVICES = { host: "127.0.0.1", port: 3211 }
-const faked = ["api.stripe.com", "api.github.com", "github.com", "discord.com"]
+const faked = [
+  "api.brevo.com",
+  "api.stripe.com",
+  "api.github.com",
+  "github.com",
+  "discord.com",
+]
 const allowed = [
   "localhost",
   "127.0.0.1",

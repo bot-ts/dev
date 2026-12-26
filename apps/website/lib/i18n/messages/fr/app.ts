@@ -1,4 +1,40 @@
 export const app = {
+  "Withdraw from a contract": "Renoncer à un contrat",
+  "Withdraw from contract here": "Renoncer au contrat ici",
+  "Confirm withdrawal": "Confirmer la rétractation",
+  "We received your withdrawal": "Nous avons reçu ta rétractation",
+  "I withdraw from the contract for the order below.":
+    "Je me rétracte du contrat portant sur la commande ci-dessous.",
+  Order: "Commande",
+  "Ordered on": "Commandé le",
+  Reference: "Référence",
+  "Full name": "Nom et prénom",
+  Email: "E-mail",
+  "Withdrawal sent on": "Rétractation envoyée le",
+  "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "Le montant total est remboursé avec le moyen de paiement de la commande, au plus tard 14 jours après cette date.",
+  "Pro renewal": "Renouvellement Pro",
+  "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.":
+    "Tu peux changer d’avis pendant 14 jours après une commande, sans donner de raison. Le montant total est remboursé.",
+  "You have no order to withdraw from.": "Tu n’as aucune commande à annuler.",
+  "See the receipt": "Voir l’accusé de réception",
+  "The refund is on its way. Your bank can take a few days to show it.":
+    "Le remboursement est lancé. Ta banque peut mettre quelques jours à l’afficher.",
+  "The refund could not start yet. You have nothing to do: it is made within 14 days.":
+    "Le remboursement n’a pas encore pu être lancé. Tu n’as rien à faire : il est fait sous 14 jours.",
+  "A copy of this receipt was sent to {email}.":
+    "Une copie de cet accusé a été envoyée à {email}.",
+  "Download this receipt and keep it.":
+    "Télécharge cet accusé de réception et garde-le.",
+  "Download the receipt": "Télécharger l’accusé de réception",
+  "Check your name and your email.": "Vérifie ton nom et ton e-mail.",
+  "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.":
+    "Le montant total est remboursé avec le moyen de paiement de la commande. L’abonnement Pro s’arrête aussitôt.",
+  "The full amount is refunded with the payment method of the order. You then stop using the code of this order.":
+    "Le montant total est remboursé avec le moyen de paiement de la commande. Tu cesses alors d’utiliser le code de cette commande.",
+  "Email for the receipt": "E-mail pour l’accusé de réception",
+  Refunded: "Remboursé",
+  "Refund in progress": "Remboursement en cours",
   "Delete my account": "Supprimer mon compte",
   "Delete your account?": "Supprimer ton compte ?",
   "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":

@@ -94,14 +94,9 @@ export async function expireCheckout(sessionId: string) {
 
 /** Also stops the subscriptions at once, the past payments stay in Stripe */
 export async function deleteCustomer(customerId: string) {
-  try {
-    await getStripe().customers.del(customerId)
-  } catch (error) {
-    const isGone =
-      error instanceof Stripe.errors.StripeError &&
-      error.code === "resource_missing"
-    if (!isGone) throw error
-  }
+  await ignoreError("resource_missing", () =>
+    getStripe().customers.del(customerId),
+  )
 }
 
 export async function createSubscriptionCheckout(userId: string) {
@@ -119,6 +114,57 @@ export async function createSubscriptionCheckout(userId: string) {
   if (!session.url) throw new AppError(502, "Stripe did not return a URL")
 
   return session.url
+}
+
+const idOf = (value: string | { id: string } | null | undefined) =>
+  typeof value === "string" ? value : value?.id
+
+async function ignoreError(code: string, call: () => Promise<unknown>) {
+  try {
+    await call()
+  } catch (error) {
+    if (!(error instanceof Stripe.errors.StripeError) || error.code !== code) {
+      throw error
+    }
+  }
+}
+
+/** Refund the full payment, and end the subscription it started */
+export async function refundPayment(payment: {
+  id: string
+  reference: string
+}) {
+  const stripe = getStripe()
+  let paymentIntent: string | undefined
+
+  if (payment.reference.startsWith("cs_")) {
+    const session = await stripe.checkout.sessions.retrieve(payment.reference)
+    paymentIntent = idOf(session.payment_intent)
+  } else {
+    const invoice = await stripe.invoices.retrieve(payment.reference)
+    const subscription = idOf(
+      invoice.parent?.subscription_details?.subscription,
+    )
+    if (subscription) {
+      await ignoreError("resource_missing", () =>
+        stripe.subscriptions.cancel(subscription),
+      )
+    }
+    const { data } = await stripe.invoicePayments.list({
+      invoice: payment.reference,
+      status: "paid",
+    })
+    paymentIntent = idOf(data[0]?.payment.payment_intent)
+  }
+
+  if (!paymentIntent) throw new Error("No payment to refund")
+
+  await ignoreError("charge_already_refunded", () =>
+    stripe.refunds.create(
+      { payment_intent: paymentIntent, reason: "requested_by_customer" },
+      { idempotencyKey: `withdrawal-${payment.id}` },
+    ),
+  )
 }
 
 export async function createPortalSession(userId: string) {

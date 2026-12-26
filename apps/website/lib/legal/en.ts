@@ -1,4 +1,4 @@
-import { mediator, publisher } from "@/lib/legal/company"
+import { emailProvider, mediator, publisher } from "@/lib/legal/company"
 import type { LegalDocument, LegalId } from "@/lib/legal/types"
 import { links, siteUrl } from "@/lib/site"
 
@@ -144,7 +144,11 @@ We announce a price change at least one month before it applies. You can cancel 
 
 If you are a consumer, you can change your mind **for 14 days** after each order, without giving a reason. This covers a creation, a change and the Pro subscription, even when the code has already been delivered.
 
-To withdraw, send us a clear statement before the end of the 14 days, with one of the contacts of section 1. You can use the form below, but you do not have to. We confirm in writing that we received it.
+The easiest way is online: [Withdraw](${siteUrl}/app/withdraw) page, then **Withdraw from contract here**. You get a receipt at once, to save, with the content of your statement, its date and its time.
+
+You can also send us a clear statement before the end of the 14 days, with one of the contacts of section 1. You can use the form below, but you do not have to. We confirm in writing that we received it.
+
+Withdrawing from the Pro subscription ends it at once. A monthly renewal is not a new order: it does not start this period again.
 
 We refund the full amount paid at the latest 14 days after we receive your request, with the payment method of the order and at no cost. You then stop using the code delivered by the refunded order.
 
@@ -243,6 +247,7 @@ ${contact}
 | Authorizations of your local dashboards | Link a dashboard to your account | Contract |
 | Descriptions, files and history of your bots | Create, change and display your bots | Contract |
 | Payments: amount, date, reference, Stripe customer identifier | Charge you, manage the subscription, keep the accounts | Contract, legal obligation |
+| Withdrawal: name, email, order, date and time | Refund you and give you the proof | Legal obligation |
 | Messages sent to the Bit assistant | Write the answer | Legitimate interest: answer visitors |
 | Keyed hash of the IP address of the users of Bit | Limit the number of questions per day | Legitimate interest: prevent abuse |
 | Technical logs: IP address, page, date, error | Run and protect the site | Legitimate interest: security |
@@ -259,7 +264,7 @@ Signing in with GitHub only gives access to your profile and your email. Access 
 - **Neon**: database.
 - **AI model providers**: normally Wafer (United States), or another provider chosen by the gateway of Vercel when it is unavailable. They receive your descriptions, the files needed for the request and the messages to Bit, without your name or email. We only accept providers that commit not to keep these texts and not to train models with them.
 - **Stripe**: payments. Stripe receives your name, your email and your payment details.
-- **Discord and GitHub**: sign in, and push of the code to GitHub.
+${emailProvider.en}- **Discord and GitHub**: sign in, and push of the code to GitHub.
 
 Bots are generated automatically. No decision with a legal effect on you is made this way.
 
@@ -271,6 +276,7 @@ Some of these providers, including Vercel and Wafer, process data in the United 
 
 - **Account, bots, descriptions and GitHub token**: as long as your account exists. When you delete a bot, its files and your descriptions are erased; only the date and the type of each request remain.
 - **Sign-in**: it expires after 30 days without a visit.
+- **Withdrawal**: as long as your account exists. Then only the date of the refund remains.
 - **Accounting records**: 10 years, as required by law.
 - **Counter of Bit**: it is erased with the first questions of the next day. We do not store the conversations.
 - **Technical logs**: the duration applied by Vercel.

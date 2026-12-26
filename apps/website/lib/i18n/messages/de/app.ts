@@ -1,6 +1,43 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "Withdraw from a contract": "Vertrag widerrufen",
+  "Withdraw from contract here": "Vertrag hier widerrufen",
+  "Confirm withdrawal": "Widerruf bestätigen",
+  "We received your withdrawal": "Wir haben deinen Widerruf erhalten",
+  "I withdraw from the contract for the order below.":
+    "Ich widerrufe den Vertrag über die folgende Bestellung.",
+  Order: "Bestellung",
+  "Ordered on": "Bestellt am",
+  Reference: "Referenz",
+  "Full name": "Vor- und Nachname",
+  Email: "E-Mail",
+  "Withdrawal sent on": "Widerruf gesendet am",
+  "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "Der volle Betrag wird mit dem Zahlungsmittel der Bestellung erstattet, spätestens 14 Tage nach diesem Datum.",
+  "Pro renewal": "Pro-Verlängerung",
+  "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.":
+    "Du kannst eine Bestellung 14 Tage lang ohne Angabe von Gründen widerrufen. Der volle Betrag wird erstattet.",
+  "You have no order to withdraw from.":
+    "Du hast keine Bestellung, die du widerrufen kannst.",
+  "See the receipt": "Bestätigung ansehen",
+  "The refund is on its way. Your bank can take a few days to show it.":
+    "Die Erstattung ist unterwegs. Bis deine Bank sie anzeigt, kann es einige Tage dauern.",
+  "The refund could not start yet. You have nothing to do: it is made within 14 days.":
+    "Die Erstattung konnte noch nicht gestartet werden. Du musst nichts tun: Sie erfolgt innerhalb von 14 Tagen.",
+  "A copy of this receipt was sent to {email}.":
+    "Eine Kopie dieser Bestätigung wurde an {email} gesendet.",
+  "Download this receipt and keep it.":
+    "Lade diese Bestätigung herunter und bewahre sie auf.",
+  "Download the receipt": "Bestätigung herunterladen",
+  "Check your name and your email.": "Prüfe deinen Namen und deine E-Mail.",
+  "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.":
+    "Der volle Betrag wird mit dem Zahlungsmittel der Bestellung erstattet. Das Pro-Abo endet sofort.",
+  "The full amount is refunded with the payment method of the order. You then stop using the code of this order.":
+    "Der volle Betrag wird mit dem Zahlungsmittel der Bestellung erstattet. Danach verwendest du den Code dieser Bestellung nicht mehr.",
+  "Email for the receipt": "E-Mail für die Bestätigung",
+  Refunded: "Erstattet",
+  "Refund in progress": "Erstattung läuft",
   "Delete my account": "Mein Konto löschen",
   "Delete your account?": "Dein Konto löschen?",
   "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":

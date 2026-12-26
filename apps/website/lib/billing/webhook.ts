@@ -142,7 +142,10 @@ async function applyEvent(
       if (user && invoice.amount_paid > 0) {
         await recordPayment(tx, {
           userId: user.id,
-          kind: "subscription",
+          kind:
+            invoice.billing_reason === "subscription_cycle"
+              ? "renewal"
+              : "subscription",
           amount: invoice.amount_paid,
           currency: invoice.currency,
           reference: invoice.id ?? event.id,

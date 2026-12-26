@@ -1,6 +1,43 @@
 import type { app as reference } from "@/lib/i18n/messages/fr/app"
 
 export const app: Record<keyof typeof reference, string> = {
+  "Withdraw from a contract": "Desistir de un contrato",
+  "Withdraw from contract here": "Desistir del contrato aquí",
+  "Confirm withdrawal": "Confirmar desistimiento",
+  "We received your withdrawal": "Hemos recibido tu desistimiento",
+  "I withdraw from the contract for the order below.":
+    "Desisto del contrato relativo al pedido siguiente.",
+  Order: "Pedido",
+  "Ordered on": "Pedido el",
+  Reference: "Referencia",
+  "Full name": "Nombre y apellidos",
+  Email: "Correo electrónico",
+  "Withdrawal sent on": "Desistimiento enviado el",
+  "The full amount is refunded with the payment method of the order, at the latest 14 days after this date.":
+    "El importe total se reembolsa con el medio de pago del pedido, a más tardar 14 días después de esta fecha.",
+  "Pro renewal": "Renovación Pro",
+  "You can change your mind for 14 days after an order, without giving a reason. The full amount is refunded.":
+    "Puedes cambiar de opinión durante 14 días después de un pedido, sin dar motivos. Se reembolsa el importe total.",
+  "You have no order to withdraw from.":
+    "No tienes ningún pedido del que desistir.",
+  "See the receipt": "Ver el acuse de recibo",
+  "The refund is on its way. Your bank can take a few days to show it.":
+    "El reembolso está en camino. Tu banco puede tardar unos días en mostrarlo.",
+  "The refund could not start yet. You have nothing to do: it is made within 14 days.":
+    "El reembolso aún no ha podido iniciarse. No tienes que hacer nada: se realiza en 14 días.",
+  "A copy of this receipt was sent to {email}.":
+    "Se ha enviado una copia de este acuse a {email}.",
+  "Download this receipt and keep it.":
+    "Descarga este acuse de recibo y guárdalo.",
+  "Download the receipt": "Descargar el acuse de recibo",
+  "Check your name and your email.": "Comprueba tu nombre y tu correo.",
+  "The full amount is refunded with the payment method of the order. The Pro subscription ends at once.":
+    "El importe total se reembolsa con el medio de pago del pedido. La suscripción Pro termina de inmediato.",
+  "The full amount is refunded with the payment method of the order. You then stop using the code of this order.":
+    "El importe total se reembolsa con el medio de pago del pedido. Después dejas de usar el código de este pedido.",
+  "Email for the receipt": "Correo para el acuse de recibo",
+  Refunded: "Reembolsado",
+  "Refund in progress": "Reembolso en curso",
   "Delete my account": "Eliminar mi cuenta",
   "Delete your account?": "¿Eliminar tu cuenta?",
   "Your bots and their files are lost, and a Pro subscription stops at once. This cannot be undone.":

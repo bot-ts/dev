@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import Link from "next/link"
+import { after } from "next/server"
 import { portalAction, subscribeAction } from "@/app/app/actions"
 import { LegalConsent } from "@/components/site/LegalConsent"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -21,8 +23,14 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { findActiveSubscription, getQuota } from "@/lib/billing/quota"
+import { refundPayment } from "@/lib/billing/stripe"
+import {
+  canWithdraw,
+  money,
+  paymentLabel,
+  settleWithdrawals,
+} from "@/lib/billing/withdrawal"
 import { getLocale, getTranslate } from "@/lib/i18n/server"
-import type { Message } from "@/lib/i18n/translate"
 import { prisma } from "@/lib/prisma"
 import { requireUser } from "@/lib/session"
 
@@ -35,17 +43,6 @@ const date = (value: Date, locale: string) =>
   locale === "en"
     ? value.toISOString().slice(0, 10)
     : new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(value)
-
-const money = (cents: number, currency: string, locale: string) =>
-  new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-    cents / 100,
-  )
-
-const kinds: Record<string, Message> = {
-  bot: "Bot creation",
-  modification: "Bot modification",
-  subscription: "Pro subscription",
-}
 
 function Usage({
   label,
@@ -88,11 +85,20 @@ export default async function BillingPage({
     }),
     prisma.payment.findMany({
       where: { userId: user.id },
+      include: { withdrawal: true },
       orderBy: { createdAt: "desc" },
       take: 50,
     }),
     prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
   ])
+
+  // a refund which failed is tried again
+  if (payments.some((payment) => payment.withdrawal && !payment.refundedAt)) {
+    after(() =>
+      settleWithdrawals(prisma, { userId: user.id }, { refund: refundPayment }),
+    )
+  }
+
   const modifications = subscription
     ? await Promise.all(
         bots.map(async (bot) => ({
@@ -214,9 +220,26 @@ export default async function BillingPage({
                 <TableRow key={payment.id}>
                   <TableCell>{date(payment.createdAt, locale)}</TableCell>
                   <TableCell>
-                    {kinds[payment.kind]
-                      ? t(kinds[payment.kind])
-                      : payment.kind}
+                    <p>{paymentLabel(payment, t)}</p>
+                    {payment.withdrawal ? (
+                      <Link
+                        href={`/app/withdraw/${payment.id}`}
+                        className="text-muted-foreground underline underline-offset-4"
+                      >
+                        {payment.refundedAt
+                          ? t("Refunded")
+                          : t("Refund in progress")}
+                      </Link>
+                    ) : (
+                      canWithdraw(payment) && (
+                        <Link
+                          href={`/app/withdraw/${payment.id}`}
+                          className="underline underline-offset-4"
+                        >
+                          {t("Withdraw from contract here")}
+                        </Link>
+                      )
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     {money(payment.amount, payment.currency, locale)}

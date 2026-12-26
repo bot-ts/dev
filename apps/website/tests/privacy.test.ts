@@ -132,10 +132,12 @@ test("a deleted account only leaves its anonymous payments", async () => {
     },
   })
   const expireCheckout = async () => {}
+  const settleRefunds = async () => true
 
   await expect(
     deleteAccount(db, userId, {
       expireCheckout,
+      settleRefunds,
       deleteCustomer: async () => {
         throw new Error("Stripe is down")
       },
@@ -144,7 +146,20 @@ test("a deleted account only leaves its anonymous payments", async () => {
   expect(await db.bot.count({ where: { userId } })).toBe(1)
 
   const deleteCustomer = mock(async () => {})
-  await deleteAccount(db, userId, { expireCheckout, deleteCustomer })
+  await expect(
+    deleteAccount(db, userId, {
+      expireCheckout,
+      deleteCustomer,
+      settleRefunds: async () => false,
+    }),
+  ).rejects.toThrow("A refund is still due")
+  expect(deleteCustomer).not.toHaveBeenCalled()
+
+  await deleteAccount(db, userId, {
+    expireCheckout,
+    deleteCustomer,
+    settleRefunds,
+  })
 
   expect(deleteCustomer).toHaveBeenCalledWith("cus_deleted")
   expect(await db.user.findUnique({ where: { id: userId } })).toBeNull()

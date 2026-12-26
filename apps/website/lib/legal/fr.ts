@@ -1,4 +1,4 @@
-import { mediator, publisher } from "@/lib/legal/company"
+import { emailProvider, mediator, publisher } from "@/lib/legal/company"
 import type { LegalDocument, LegalId } from "@/lib/legal/types"
 import { links, siteUrl } from "@/lib/site"
 
@@ -137,7 +137,11 @@ Un changement de prix vous est annoncé au moins un mois avant de s’appliquer.
 
 Si vous êtes consommateur, vous pouvez changer d’avis **pendant 14 jours** après chaque commande, sans donner de raison. Cela vaut pour une création, une modification et la souscription de l’abonnement Pro, même si le code a déjà été livré.
 
-Pour vous rétracter, envoyez-nous une déclaration claire avant la fin des 14 jours, avec l’un des moyens de contact de l’article 1. Vous pouvez utiliser le modèle ci-dessous, sans obligation. Nous confirmons la réception par écrit.
+Le plus simple est de vous rétracter en ligne : page [Se rétracter](${siteUrl}/app/withdraw), puis **Renoncer au contrat ici**. Vous obtenez aussitôt un accusé de réception, à enregistrer, avec le contenu de votre déclaration, sa date et son heure.
+
+Vous pouvez aussi nous envoyer une déclaration claire avant la fin des 14 jours, avec l’un des moyens de contact de l’article 1. Le modèle ci-dessous est à votre disposition, sans obligation. Nous confirmons la réception par écrit.
+
+La rétractation de l’abonnement Pro y met fin aussitôt. Un renouvellement mensuel n’est pas une nouvelle commande : il ne rouvre pas ce délai.
 
 Nous vous remboursons la totalité du montant payé au plus tard 14 jours après avoir reçu votre demande, avec le moyen de paiement utilisé à la commande et sans frais. Vous cessez alors d’utiliser le code livré par la commande remboursée.
 
@@ -257,6 +261,7 @@ ${contact}
 | Autorisations de vos tableaux de bord locaux | Relier un tableau de bord à votre compte | Contrat |
 | Descriptions, fichiers et historique de vos bots | Créer, modifier et afficher vos bots | Contrat |
 | Paiements : montant, date, référence, identifiant client Stripe | Encaisser, gérer l’abonnement, tenir la comptabilité | Contrat, obligation légale |
+| Rétractation : nom, e-mail, commande, date et heure | Vous rembourser et vous en donner la preuve | Obligation légale |
 | Messages envoyés à l’assistant Bit | Écrire la réponse | Intérêt légitime : répondre aux visiteurs |
 | Empreinte (hachage à clé) de l’adresse IP des utilisateurs de Bit | Limiter le nombre de questions par jour | Intérêt légitime : éviter les abus |
 | Journaux techniques : adresse IP, page, date, erreur | Faire fonctionner et protéger le site | Intérêt légitime : sécurité |
@@ -273,7 +278,7 @@ La connexion avec GitHub donne seulement accès à votre profil et à votre e-ma
 - **Neon** : base de données.
 - **Fournisseurs de modèles d’IA** : Wafer (États-Unis) en temps normal, ou un autre fournisseur choisi par la passerelle de Vercel s’il est indisponible. Ils reçoivent vos descriptions, les fichiers utiles à la demande et les messages à Bit, sans votre nom ni votre e-mail. Nous n’acceptons que des fournisseurs qui s’engagent à ne pas conserver ces textes et à ne pas entraîner de modèles avec.
 - **Stripe** : paiements. Stripe reçoit votre nom, votre e-mail et vos données de paiement.
-- **Discord et GitHub** : connexion, et envoi du code vers GitHub.
+${emailProvider.fr}- **Discord et GitHub** : connexion, et envoi du code vers GitHub.
 
 Les bots sont générés automatiquement. Aucune décision ayant un effet juridique sur vous n’est prise de cette façon.
 
@@ -286,6 +291,7 @@ Certains de ces prestataires, dont Vercel et Wafer, traitent des données aux É
 - **Compte, bots, descriptions et jeton GitHub** : tant que votre compte existe. Quand vous supprimez un bot, ses fichiers et vos descriptions sont effacés ; il ne reste que la date et le type de chaque demande.
 - **Connexion** : elle expire après 30 jours sans visite.
 - **Pièces comptables** : 10 ans, comme la loi l’exige.
+- **Rétractation** : tant que votre compte existe. Ensuite, il ne reste que la date du remboursement.
 - **Compteur de Bit** : il est effacé dès les premières questions du jour suivant. Nous n’enregistrons pas les conversations.
 - **Journaux techniques** : la durée appliquée par Vercel.
 

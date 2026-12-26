@@ -51,6 +51,10 @@ You can revoke a linked dashboard at any time from the **Account** page, under *
 
 To remove the **AI Modify** page, set `dashboard: { enabled: true, saas: { enabled: false } }` in your config.
 
+## Change your mind
+
+You can withdraw from an order for 14 days, without giving a reason. On the **Billing** page, click **Withdraw from contract here** next to the order, then **Confirm withdrawal**. The full amount is refunded, and a withdrawn Pro subscription ends at once.
+
 ## Delete your account
 
 On the **Account** page, click **Delete my account**. Your profile, your bots and your requests are deleted at once, and a Pro subscription stops. Download your bots first: this cannot be undone. The repositories already pushed to GitHub are kept.

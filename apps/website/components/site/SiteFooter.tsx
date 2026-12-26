@@ -85,7 +85,13 @@ export const SiteFooter = ({
       aria-label={translator(locale)("Legal")}
       className="container flex flex-wrap gap-x-5 border-t py-5 pr-24 text-sm text-muted-foreground"
     >
-      {legalLinks(locale).map(({ label, href }) => (
+      {[
+        ...legalLinks(locale),
+        {
+          label: translator(locale)("Withdraw from a contract"),
+          href: "/app/withdraw",
+        },
+      ].map(({ label, href }) => (
         <Link
           key={href}
           href={href}
