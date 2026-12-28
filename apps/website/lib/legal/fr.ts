@@ -254,7 +254,7 @@ ${mediation}Ces conditions suivent le droit français. Si vous habitez un autre 
     description:
       "Les données utilisées par bot.ts, pourquoi, combien de temps, et vos droits.",
     body: `
-Nous ne vendons pas vos données, nous n’affichons pas de publicité et nous n’utilisons pas d’outil de mesure d’audience.
+Nous ne vendons pas vos données et nous n’affichons pas de publicité. Nous comptons seulement les visites, sans vous identifier.
 
 ## Responsable du traitement
 
@@ -275,6 +275,7 @@ ${contact}
 | Rétractation : nom, e-mail, commande, date et heure | Vous rembourser et vous en donner la preuve | Obligation légale |
 | Messages envoyés à l’assistant Bit | Écrire la réponse | Intérêt légitime : répondre aux visiteurs |
 | Empreinte (hachage à clé) de l’adresse IP des utilisateurs de Bit | Limiter le nombre de questions par jour | Intérêt légitime : éviter les abus |
+| Nombre de vues par page et par jour, et site d’où vous venez : totaux seulement | Savoir comment le site est utilisé | Intérêt légitime : améliorer le site |
 | Journaux techniques : adresse IP, page, date, erreur | Faire fonctionner et protéger le site | Intérêt légitime : sécurité |
 
 La connexion et la description sont nécessaires pour créer un bot. Sans elles, le service ne peut pas être fourni.
@@ -304,6 +305,7 @@ Certains de ces prestataires, dont Vercel et Wafer, traitent des données aux É
 - **Pièces comptables** : 10 ans, comme la loi l’exige.
 - **Rétractation** : tant que votre compte existe. Ensuite, il ne reste que la date du remboursement.
 - **Compteur de Bit** : il est effacé dès les premières questions du jour suivant. Nous n’enregistrons pas les conversations.
+- **Totaux des visites** : sans limite, car ils ne disent rien sur une personne.
 - **Journaux techniques** : la durée appliquée par Vercel.
 
 Vous pouvez supprimer votre compte vous-même, sur la page [Compte](${siteUrl}/app/account). L’effacement est immédiat. Nous gardons seulement le montant, la date et la référence de vos paiements, sans votre nom ; Stripe conserve les siens selon ses propres obligations.
@@ -318,6 +320,8 @@ Le site utilise seulement ce qui est nécessaire à son fonctionnement ou à vos
 | \`locale\` (cookie) | Langue choisie | 1 an |
 | Stockage local | Thème, avancement du guide de mise en ligne, accord donné à Bit | Jusqu’à ce que vous l’effaciez |
 | Stockage de session | Description en cours, message d’accueil de Bit | Jusqu’à la fermeture de l’onglet |
+
+Le compteur de visites ne dépose rien sur votre appareil. Il ajoute un au total de la page : votre adresse IP, votre navigateur et votre compte ne sont pas enregistrés avec.
 
 La page de paiement est sur le site de Stripe, qui a ses propres cookies.
 

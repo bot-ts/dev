@@ -31,4 +31,4 @@ export const mediator: Mediator | null = {
 }
 
 /** Update it with the text of the pages */
-export const LEGAL_UPDATED = "2026-12-26"
+export const LEGAL_UPDATED = "2026-12-28"
