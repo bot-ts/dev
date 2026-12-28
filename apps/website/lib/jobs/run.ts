@@ -12,10 +12,8 @@ import type {
   PackageManager,
   Runtime,
 } from "@/lib/generation/project"
-import { canRetry, MAX_RETRIES } from "@/lib/jobs/view"
+import { canRetry, JOB_TIMEOUT, MAX_RETRIES } from "@/lib/jobs/view"
 
-/** A little more than the maxDuration of the run route */
-export const JOB_TIMEOUT = 15 * 60_000
 const RETRIGGER_AFTER = 30_000
 /** Several times the largest bots: above it, the request is made to waste */
 const MAX_TOKENS = 3_000_000

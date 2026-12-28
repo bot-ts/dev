@@ -15,6 +15,7 @@ The website of [bot.ts](https://github.com/bot-ts/dev), deployed at <https://bot
 | `/app/bots/[id]` | Files, revisions, modification prompt, zip, GitHub push | dynamic |
 | `/app/jobs/[id]` | Progress of a generation | dynamic |
 | `/app/billing`, `/app/account` | Plan, usage, payments, linked providers and dashboards | dynamic |
+| `/app/admin` | Read only dashboard of the publisher, see below | dynamic |
 | `/app/connect` | Consent page of the local dashboard (OAuth, PKCE) | dynamic |
 | `/app/api/**` | SaaS API, see below | dynamic |
 | `/api/auth/*` | Auth.js handlers | dynamic |
@@ -57,6 +58,14 @@ Routes accept the website session (with a same origin check on writes) or, where
 | `POST /app/api/stripe/webhook` | Stripe signature | Idempotent by event id |
 
 The push to GitHub leaves out `.env` and `.github/workflows` (which would need the `workflow` scope). Discord tokens are refused in prompts and imported files.
+
+## Admin dashboard
+
+`/app/admin` shows the state of the service, the revenue, the audience and the data. Only the accounts of `ADMIN_ACCOUNTS` can open it, anyone else gets a 404.
+
+It is read only: no action nor API route, its queries run in a `READ ONLY` transaction of Postgres (`lib/admin/report.ts`) and it only lists objects of Stripe (`lib/admin/revenue.ts`). The revenue comes from Stripe, which knows the fees and the refunds made by hand, not from the `Payment` table.
+
+The audience is counted by the site itself: `VisitCounter` calls `POST /api/visit`, which adds one to daily totals (`SiteStat`) for the known public pages. No cookie, no identifier, and robots are ignored.
 
 ## Stripe
 

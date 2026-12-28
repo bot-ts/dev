@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma"
 import { APP_URL, appEnv, SERVICES_URL } from "./support/env"
 import { encodeIdentity, type Identity } from "./support/identity"
 
-export { expect, prisma }
+export { APP_URL, expect, prisma }
 
 const DAY = 86_400_000
 

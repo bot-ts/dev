@@ -1,6 +1,9 @@
 import type { Job } from "@/lib/generated/prisma/client"
 import type { JobResult } from "@/lib/jobs/run"
 
+/** A little more than the maxDuration of the run route */
+export const JOB_TIMEOUT = 15 * 60_000
+
 export const MAX_RETRIES = 3
 
 const isPaidFailure = (job: Job) =>

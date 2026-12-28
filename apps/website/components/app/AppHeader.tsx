@@ -20,11 +20,18 @@ const items = [
 
 export const AppHeader = ({
   user,
+  admin,
 }: {
   user: { name?: string | null; image?: string | null }
+  admin: boolean
 }) => {
   const t = useTranslate()
   const pathname = usePathname()
+
+  const links = [
+    ...items.map(({ href, label }) => ({ href, label: t(label) })),
+    ...(admin ? [{ href: "/app/admin", label: "Admin" }] : []),
+  ]
 
   const isActive = (href: string) =>
     href === "/app"
@@ -39,7 +46,7 @@ export const AppHeader = ({
           aria-label={t("Application")}
           className="order-last -mx-3 flex w-full sm:order-none sm:mx-0 sm:h-full sm:w-auto"
         >
-          {items.map((item) => (
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -49,7 +56,7 @@ export const AppHeader = ({
                 isActive(item.href) && "border-primary text-foreground",
               )}
             >
-              {t(item.label)}
+              {item.label}
             </Link>
           ))}
         </nav>

@@ -54,6 +54,7 @@ const nextConfig: NextConfig = {
     "/sitemap.xml": docsFiles,
     "/llms.txt": docsFiles,
     "/api/assistant": docsFiles,
+    "/api/visit": docsFiles,
     "/app/api/jobs/\\[id\\]/run": templateFiles,
     "/app/api/jobs": templateFiles,
     "/app/api/bots/\\[id\\]/modifications": templateFiles,

@@ -172,6 +172,21 @@ async function stripe(method: string, path: string, body: string) {
     return json({ id: session, payment_intent: `pi_${session}` })
   }
 
+  if (method === "GET" && resource === "balance_transactions") {
+    const id = `txn_${randomUUID()}`
+    const created = Math.floor(Date.now() / 1000)
+    const charge = { reporting_category: "charge", currency: "eur" }
+    return json({
+      object: "list",
+      has_more: false,
+      data: [{ id, created, amount: 500, fee: 33, net: 467, ...charge }],
+    })
+  }
+
+  if (method === "GET" && resource === "subscriptions" && !id) {
+    return json({ object: "list", has_more: false, data: [] })
+  }
+
   if (method === "GET" && resource === "invoices") {
     const subscription = invoices.get(id)
     return json({ id, parent: { subscription_details: { subscription } } })

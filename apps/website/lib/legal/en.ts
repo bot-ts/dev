@@ -240,7 +240,7 @@ ${mediation}These terms follow French law. If you live in another country of the
     body: `
 ${translation("confidentialite")}
 
-We do not sell your data, we show no ads and we use no audience measurement tool.
+We do not sell your data and we show no ads. We only count the visits, without identifying you.
 
 ## Controller
 
@@ -261,6 +261,7 @@ ${contact}
 | Withdrawal: name, email, order, date and time | Refund you and give you the proof | Legal obligation |
 | Messages sent to the Bit assistant | Write the answer | Legitimate interest: answer visitors |
 | Keyed hash of the IP address of the users of Bit | Limit the number of questions per day | Legitimate interest: prevent abuse |
+| Number of views per page and per day, and site you come from: totals only | Know how the site is used | Legitimate interest: improve the site |
 | Technical logs: IP address, page, date, error | Run and protect the site | Legitimate interest: security |
 
 Signing in and the description are required to create a bot. The service cannot be supplied without them.
@@ -290,6 +291,7 @@ Some of these providers, including Vercel and Wafer, process data in the United 
 - **Withdrawal**: as long as your account exists. Then only the date of the refund remains.
 - **Accounting records**: 10 years, as required by law.
 - **Counter of Bit**: it is erased with the first questions of the next day. We do not store the conversations.
+- **Totals of visits**: no limit, as they say nothing about anyone.
 - **Technical logs**: the duration applied by Vercel.
 
 You can delete your account yourself, on the [Account](${siteUrl}/app/account) page. It is erased at once. We only keep the amount, the date and the reference of your payments, without your name; Stripe keeps its own records as its obligations require.
@@ -304,6 +306,8 @@ The site only uses what it needs to work or to remember your choices. This is wh
 | \`locale\` (cookie) | Chosen language | 1 year |
 | Local storage | Theme, progress in the launch guide, agreement given to Bit | Until you erase it |
 | Session storage | Description being written, greeting of Bit | Until the tab is closed |
+
+The counter of visits puts nothing on your device. It adds one to the total of the page: your IP address, your browser and your account are not recorded with it.
 
 The payment page is on the site of Stripe, which has its own cookies.
 

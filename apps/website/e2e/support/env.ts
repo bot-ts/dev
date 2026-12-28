@@ -3,6 +3,7 @@ export const SERVICES_PORT = 3211
 export const APP_URL = `http://localhost:${APP_PORT}`
 export const SERVICES_URL = `http://127.0.0.1:${SERVICES_PORT}`
 export const WEBHOOK_SECRET = "whsec_e2e"
+export const ADMIN_ID = "19586013000"
 export const JOBS_SECRET = "e2e-jobs-secret"
 
 export function databaseUrl() {
@@ -38,6 +39,7 @@ export const appEnv = () => ({
   AI_FAKE: "1",
   AI_GATEWAY_API_KEY: "",
   JOBS_SECRET,
+  ADMIN_ACCOUNTS: `github:${ADMIN_ID}`,
   BREVO_API_KEY: "brevo-e2e",
   EMAIL_FROM: "bot-ts@example.com",
   NODE_OPTIONS: `--import=${new URL("./redirect-services.mjs", import.meta.url).href}`,

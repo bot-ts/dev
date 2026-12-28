@@ -293,3 +293,14 @@ model AssistantUsage {
 
   @@id([day, visitor])
 }
+
+/// Audience of the public pages, per day in Paris. Only totals: nothing about
+/// a visitor is stored. A page has its path, an entry the site it comes from.
+model SiteStat {
+  day   String
+  kind  String
+  name  String
+  count Int    @default(0)
+
+  @@id([day, kind, name])
+}
